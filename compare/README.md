@@ -1,5 +1,7 @@
 # 模型对比：Opus 5.5 与 Fable 5.2
 
+在线访问：[Opus 5.5 版](https://gangtao.github.io/xiyou-panorama/)，[Fable 5.2 版](https://gangtao.github.io/xiyou-panorama/compare/fable-5.2/)。
+
 [prompt.md](prompt.md) 把本项目历次迭代里的要求合成了一份一次性提示词。Fable 5.2 按这份提示词从零生成了一版，放在 [fable-5.2/](fable-5.2/)。它是单文件，用浏览器打开 `fable-5.2/index.html` 就能看；源码在 `fable-5.2/src/`，用 `node fable-5.2/build.js` 构建。
 
 仓库根目录的版本是 Opus 5.5 经过 6 轮人工反馈迭代出来的，并不是一次生成。

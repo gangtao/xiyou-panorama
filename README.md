@@ -4,6 +4,11 @@
 
 ![预览](docs/preview.jpg)
 
+## 在线访问
+
+- Opus 5.5 版（本仓库主版本）：https://gangtao.github.io/xiyou-panorama/
+- Fable 5.2 一次性版：https://gangtao.github.io/xiyou-panorama/compare/fable-5.2/
+
 ## 打开
 
 直接用浏览器打开 `index.html` 就能看。它把 three.js 和字体都打包在里面，离线也能用。
