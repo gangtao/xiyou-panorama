@@ -46,6 +46,10 @@ python3 src/build.py
 - [three.js](https://threejs.org/) r128，MIT 许可证
 - [霞鹜文楷](https://github.com/lxgw/LxgwWenKai) GB2312 子集，SIL Open Font License 1.1
 
+## 模型对比
+
+[compare/](compare/) 里有一次性测试提示词、Fable 5.2 按同一提示词生成的版本，以及两版的对照截图。
+
 ## 许可证
 
 本项目代码以 MIT 许可证发布，见 [LICENSE](LICENSE)。第三方资源沿用各自的许可证。

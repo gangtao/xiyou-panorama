@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>西游记三维全景</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#a9d3ee;font-family:"Kaiti SC","STKaiti","KaiTi","Noto Serif CJK SC","Songti SC","WenQuanYi Zen Hei",serif;color:#3a2410;-webkit-user-select:none;user-select:none}
+canvas{display:block;touch-action:none;cursor:grab}
+#intro{position:fixed;left:12px;top:12px;width:min(330px,calc(100vw - 24px));box-sizing:border-box;background:rgba(250,240,214,.93);border:2px solid #8a5a2a;border-radius:8px;padding:10px 14px 12px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
+#intro h1{margin:0;font-size:22px;letter-spacing:4px;color:#8a1a12}
+#intro p{margin:8px 0 0;font-size:14px;line-height:1.6}
+#intro.col{width:auto;padding:6px 10px}#intro.col p{display:none}#intro.col h1{font-size:17px;display:inline-block;margin-right:8px}
+#itog{float:right;font:inherit;font-size:13px;background:#8a1a12;color:#fbe9b8;border:0;border-radius:4px;padding:3px 9px;cursor:pointer;margin-top:2px}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(rgba(60,30,10,0),rgba(60,30,10,.75));z-index:5;scrollbar-width:thin}
+#bar button{flex:0 0 auto;font:inherit;font-size:15px;padding:6px 11px;border-radius:16px;border:1.5px solid #8a5a2a;background:rgba(250,240,214,.92);color:#3a2410;cursor:pointer;white-space:nowrap}
+#bar button.on{background:#8a1a12;color:#fbe9b8;border-color:#fbe9b8}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:62px;max-width:min(860px,92vw);background:rgba(30,16,8,.78);color:#fff3d0;font-size:18px;line-height:1.5;padding:7px 16px;border-radius:8px;text-align:center;display:none;z-index:4;pointer-events:none}
+#tip{position:fixed;transform:translate(-50%,-100%);background:rgba(30,16,8,.88);color:#fff3d0;padding:3px 10px;border-radius:5px;font-size:15px;white-space:nowrap;pointer-events:none;display:none;z-index:6}
+#tip.pl{background:#8a1a12;font-size:17px;border:1px solid #fbe9b8}
+#card{position:fixed;right:12px;top:12px;width:min(300px,calc(100vw - 24px));box-sizing:border-box;background:rgba(250,240,214,.96);border:2px solid #8a5a2a;border-radius:8px;padding:10px 14px;display:none;z-index:7;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#card h3{margin:0 0 6px;font-size:20px;color:#8a1a12}#card p{margin:0;font-size:15px;line-height:1.65}#card small{display:block;margin-top:6px;color:#7a5a3a}
+#card button{position:absolute;right:6px;top:4px;border:0;background:none;font-size:20px;cursor:pointer;color:#8a1a12}
+@media(max-width:600px){#cap{font-size:15px;bottom:58px}#bar button{font-size:14px}#intro h1{font-size:18px}#card{top:auto;bottom:110px}}
+</style></head><body>
+<div id="intro"><button id="itog">收起</button><h1>西游记三维全景</h1>
+<p>东起花果山、长安，西至灵山，一条取经路串起三十二处名胜；天宫诸殿浮在云上，龙宫沉在分开的海水之下。每一处都在循环上演那里的故事。</p>
+<p>点底部地名，镜头飞过去并从头演起；鼠标移到人物或地标上显示名字，点人物看他的来历。左键拖动旋转，右键（或双指）拖动平移，滚轮（或捏合）缩放。<span id="cnt"></span></p></div>
+<div id="cap"></div><div id="tip"></div>
+<div id="card"><button aria-label="关闭">×</button><h3></h3><p></p><small></small></div>
+<div id="bar"></div>

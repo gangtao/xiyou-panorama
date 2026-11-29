@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>西游记三维全景</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#a9d3ee;font-family:"Kaiti SC","STKaiti","KaiTi","Noto Serif CJK SC","Songti SC","WenQuanYi Zen Hei",serif;color:#3a2410;-webkit-user-select:none;user-select:none}
+canvas{display:block;touch-action:none;cursor:grab}
+#intro{position:fixed;left:12px;top:12px;width:min(330px,calc(100vw - 24px));box-sizing:border-box;background:rgba(250,240,214,.93);border:2px solid #8a5a2a;border-radius:8px;padding:10px 14px 12px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
+#intro h1{margin:0;font-size:22px;letter-spacing:4px;color:#8a1a12}
+#intro p{margin:8px 0 0;font-size:14px;line-height:1.6}
+#intro.col{width:auto;padding:6px 10px}#intro.col p{display:none}#intro.col h1{font-size:17px;display:inline-block;margin-right:8px}
+#itog{float:right;font:inherit;font-size:13px;background:#8a1a12;color:#fbe9b8;border:0;border-radius:4px;padding:3px 9px;cursor:pointer;margin-top:2px}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(rgba(60,30,10,0),rgba(60,30,10,.75));z-index:5;scrollbar-width:thin}
+#bar button{flex:0 0 auto;font:inherit;font-size:15px;padding:6px 11px;border-radius:16px;border:1.5px solid #8a5a2a;background:rgba(250,240,214,.92);color:#3a2410;cursor:pointer;white-space:nowrap}
+#bar button.on{background:#8a1a12;color:#fbe9b8;border-color:#fbe9b8}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:62px;max-width:min(860px,92vw);background:rgba(30,16,8,.78);color:#fff3d0;font-size:18px;line-height:1.5;padding:7px 16px;border-radius:8px;text-align:center;display:none;z-index:4;pointer-events:none}
+#tip{position:fixed;transform:translate(-50%,-100%);background:rgba(30,16,8,.88);color:#fff3d0;padding:3px 10px;border-radius:5px;font-size:15px;white-space:nowrap;pointer-events:none;display:none;z-index:6}
+#tip.pl{background:#8a1a12;font-size:17px;border:1px solid #fbe9b8}
+#card{position:fixed;right:12px;top:12px;width:min(300px,calc(100vw - 24px));box-sizing:border-box;background:rgba(250,240,214,.96);border:2px solid #8a5a2a;border-radius:8px;padding:10px 14px;display:none;z-index:7;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#card h3{margin:0 0 6px;font-size:20px;color:#8a1a12}#card p{margin:0;font-size:15px;line-height:1.65}#card small{display:block;margin-top:6px;color:#7a5a3a}
+#card button{position:absolute;right:6px;top:4px;border:0;background:none;font-size:20px;cursor:pointer;color:#8a1a12}
+@media(max-width:600px){#cap{font-size:15px;bottom:58px}#bar button{font-size:14px}#intro h1{font-size:18px}#card{top:auto;bottom:110px}}
+</style></head><body>
+<div id="intro"><button id="itog">收起</button><h1>西游记三维全景</h1>
+<p>东起花果山、长安，西至灵山，一条取经路串起三十二处名胜；天宫诸殿浮在云上，龙宫沉在分开的海水之下。每一处都在循环上演那里的故事。</p>
+<p>点底部地名，镜头飞过去并从头演起；鼠标移到人物或地标上显示名字，点人物看他的来历。左键拖动旋转，右键（或双指）拖动平移，滚轮（或捏合）缩放。<span id="cnt"></span></p></div>
+<div id="cap"></div><div id="tip"></div>
+<div id="card"><button aria-label="关闭">×</button><h3></h3><p></p><small></small></div>
+<div id="bar"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const T3=THREE,PI=Math.PI,sin=Math.sin,cos=Math.cos,abs=Math.abs;
+let _sd=20261;function R(a=1,b){_sd=(_sd*16807)%2147483647;const u=_sd/2147483647;return b===undefined?u*a:a+u*(b-a);}
+const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+/* ---------- geometry / material kit ---------- */
+const GEO={sph:new T3.SphereGeometry(1,12,8),box:new T3.BoxGeometry(1,1,1),cone:new T3.ConeGeometry(1,1,10),
+ pyr:new T3.ConeGeometry(1,1,4).rotateY(PI/4),fru:new T3.CylinderGeometry(.42,1,1,4).rotateY(PI/4),
+ tor:new T3.TorusGeometry(1,.13,6,18),tort:new T3.TorusGeometry(1,.05,5,18),hemi:new T3.SphereGeometry(1,12,5,0,PI*2,0,PI/2),
+ ico:new T3.IcosahedronGeometry(1,0),oct:new T3.CylinderGeometry(1,1,1,8),disc:new T3.CircleGeometry(1,20).rotateX(-PI/2),
+ arc:new T3.TorusGeometry(1,.13,6,12,PI)};
+const _cg={};function cylGeo(k){k=Math.round(k*10)/10;return _cg[k]||(_cg[k]=new T3.CylinderGeometry(k,1,1,12));}
+const _m={};function mat(c){return _m[c]||(_m[c]=Object.assign(new T3.MeshLambertMaterial({color:c}),{userData:{b:1}}));}
+const _g={};function GL(c){return _g[c]||(_g[c]=Object.assign(new T3.MeshBasicMaterial({color:c}),{userData:{b:2}}));}
+function TR(c,op,o){return new T3.MeshLambertMaterial(Object.assign({color:c,transparent:true,opacity:op,depthWrite:false},o||{}));}
+function M(p,geo,c,sx,sy,sz,x,y,z,rx,ry,rz){const o=new T3.Mesh(geo,c.isMaterial?c:mat(c));o.scale.set(sx,sy,sz);o.position.set(x||0,y||0,z||0);o.rotation.set(rx||0,ry||0,rz||0);p.add(o);return o;}
+const sph=(p,c,r,x,y,z,sy=1,sz=1)=>M(p,GEO.sph,c,r,r*sy,r*sz,x,y,z);
+const box=(p,c,w,h,d,x,y,z,rx,ry,rz)=>M(p,GEO.box,c,w,h,d,x,y,z,rx,ry,rz);
+const cyl=(p,c,rt,rb,h,x,y,z,rx,ry,rz)=>M(p,cylGeo(rt/rb),c,rb,h,rb,x,y,z,rx,ry,rz);
+const cone=(p,c,r,h,x,y,z,rx,ry,rz)=>M(p,GEO.cone,c,r,h,r,x,y,z,rx,ry,rz);
+const tor=(p,c,r,x,y,z,rx=PI/2,ry,rz)=>M(p,GEO.tor,c,r,r,r,x,y,z,rx,ry,rz);
+const tort=(p,c,r,x,y,z,rx=PI/2,ry,rz)=>M(p,GEO.tort,c,r,r,r,x,y,z,rx,ry,rz);
+function grp(p,x,y,z,j){const g=new T3.Group();g.position.set(x||0,y||0,z||0);if(j)g.userData.j=1;if(p)p.add(g);return g;}
+/* ---------- baking: merge static meshes into one vertex-coloured mesh per joint ---------- */
+const BM=new T3.MeshLambertMaterial({vertexColors:true}),BG=new T3.MeshBasicMaterial({vertexColors:true});
+function bake(root){root.updateMatrixWorld(true);_bake(root);return root;}
+function _bake(root){
+ const inv=new T3.Matrix4().copy(root.matrixWorld).invert(),B=[0,{p:[],n:[],c:[],i:[]},{p:[],n:[],c:[],i:[]}],rm=[];
+ const v=new T3.Vector3(),m4=new T3.Matrix4(),n3=new T3.Matrix3();
+ (function walk(o){for(const ch of o.children){
+  if(ch.userData.j){_bake(ch);continue;}
+  if(ch.isMesh){const k=ch.material.userData.b;if(k&&!ch.userData.nb){const b=B[k],ge=ch.geometry,ps=ge.attributes.position.array,ns=ge.attributes.normal.array,ix=ge.index?ge.index.array:null;
+    m4.multiplyMatrices(inv,ch.matrixWorld);n3.getNormalMatrix(m4);const fl=m4.determinant()<0,base=b.p.length/3,col=ch.material.color;
+    for(let i=0;i<ps.length;i+=3){v.set(ps[i],ps[i+1],ps[i+2]).applyMatrix4(m4);b.p.push(v.x,v.y,v.z);v.set(ns[i],ns[i+1],ns[i+2]).applyMatrix3(n3).normalize();b.n.push(v.x,v.y,v.z);b.c.push(col.r,col.g,col.b);}
+    const n=ix?ix.length:ps.length/3;for(let i=0;i<n;i+=3){const a=ix?ix[i]:i,bb=ix?ix[i+1]:i+1,c=ix?ix[i+2]:i+2;if(fl)b.i.push(base+a,base+c,base+bb);else b.i.push(base+a,base+bb,base+c);}
+    rm.push(ch);}continue;}
+  if(ch.userData.nb)continue;walk(ch);}})(root);
+ rm.forEach(o=>o.parent.remove(o));
+ (function prune(o){for(const ch of o.children.slice()){if(ch.userData.j||ch.isMesh||ch.userData.nb||ch.isPoints||ch.isLine)continue;prune(ch);if(!ch.children.length)o.remove(ch);}})(root);
+ for(let k=1;k<3;k++){const b=B[k];if(!b.p.length)continue;const g=new T3.BufferGeometry();
+  g.setAttribute('position',new T3.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T3.Float32BufferAttribute(b.n,3));g.setAttribute('color',new T3.Float32BufferAttribute(b.c,3));
+  g.setIndex(b.p.length/3>65535?new T3.Uint32BufferAttribute(b.i,1):new T3.Uint16BufferAttribute(b.i,1));
+  const me=new T3.Mesh(g,k==1?BM:BG);me.userData.nb=1;root.add(me);}
+}
+/* ---------- canvas text sign ---------- */
+function sign(p,txt,w,h,x,y,z,ry,fg,bg,vert){const c=document.createElement('canvas');const n=txt.length;c.width=vert?64:64*n;c.height=vert?64*n:64;const g=c.getContext('2d');
+ g.fillStyle=bg||'#3a1408';g.fillRect(0,0,c.width,c.height);g.strokeStyle=fg||'#f5d36a';g.lineWidth=4;g.strokeRect(2,2,c.width-4,c.height-4);
+ g.fillStyle=fg||'#f5d36a';g.font='bold 46px "Kaiti SC","STKaiti","KaiTi","Noto Serif CJK SC","WenQuanYi Zen Hei",serif';g.textAlign='center';g.textBaseline='middle';
+ for(let i=0;i<n;i++)g.fillText(txt[i],vert?32:32+64*i,vert?32+64*i:34);
+ const t=new T3.CanvasTexture(c);const m=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=ry||0;p.add(m);return m;}
+/* ---------- heads ---------- */
+const GOLD=0xe8b923,WHT=0xf4f1e8,BLK=0x1b1b1f,REDC=0xc0241c;
+function eyes(hg,ex,ey,ez,r,o){for(const s of[-1,1]){
+  if(o.ev){sph(hg,GL(o.ev===1?0xff2a10:o.ev),r*1.25,s*ex,ey,ez,.8,.6);sph(hg,BLK,r*.45,s*ex,ey,ez+r*.6,1.5,.5);box(hg,BLK,r*3,r*.7,r,s*ex,ey+r*1.5,ez+r*.2,0,0,-s*.5);}
+  else{sph(hg,WHT,r,s*ex,ey,ez,.8,.6);sph(hg,BLK,r*.55,s*ex,ey,ez+r*.45,1,.6);box(hg,o.brow||o.hair||BLK,r*2.4,r*.4,r*.5,s*ex,ey+r*1.7,ez+r*.1,0,0,s*(o.sad?.25:-.12));}}}
+function fangs(hg,y,z,w,big){for(const s of[-1,1]){cone(hg,WHT,.028,.11,s*w,y,z,PI);if(big)cone(hg,WHT,.035,.2,s*w*1.5,y+.06,z-.02,0,0,-s*.35);}}
+function horns(hg,k,c){c=c||0xd8cfa8;for(const s of[-1,1]){
+  if(k=='ox'){cyl(hg,c,.05,.07,.26,s*.3,.2,0,0,0,-s*1.1);cone(hg,c,.05,.26,s*.44,.36,0,0,0,-s*.1);}
+  else if(k=='goat'){cone(hg,c,.05,.4,s*.13,.36,-.1,-.7,0,-s*.2);}
+  else if(k=='demon'){cone(hg,c,.055,.3,s*.14,.34,.05,.2,0,-s*.3);}
+  else if(k=='antler'){cyl(hg,c,.02,.03,.4,s*.13,.42,-.02,0,0,-s*.3);cyl(hg,c,.015,.02,.2,s*.22,.5,.04,.6,0,-s*.8);cyl(hg,c,.015,.02,.18,s*.14,.56,-.08,-.7,0,s*.2);}
+ }if(k=='one'){cone(hg,c,.07,.42,0,.4,.1,.35);}}
+const HD={ // fur colour, muzzle[r,len,col], ears, horn, extras
+ ox:{c:0x5b3b25,mz:[.15,.2,0x8a6a55],ear:'side',horn:'ox',ring:1},wox:{c:0xeeeae0,mz:[.15,.2,0xd9b9b0],ear:'side',horn:'ox',ring:1},qox:{c:0x3e5a6a,mz:[.15,.2,0x6a8090],ear:'side',horn:'one',ring:1},
+ bear:{c:0x1d1a1a,mz:[.12,.13,0x6a5a4a],ear:'round'},tiger:{c:0xe09a2a,mz:[.12,.1,0xf5ead0],ear:'round',stripe:1,wh:1},
+ lion:{c:0x5d8a7a,mz:[.14,.13,0xcfe0d0],ear:'round',mane:0x2f5a50},glion:{c:0xd9a441,mz:[.14,.13,0xf0e0b0],ear:'round',mane:0x9a6a1a},
+ eleph:{c:0xe8e6e0,ear:'flop',trunk:1},wolf:{c:0x6a6a72,mz:[.1,.22,0x8a8a92],ear:'point'},fox:{c:0xe8e0d8,mz:[.08,.2,0xffffff],ear:'point'},rfox:{c:0xd9702a,mz:[.08,.2,0xffffff],ear:'point'},
+ deer:{c:0xf0ece4,mz:[.1,.2,0xe0d0c0],ear:'side',horn:'antler'},goat:{c:0xd8d0c0,mz:[.1,.18,0xc8c0b0],ear:'side',horn:'goat',beard:1},rat:{c:0xe8e8ea,mz:[.08,.2,0xe6b422],ear:'round',wh:1},
+ marten:{c:0xd9a23a,mz:[.08,.18,0xf0d090],ear:'round',wh:1},leopard:{c:0xd9b040,mz:[.11,.1,0xf5ead0],ear:'round',wh:1},horse:{c:0x7a5a3a,mz:[.12,.3,0x5a4030],ear:'point'},
+ whorse:{c:0xf6f6f2,mz:[.12,.3,0xe0dcd8],ear:'point'},dog:{c:0x30302e,mz:[.09,.22,0x30302e],ear:'point'},rabbit:{c:0xfafafa,mz:[.08,.08,0xffe0e0],ear:'long'},
+ dragon:{c:0x2f8f7a,mz:[.14,.3,0x3fa58a],ear:'side',horn:'antler',wh:2},wdragon:{c:0xf2f2ee,mz:[.14,.3,0xe4e4e0],ear:'side',horn:'antler',wh:2},
+ rhino:{c:0x7a7a80,mz:[.15,.24,0x8a8a90],ear:'round',horn:'one'},cow:{c:0x2a2a2a,mz:[.15,.2,0x8a7a70],ear:'side',horn:'ox'},mface:{c:0x5a4030,mz:[.12,.34,0x3a2a20],ear:'point'},
+ fishh:{c:0xe85a2a,mz:[.12,.12,0xf08a4a],fin:1},turtle:{c:0x5a7a3a,mz:[.11,.12,0x6a8a4a]},shrimp:{c:0xe86a5a,mz:[.07,.3,0xe86a5a],wh:2},crab:{c:0xc8402a,mz:[.1,.05,0xc8402a],stalk:1},
+ bird:{c:0xd9a520,beak:0x3a3a3a,crest:1},rooster:{c:0xf2efe6,beak:0xe8a020,comb:1},eagle:{c:0x5a4630,beak:0xe0b030},boar:{c:0x2a2422,mz:[.15,.2,0x3a302e],ear:'flop',tusk:1}};
+function ahead(hg,k,o){const d=HD[k],c=o.fur||d.c;sph(hg,c,.26,0,0,0,1.02,1);
+ if(d.mz){const m=d.mz;sph(hg,o.fur2||m[2],m[0],0,-.07,.16+m[1]*.5,.82,1+m[1]/m[0]*.7);sph(hg,BLK,.04,0,-.03,.2+m[1]*1.1+m[0]*.5,.8,.8);
+  if(o.ev)fangs(hg,-.17,.16+m[1]*.8,m[0]*.5,d.tusk||o.ev);else if(d.tusk)fangs(hg,-.15,.3,.1,1);}
+ eyes(hg,.11,.08,.2,.045,o);
+ for(const s of[-1,1]){
+  if(d.ear=='round')sph(hg,c,.09,s*.2,.22,0,1,.5);
+  else if(d.ear=='point')cone(hg,c,.07,.2,s*.15,.28,0,0,0,-s*.25);
+  else if(d.ear=='flop')sph(hg,c,k=='eleph'?.26:.15,s*(k=='eleph'?.36:.27),k=='eleph'?0:.02,-.02,1.2,.25);
+  else if(d.ear=='side')cone(hg,c,.05,.2,s*.3,.08,-.02,0,0,-s*1.5);
+  else if(d.ear=='long'){sph(hg,c,.06,s*.1,.45,-.03,3.2,.5);sph(hg,0xffc0c8,.035,s*.1,.45,-.01,3,.4);}
+  if(d.wh)for(let i=0;i<d.wh+1;i++)cyl(hg,d.wh>1?c:WHT,.006,.008,d.wh>1?.6:.26,s*(.18+(d.wh>1?.15:0)),-.08-i*.03,.3,0,0,s*(1.3+i*.25));
+  if(d.stalk){cyl(hg,c,.02,.02,.2,s*.1,.3,.1);sph(hg,BLK,.04,s*.1,.42,.1);}
+ }
+ if(d.horn)horns(hg,d.horn,k=='dragon'?0xe8d9a0:undefined);
+ if(d.ring)tort(hg,GOLD,.06,0,-.16,.42,0);
+ if(d.stripe){for(let i=-1;i<2;i++)box(hg,BLK,.035,.14,.04,i*.08,.2,.2,-.5);sph(hg,GL(0xf5ead0),0.001,0,0,0);}
+ if(d.mane){for(let i=0;i<11;i++){const a=i/11*PI*2;sph(hg,d.mane,.13,sin(a)*.27,cos(a)*.27,-.08);}sph(hg,d.mane,.28,0,0,-.14);}
+ if(d.trunk){let y=-.05,z=.24;for(let i=0;i<7;i++){sph(hg,c,.1-i*.009,0,y,z);y-=.1;z+=i<3?.05:(i<5?.0:.06);}for(const s of[-1,1])cone(hg,0xfffff0,.035,.4,s*.13,-.22,.3,2.2,0,0);}
+ if(d.beard)cone(hg,WHT,.06,.25,0,-.3,.2,PI);
+ if(d.beak){cone(hg,d.beak,.09,.26,0,-.03,.34,PI/2+.25);if(d.crest)for(let i=0;i<3;i++)cone(hg,0xc03020,.04,.22,0,.3,-.05-i*.07,-.4);}
+ if(d.comb){for(let i=0;i<3;i++)sph(hg,0xd81e1e,.07,0,.3,.1-i*.09,1.2,.8);sph(hg,0xd81e1e,.05,0,-.16,.22,1.6,.7);}
+ if(d.fin){cone(hg,0xf0a040,.1,.25,0,.3,-.02,0,0,0).scale.x=.03;for(const s of[-1,1])sph(hg,0xf0a040,.1,s*.27,0,0,.8,.2);}
+ if(o.hornx)horns(hg,o.hornx,o.hornc);
+}
+function hat(hg,k,o){const hc=o.hatc||GOLD;switch(k){
+ case'band':tort(hg,GOLD,.262,0,.1,0);sph(hg,GOLD,.035,-.04,.12,.26);sph(hg,GOLD,.035,.04,.12,.26);break;
+ case'pilu':cyl(hg,GOLD,.27,.26,.1,0,.17,0);for(let i=0;i<5;i++){const a=(i-2)*.62;cone(hg,i%2?GOLD:REDC,.1,.3,sin(a)*.2,.36,cos(a)*.2-.02).scale.z=.04;}sph(hg,REDC,.2,0,.2,-.04);box(hg,REDC,.3,.5,.04,0,-.1,-.26);break;
+ case'feather':cyl(hg,GOLD,.16,.2,.14,0,.28,0);sph(hg,REDC,.06,0,.4,0);for(const s of[-1,1]){cyl(hg,0xb0522a,.012,.02,.7,s*.22,.66,-.1,-.3,0,-s*.45);cyl(hg,0xd9762a,.006,.012,.6,s*.5,1.18,-.36,-.9,0,-s*.5);cone(hg,GOLD,.05,.16,s*.2,.3,.05,0,0,-s*.5);}break;
+ case'emperor':cyl(hg,GOLD,.2,.24,.16,0,.26,0);box(hg,BLK,.4,.03,.75,0,.37,0,.08);box(hg,REDC,.38,.012,.73,0,.352,0,.08);for(let i=-3;i<4;i++){cyl(hg,WHT,.008,.008,.2,i*.055,.25,.37);cyl(hg,WHT,.008,.008,.2,i*.055,.31,-.37);}break;
+ case'official':cyl(hg,BLK,.23,.26,.16,0,.2,0);sph(hg,BLK,.17,0,.3,-.1);for(const s of[-1,1])box(hg,BLK,.3,.07,.02,s*.38,.2,-.14);break;
+ case'bun':sph(hg,o.hair,.1,0,.32,-.03);cyl(hg,o.pin||0xd8c080,.012,.012,.36,0,.33,-.03,0,0,PI/2);break;
+ case'daoguan':sph(hg,o.hair,.1,0,.32,-.03);cyl(hg,hc,.1,.07,.12,0,.36,-.03);cyl(hg,hc,.012,.012,.36,0,.36,-.03,0,0,PI/2);break;
+ case'helmet':M(hg,GEO.hemi,hc,.285,.3,.285,0,.02,0);tor(hg,hc,.27,0,.06,0);cyl(hg,hc,.03,.03,.14,0,.36,0);sph(hg,REDC,.07,0,.46,0,1.3);for(const s of[-1,1])box(hg,hc,.03,.22,.16,s*.27,-.05,-.02);break;
+ case'veil':M(hg,GEO.hemi,WHT,.3,.32,.3,0,0,-.03,-.15);box(hg,WHT,.56,.9,.06,0,-.45,-.27,.1);sph(hg,GOLD,.05,0,.26,.2);sph(hg,REDC,.025,0,.26,.245);sph(hg,BLK,.12,0,.36,-.03);break;
+ case'buddha':M(hg,GEO.hemi,0x1c2a5a,.275,.28,.275,0,.02,-.02,-.2);sph(hg,0x1c2a5a,.11,0,.3,-.03);for(let i=0;i<9;i++){const a=i/9*PI*2;sph(hg,0x24346a,.05,sin(a)*.2,.2,cos(a)*.2-.03);}sph(hg,REDC,.022,0,.13,.245);for(const s of[-1,1])sph(hg,o.skin,.05,s*.26,-.1,0,2.2,.6);break;
+ case'phoenix':sph(hg,o.hair,.13,0,.36,-.04,1.2);tor(hg,GOLD,.2,0,.22,0);for(let i=-2;i<3;i++){cone(hg,GOLD,.035,.2,i*.07,.36-abs(i)*.03,.18);sph(hg,i%2?0x2aa0d8:REDC,.025,i*.07,.26,.21);}for(const s of[-1,1])cyl(hg,GOLD,.01,.01,.26,s*.24,.05,.05);break;
+ case'buns2':for(const s of[-1,1]){sph(hg,o.hair,.1,s*.17,.3,-.02);sph(hg,o.rib||REDC,.04,s*.17,.22,.06);}break;
+ case'bunhi':sph(hg,o.hair,.12,0,.36,-.06,1.3);sph(hg,o.hair,.09,0,.5,-.08);sph(hg,o.rib||0xf06a9a,.045,.1,.3,.14);cyl(hg,GOLD,.01,.01,.3,0,.42,-.06,0,0,1.2);box(hg,o.hair,.4,.6,.08,0,-.3,-.24);break;
+ case'straw':cone(hg,0xd9b96a,.48,.22,0,.3,0);break;
+ case'turban':tor(hg,hc,.22,0,.18,0);sph(hg,hc,.2,0,.24,0,.6);break;
+ case'king':cyl(hg,GOLD,.25,.23,.14,0,.26,0);for(let i=0;i<6;i++){const a=i/6*PI*2;cone(hg,GOLD,.04,.14,sin(a)*.22,.4,cos(a)*.22);}sph(hg,REDC,.04,0,.28,.24);break;
+ case'tuft':for(const p of[[0,.3,.1],[-.2,.2,0],[.2,.2,0]]){sph(hg,o.hair,.07,p[0],p[1],p[2]);}sph(hg,REDC,.03,0,.24,.14);break;
+ case'wild':for(let i=0;i<12;i++){const a=i/12*PI*2;cone(hg,o.hair,.07,.34+(i%3)*.08,sin(a)*.17,.3,cos(a)*.15-.06,cos(a)*.5,0,-sin(a)*.6);}break;
+ case'ring':tort(hg,GOLD,.262,0,.12,0);sph(hg,GOLD,.05,0,.14,.26,1,.4);for(let i=0;i<8;i++){const a=i/8*PI*2;cone(hg,o.hair,.07,.26,sin(a)*.17,.3,cos(a)*.15-.06,cos(a)*.6,0,-sin(a)*.7);}box(hg,o.hair,.44,.4,.1,0,-.14,-.22);break;
+ case'star':cyl(hg,hc,.14,.2,.2,0,.3,0);sph(hg,WHT,.05,0,.44,0);break;
+ case'hood':M(hg,GEO.hemi,hc,.3,.32,.3,0,0,-.03,-.15);box(hg,hc,.5,.5,.06,0,-.25,-.27,.1);break;
+ case'tall':cyl(hg,hc,.18,.22,.5,0,.48,0);break;
+ case'flower':sph(hg,o.hair,.12,0,.34,-.05);for(let i=0;i<5;i++)sph(hg,[0xf06a9a,0xf5d040,0xffffff][i%3],.05,(i-2)*.09,.3,.14);box(hg,o.hair,.4,.6,.08,0,-.3,-.24);break;
+ }}
+function head(hg,o){const k=o.hd||'human';
+ if(k=='human'||k=='demon'){const sk=o.skin;sph(hg,sk,.25,0,0,0,1.08,.98);
+  for(const s of[-1,1]){if(o.ev||k=='demon')cone(hg,sk,.05,.2,s*.26,.06,-.02,0,0,-s*1.1);else sph(hg,sk,.055,s*.25,0,0,1.4,.6);}
+  eyes(hg,.095,.05,.2,.042,o);sph(hg,sk,.04,0,-.03,.245,1.2);
+  if(o.ev){box(hg,0x3a0808,.16,.05,.03,0,-.13,.215);fangs(hg,-.17,.21,.06,o.tusk);}else box(hg,o.lip||0x9a3b32,.085,.018,.02,0,-.125,.222);
+  if(o.hair!==null&&!o.bald){M(hg,GEO.hemi,o.hair,.262,.27,.262,0,.03,-.025,-.3);if(o.fem)sph(hg,o.hair,.2,0,-.02,-.12);}
+  if(o.rouge)for(const s of[-1,1])sph(hg,0xf0a0a0,.035,s*.15,-.05,.18,.6,.4);
+ }else if(k=='monkey'){const fu=o.fur||0xa8672a;sph(hg,fu,.26,0,0,0,1.02,1);
+  sph(hg,0xf0b48a,.19,0,.03,.1,1.0,.9);sph(hg,0xf0b48a,.11,-.08,.1,.14);sph(hg,0xf0b48a,.11,.08,.1,.14);sph(hg,0xf6c8a0,.13,0,-.1,.17,.75,.9);
+  for(const s of[-1,1]){sph(hg,o.fire?GL(0xffd020):0xfff0a0,.048,s*.085,.08,.225,.8,.6);sph(hg,o.fire?GL(0xff3010):0x7a1a08,.026,s*.085,.08,.26,1,.5);box(hg,0x5a2a0a,.1,.02,.03,s*.085,.14,.25,0,0,-s*.25);sph(hg,0xf0b48a,.07,s*.27,.03,-.02,1.2,.4);sph(hg,fu,.05,s*.22,-.12,.08);}
+  sph(hg,0xb07050,.025,0,-.03,.29);box(hg,0x7a2a1a,.1,.014,.02,0,-.13,.275);
+ }else if(k=='pig'){const sk=o.skin;sph(hg,sk,.29,0,0,0,1,1);cyl(hg,0xe8a0a0,.1,.12,.2,0,-.06,.3,PI/2);cyl(hg,0xd88888,.1,.1,.02,0,-.06,.405,PI/2);
+  for(const s of[-1,1]){sph(hg,0x5a2020,.025,s*.04,-.06,.41);sph(hg,sk,.17,s*.3,.08,.02,1.3,.25).rotation.z=-s*.5;sph(hg,sk,.1,s*.16,-.14,.14);cone(hg,WHT,.02,.09,s*.1,-.1,.33,0,0,0);}
+  eyes(hg,.11,.1,.24,.04,o);box(hg,0x7a2a2a,.16,.02,.02,0,-.2,.24);if(o.bristle)for(let i=0;i<5;i++)cone(hg,BLK,.03,.12,0,.3,.1-i*.08,-.3);
+ }else if(k=='skull'){sph(hg,0xeeeadc,.24,0,.02,0,1.05,1);box(hg,0xeeeadc,.22,.14,.18,0,-.16,.1);for(const s of[-1,1]){sph(hg,BLK,.07,s*.09,.04,.19,1,.5);sph(hg,GL(o.ev===1||!o.ev?0xff3020:o.ev),.03,s*.09,.04,.21);}sph(hg,BLK,.03,0,-.06,.23,1.4,.5);for(let i=-2;i<3;i++)box(hg,BLK,.012,.08,.02,i*.04,-.19,.19);
+ }else ahead(hg,k,o);
+ if(o.beard){const bc=o.beard===1?o.hair:o.beard,L=o.bl||.3;cone(hg,bc,.11,L,0,-.2-L/2,.16,PI);for(const s of[-1,1])cyl(hg,bc,.012,.02,.2,s*.07,-.16,.23,0,0,s*.5);if(o.bl>.4)for(const s of[-1,1])cone(hg,bc,.05,L*.8,s*.14,-.15-L*.4,.12,PI);}
+ if(o.eye3){sph(hg,WHT,.035,0,.16,.225,1.5,.5);sph(hg,GL(0xffd020),.02,0,.16,.24,1.6,.5);}
+ if(o.hat)hat(hg,o.hat,o);
+ if(o.halo){M(hg,GEO.oct,GL(o.halo===1?0xffe680:o.halo),.5,.02,.5,0,.1,-.3,PI/2);M(hg,GEO.tort,GL(0xffb020),.52,.52,.52,0,.1,-.3);}
+}
+/* ---------- weapons (along +Y, grip at origin) ---------- */
+const WPN={
+ staff(g){cyl(g,0xb01818,.035,.035,1.9,0,.25,0);cyl(g,GOLD,.042,.042,.2,0,1.2,0);cyl(g,GOLD,.042,.042,.2,0,-.7,0);},
+ club(g){cyl(g,0x222226,.05,.04,2,0,.3,0);},
+ rake(g){cyl(g,0x8a6a3a,.03,.03,2,0,.4,0);box(g,0xc8c8d0,.6,.08,.08,0,1.4,0);for(let i=0;i<9;i++)cone(g,0xe0e0e8,.02,.22,-.28+i*.07,1.4,.13,PI/2);},
+ spade(g){cyl(g,0x7a5a3a,.03,.03,2.1,0,.3,0);M(g,GEO.arc,0xd0d0d8,.2,.2,.1,0,1.5,0);box(g,0xd0d0d8,.26,.2,.03,0,-.8,0);tort(g,GOLD,.06,0,-.65,0);},
+ sword(g){box(g,0xdfe6ee,.07,.95,.02,0,.55,0);box(g,GOLD,.22,.04,.05,0,.07,0);cyl(g,0x5a2a1a,.025,.025,.16,0,-.02,0);},
+ blade(g){cyl(g,0x7a2a1a,.03,.03,1.9,0,.2,0);box(g,0xdfe6ee,.2,.6,.025,.07,1.35,0,0,0,-.12);cone(g,REDC,.07,.14,0,1.02,0,PI);},
+ spear(g){cyl(g,0x7a2a1a,.028,.028,2.2,0,.4,0);cone(g,0xdfe6ee,.06,.3,0,1.65,0);sph(g,REDC,.07,0,1.46,0,1.4);},
+ fspear(g){cyl(g,0x7a2a1a,.028,.028,2.2,0,.4,0);cone(g,GL(0xffa020),.07,.36,0,1.68,0);sph(g,REDC,.08,0,1.46,0,1.4);},
+ tri(g){cyl(g,0x444450,.03,.03,2.2,0,.4,0);cone(g,0xdfe6ee,.05,.4,0,1.7,0);for(const s of[-1,1]){cone(g,0xdfe6ee,.04,.3,s*.14,1.6,0);box(g,0xdfe6ee,.14,.04,.03,s*.07,1.46,0);}},
+ fork(g){cyl(g,0x444450,.03,.03,2,0,.3,0);box(g,0x9a9aa8,.4,.04,.04,0,1.3,0);for(let i=-1;i<2;i++)cone(g,0xc8c8d8,.03,.34,i*.18,1.48,0);},
+ halberd(g){cyl(g,0x7a2a1a,.03,.03,2.3,0,.4,0);cone(g,0xdfe6ee,.05,.34,0,1.72,0);for(const s of[-1,1])M(g,GEO.arc,0xdfe6ee,.14,.14,.06,s*.16,1.42,0,0,0,s*PI/2);},
+ axe(g){cyl(g,0x6a4a2a,.03,.03,1.1,0,.35,0);for(const s of[-1,1])sph(g,0xc8ccd4,.22,s*.13,.8,0,1,.12);},
+ mace(g){cyl(g,0x444450,.03,.03,1.5,0,.4,0);sph(g,0x5a5a66,.14,0,1.2,0,1.6);for(let i=0;i<8;i++){const a=i/8*PI*2;cone(g,0xc0c0c8,.03,.12,sin(a)*.16,1.1+(i%2)*.2,cos(a)*.16,cos(a)*1.5,0,-sin(a)*1.5);}},
+ hammer(g){cyl(g,0x6a4a2a,.03,.03,1.2,0,.35,0);sph(g,0xc88a3a,.2,0,1,0);for(let i=0;i<9;i++){const a=i/9*PI*2;sph(g,0xd8a04a,.07,sin(a)*.18,1,cos(a)*.18);}},
+ fan(g){cyl(g,0x6a4a2a,.025,.025,.5,0,.1,0);sph(g,0x3f9a3a,.42,0,.75,0,1.25,.05);cyl(g,0x2a6a2a,.012,.012,.9,0,.75,.02);},
+ bfan(g){cyl(g,0x6a4a2a,.04,.04,.7,0,.1,0);sph(g,0x3f9a3a,.8,0,1.2,0,1.25,.04);cyl(g,0x2a6a2a,.02,.02,1.8,0,1.2,.03);},
+ whisk(g){cyl(g,0x7a2a1a,.02,.02,.5,0,.15,0);cone(g,WHT,.08,.6,0,.62,0,PI).rotation.z=.0;sph(g,WHT,.07,0,.9,0,1,1);},
+ vase(g){sph(g,WHT,.11,0,.1,0,1.3);cyl(g,WHT,.035,.05,.16,0,.3,0);cyl(g,0x3f9a3a,.008,.008,.4,.04,.5,0,0,0,-.3);for(let i=0;i<4;i++)sph(g,0x4aaa4a,.04,.06+i*.035,.5+i*.07,0,2,.4);},
+ pagoda(g){for(let i=0;i<5;i++){cyl(g,GOLD,.09-i*.012,.1-i*.012,.1,0,.1+i*.15,0);cone(g,0xc89010,.14-i*.016,.06,0,.18+i*.15,0);}cone(g,GOLD,.02,.14,0,.92,0);},
+ ring(g){M(g,GEO.tor,GL(0xf8f8ff),.2,.2,.2,0,.2,0);},
+ gourd(g){sph(g,0xb0301a,.12,0,.08,0);sph(g,0xb0301a,.08,0,.24,0);cyl(g,0x5a3a1a,.015,.02,.08,0,.34,0);},
+ book(g){box(g,0xf0e8d0,.3,.04,.22,0,.05,.1);box(g,0x2a3a7a,.31,.01,.23,0,.075,.1);},
+ bowl(g){M(g,GEO.hemi,0x6a2a8a,.14,.1,.14,0,.08,.05,PI);},
+ zhang(g){cyl(g,0xb89040,.025,.025,2.1,0,.4,0);tort(g,GOLD,.14,0,1.56,0,0);for(let i=0;i<4;i++)tort(g,GOLD,.045,(i%2?-1:1)*.13,1.46+(i>>1)*.14,0,0);cone(g,GOLD,.03,.12,0,1.76,0);},
+ pipa(g){sph(g,0x8a5a2a,.18,0,.3,.05,1.5,.4);box(g,0x6a3a1a,.05,.5,.04,0,.75,.05);},
+ umbrella(g){cyl(g,0x6a4a2a,.02,.02,1.6,0,.6,0);cone(g,0xd8b020,.5,.3,0,1.45,0);},
+ snake(g){for(let i=0;i<8;i++)sph(g,0xb03030,.05,sin(i*.9)*.08,.1+i*.09,cos(i*.9)*.08);sph(g,0xb03030,.07,0,.85,.05);},
+ cane(g){cyl(g,0x6a4a2a,.03,.035,1.7,0,.45,0);sph(g,0x8a6a3a,.08,0,1.34,.04);cone(g,0x8a6a3a,.04,.14,0,1.36,.14,PI/2);sph(g,0xb0301a,.07,.08,1.1,0);},
+ pestle(g){cyl(g,0xe8f0e8,.05,.035,.8,0,.3,0);},
+ brush(g){cyl(g,0x6a4a2a,.015,.015,.4,0,.15,0);cone(g,BLK,.025,.1,0,.4,0);},
+ basket(g){cyl(g,0xb89858,.2,.14,.2,0,-.15,.05);M(g,GEO.arc,0xb89858,.18,.18,.1,0,-.05,.05);},
+ scroll(g){cyl(g,0xf0e8c8,.05,.05,.4,0,.1,.05,0,0,PI/2);},
+ cup(g){cyl(g,GOLD,.06,.035,.1,0,.08,.03);},
+ peach(g){sph(g,0xf59ab0,.1,0,.08,.04);cone(g,0x3f9a3a,.04,.08,.03,.2,.04);},
+ flag(g){cyl(g,0x6a4a2a,.02,.02,2.4,0,.6,0);box(g,o=>0,0,0,0);},
+ lotus(g){cyl(g,0x3f9a3a,.012,.012,.6,0,.25,0);for(let i=0;i<6;i++){const a=i/6*PI*2;sph(g,0xf8b0c8,.06,sin(a)*.05,.6,cos(a)*.05,1.6,.6);}},
+ hoe(g){cyl(g,0x8a6a3a,.025,.025,1.6,0,.4,0);box(g,0x55555a,.2,.04,.14,0,1.2,.08);},
+ whip(g){cyl(g,0x3a3a3a,.03,.02,1.1,0,.5,0);for(let i=0;i<6;i++)tort(g,0x8a8a8a,.035,0,.2+i*.16,0);},
+ ruyi(g){cyl(g,0xd8f0d8,.02,.02,.5,0,.2,0);sph(g,0xd8f0d8,.07,0,.48,.03,.7,.5);},
+ tablet(g){box(g,0xf0ead8,.08,.5,.02,0,.3,0);},
+ needle(g){cyl(g,GL(0xfff0a0),.01,.01,.5,0,.3,0);},
+ fork2(g){cyl(g,0x6a4a2a,.03,.03,2,0,.3,0);for(const s of[-1,1])cone(g,0xc8c8d8,.03,.4,s*.1,1.5,0,0,0,-s*.2);},
+ drum(g){cyl(g,0xb0301a,.14,.14,.1,0,.1,.1,PI/2);},
+ mirror(g){cyl(g,0xd8e8f0,.14,.14,.02,0,.25,.02,PI/2);cyl(g,GOLD,.02,.02,.2,0,.05,0);},
+ jian(g){cyl(g,0xb8a050,.04,.03,1.0,0,.45,0);for(let i=0;i<5;i++)cyl(g,GOLD,.05,.05,.03,0,.15+i*.18,0);}
+};
+WPN.flag=function(g){cyl(g,0x6a4a2a,.02,.02,2.4,0,.6,0);box(g,REDC,.7,.5,.02,.37,1.5,0);};
+/* ---------- humanoid ---------- */
+function H(o){o=Object.assign({skin:0xf0c8a0,robe:0x8899aa,long:1,hair:0x1a1a1a,s:1},o);
+ if(o.ev&&!o.claw)o.claw=1;
+ const f=new T3.Group(),J={},fat=o.fat||1,W=.3*fat,r2=o.robe2||0x33333a,sk=o.hand||o.fur||(HD[o.hd]?HD[o.hd].c:o.skin);
+ const body=J.body=grp(f,0,.9,0,1);
+ for(const sd of[-1,1]){const l=J[sd<0?'lR':'lL']=grp(f,sd*.14*fat,.9,0,1);cyl(l,o.pants||r2,.1,.085,.75,0,-.42,0);box(l,o.shoe||0x222226,.15,.11,.3,0,-.84,.06);sph(l,o.shoe||0x222226,.07,0,-.82,.2,.9);
+  if(o.claw&&o.barefoot)for(let i=-1;i<2;i++)cone(l,0xf0f0e0,.02,.1,i*.05,-.86,.24,PI/2);}
+ cyl(body,o.robe,W*.86,W,.62,0,.31,0);sph(body,o.robe,W*.88,0,.6,0,.42);
+ if(o.long){cyl(body,o.robe,W*1.03,W*1.55,.8,0,-.36,0);cyl(body,r2,W*1.57,W*1.6,.06,0,-.75,0);for(let i=0;i<6;i++){const a=i/6*PI*2+.3;box(body,r2,.012,.7,.012,sin(a)*W*1.32,-.38,cos(a)*W*1.32);}}
+ else{cyl(body,o.skirt||o.robe,W*1.02,W*1.3,.34,0,-.14,0);}
+ cyl(body,o.belt||r2,W*1.05,W*1.05,.08,0,.04,0);if(o.sash){box(body,o.sash,.1,.5,.03,.05,-.22,W*1.15);box(body,o.sash,.08,.4,.03,-.06,-.18,W*1.15);}
+ if(o.collar!==0)for(const s of[-1,1])box(body,o.collar||WHT,.05,.42,.03,s*.07,.44,W*.9,-.08,0,s*.42);
+ if(o.belly)sph(body,o.bellyc||o.robe,W*1.18,0,.2,.12,1,.9);
+ if(o.chest){sph(body,sk,W*.8,0,.34,.1,1.1,.7);}
+ if(o.armor){const ac=o.armor;sph(body,ac,W*.8,0,.36,.12,1.1,.6);sph(body,0xf4f4ff,.09,0,.38,W*.92,1,.4);for(const s of[-1,1]){sph(body,ac,.15,s*(W+.08),.6,0,.7);cone(body,ac,.08,.14,s*(W+.2),.62,0,0,0,-s*1.3);}
+  for(let i=0;i<7;i++){const a=(i-3)*.5;box(body,ac,.15,.36,.03,sin(a)*W*1.35,-.2,cos(a)*W*1.35,0,a,0);}tor(body,ac,W*1.06,0,.04,0);}
+ if(o.cape){box(body,o.cape,W*2.5,1.25,.04,0,-.05,-W*1.1-.08,.12);box(body,o.cape,W*2.3,.08,.2,0,.6,-W*.6);}
+ if(o.kasaya){const kc=o.kasaya;box(body,kc,.2,.95,.03,0,.24,W*.96,0,0,.75);box(body,kc,.2,.95,.03,0,.24,-W*.96,0,0,-.75);cyl(body,kc,W*1.07,W*1.58,.5,0,-.3,0);for(let i=0;i<8;i++){const a=i/8*PI*2;box(body,GOLD,.015,.5,.015,sin(a)*W*1.36,-.3,cos(a)*W*1.36);}tort(body,GOLD,.05,-.12,.5,W*.98,0);}
+ if(o.tiger){cyl(body,0xe09a2a,W*1.06,W*1.4,.4,0,-.16,0);for(let i=0;i<8;i++){const a=i/8*PI*2;box(body,BLK,.03,.3,.02,sin(a)*W*1.26,-.16,cos(a)*W*1.26,0,a,.3);}}
+ if(o.neck=='skulls')for(let i=0;i<9;i++){const a=(i-4)*.36;sph(body,0xf0f0e4,.055,sin(a)*W*.95,.5-cos(a)*.14,cos(a)*W*.95);}
+ if(o.neck=='beads')for(let i=0;i<12;i++){const a=(i-5.5)*.3;sph(body,o.beadc||0x7a4a2a,.035,sin(a)*W*.93,.5-cos(a)*.16,cos(a)*W*.93);}
+ if(o.ribbon)for(const s of[-1,1]){const c=o.ribbon;box(body,c,.08,1.3,.015,s*(W+.25),.5,-.15,.3,0,s*.5);box(body,c,.08,.6,.015,s*(W+.5),1.05,-.3,.6,0,-s*.6);}
+ if(o.wings)for(const s of[-1,1]){const w=sph(body,o.wings,.9,s*.75,.5,-.25,.5,.06);w.rotation.z=s*.5;for(let i=0;i<4;i++)cone(body,o.wings,.12,.6,s*(.5+i*.25),.05-i*.02,-.27,PI,0,s*.3).scale.z=.03;}
+ cyl(body,o.hd&&o.hd!='human'&&o.hd!='demon'&&o.hd!='skull'?sk:o.skin,.09,.1,.14,0,.68,0);
+ for(const sd of[-1,1]){const a=J[sd<0?'aR':'aL']=grp(body,sd*(W+.07),.56,0,1);sph(a,o.robe,.115,0,0,0);
+  if(o.bare){cyl(a,sk,.08,.07,.55,0,-.3,0);}else if(o.sleeve){cyl(a,o.robe,.09,.2,.56,0,-.3,0);cyl(a,r2,.2,.2,.03,0,-.585,0);}else{cyl(a,o.robe,.09,.075,.55,0,-.3,0);cyl(a,o.cuff||r2,.085,.085,.08,0,-.54,0);}
+  sph(a,sk,.085,0,-.63,0);if(o.claw)for(let i=-1;i<2;i++)cone(a,0xf4f0d8,.018,.13,i*.05,-.74,.02,PI);}
+ if(o.arms6){for(const sd of[-1,1])for(let i=0;i<2;i++){const a=grp(body,sd*(W+.05),.52,-.04);a.rotation.set(-.6-i*1.2,0,sd*(1.1+i*.3));cyl(a,o.robe,.08,.065,.55,0,-.3,0);sph(a,sk,.08,0,-.62,0);const w=grp(a,0,-.62,0);w.rotation.x=PI/2;WPN[['sword','ring','mace','blade'][i*2+(sd>0?1:0)]](w);w.scale.setScalar(.7);}
+  }
+ if(o.wp){J.wp=grp(J.aR,0,-.63,.03,1);J.wp.rotation.x=PI/2;WPN[o.wp](J.wp);if(o.wps)J.wp.scale.setScalar(o.wps);}
+ if(o.wpL){J.wpL=grp(J.aL,0,-.63,.03,1);J.wpL.rotation.x=PI/2;WPN[o.wpL](J.wpL);}
+ const hd=J.head=grp(body,0,.92,0,1);if(o.hs)hd.scale.setScalar(o.hs);head(hd,o);
+ if(o.heads3)for(const s of[-1,1]){const h2=grp(hd,s*.3,-.02,-.08);h2.rotation.y=s*1.3;h2.scale.setScalar(.8);head(h2,Object.assign({},o,{hat:o.hat,halo:0}));}
+ if(o.tail){const t=J.tail=grp(body,0,0,-W*.9,1);let y=0,z=0;for(let i=0;i<7;i++){sph(t,o.tail,.05-i*.003,0,y,z);z-=.11*cos(i*.35);y+=.11*sin(i*.35);}}
+ if(o.extra)o.extra(body,J,o);
+ f.scale.setScalar(o.s);bake(f);return{g:f,J,k:'h',s:o.s,h:2.1*o.s};}
+/* ---------- quadruped ---------- */
+function Q(o){o=Object.assign({c:0x7a5a3a,s:1,L:1.5,r:.4,leg:.7,hd:'horse',hs:1,neck:.3},o);const f=new T3.Group(),J={legs:[]},c=o.c;
+ const b=J.body=grp(f,0,o.leg+o.r*.8,0,1);sph(b,c,o.r,0,0,0,1,o.L/(2*o.r));if(o.c2)sph(b,o.c2,o.r*.85,0,-o.r*.25,0,.9,o.L/(2*o.r)*.9);
+ if(o.stripe)for(let i=0;i<6;i++)tor(b,BLK,o.r*1.0,0,0,-o.L*.38+i*o.L*.15,0).scale.z=.5;
+ if(o.spots)for(let i=0;i<14;i++){const a=R(PI)-PI/2;sph(b,o.spots,.07,sin(a)*o.r,cos(a)*o.r*.95,R(-o.L*.4,o.L*.4),1,1);}
+ if(o.saddle){box(b,REDC,o.r*1.7,.08,.6,0,o.r*.95,0);box(b,0x7a4a2a,.36,.12,.4,0,o.r+.05,0);for(const s of[-1,1]){box(b,REDC,.04,.5,.5,s*o.r*.98,o.r*.3,0);sph(b,REDC,.07,s*.12,-.02,o.L/2+.15);}}
+ if(o.shell){M(b,GEO.hemi,o.shell,o.r*1.25,o.r*1.1,o.L*.6,0,0,0);for(let i=0;i<7;i++)sph(b,0x3a5a2a,.12,sin(i*2.4)*o.r*.6,o.r*.95,cos(i*1.7)*o.L*.3,.4);}
+ if(o.hump)sph(b,c,o.r*.7,0,o.r*.7,o.L*.2);
+ if(o.wings)for(const s of[-1,1])sph(b,o.wings,.7,s*.6,o.r*.8,0,.08,.5).rotation.z=s*.6;
+ for(const z of[1,-1])for(const s of[-1,1]){const l=grp(b,s*o.r*.6,-o.r*.3,z*o.L*.33,1);cyl(l,c,o.lr||.09,(o.lr||.09)*.8,o.leg,0,-o.leg/2,0);sph(l,o.hoof||BLK,(o.lr||.09)*1.15,0,-o.leg-o.r*.5+.06,.03,.6,1.2);
+  if(o.claw)for(let i=-1;i<2;i++)cone(l,WHT,.02,.1,i*.05,-o.leg-o.r*.5+.04,.14,PI/2);J.legs.push(l);}
+ const ny=o.r*.5+o.neck*.8,nz=o.L/2+o.neck*.4;cyl(b,c,o.r*.5,o.r*.7,o.neck*1.5+.2,0,ny*.6,nz-.15,.8-o.neck);
+ const h=J.head=grp(b,0,ny+.1,nz+.1,1);h.scale.setScalar(o.hs);ahead(h,o.hd,o);
+ if(o.manec)for(let i=0;i<6;i++)sph(b,o.manec,.1,0,ny*.9-i*.08,nz-.12-i*.1,1.4,.8);
+ const t=J.tail=grp(b,0,o.r*.3,-o.L/2,1);
+ if(o.tailk=='long'){for(let i=0;i<8;i++)sph(t,c,.06,0,-i*.02+sin(i*.5)*.1,-i*.14);if(o.tuft)sph(t,o.tuft,.1,0,.05,-1.15,1,1.6);}
+ else if(o.tailk=='bush'){sph(t,o.tailc||c,.16,0,0,-.35,.9,2.6);sph(t,WHT,.1,0,0,-.72);}
+ else if(o.tailk=='hair'){cone(t,o.tailc||c,.1,.8,0,-.3,-.15,PI-.4);}
+ else sph(t,c,.08,0,0,-.05);
+ f.scale.setScalar(o.s);bake(f);return{g:f,J,k:'q',s:o.s,h:(o.leg+o.r*2+.6)*o.s};}
+/* ---------- special creatures ---------- */
+function Dragon(o){o=Object.assign({c:0x2f8f7a,c2:0xf0e080,n:14,s:1,hd:'dragon'},o);const f=new T3.Group(),J={seg:[]};
+ const h=J.head=grp(f,0,0,0,1);h.scale.setScalar(1.7);ahead(h,o.hd,o);
+ for(let i=0;i<o.n;i++){const g=grp(f,0,0,-i*.6,1),r=.34*(1-i/o.n*.7);sph(g,o.c,r,0,0,0,1,1.5);sph(g,o.c2,r*.8,0,-r*.3,0,.8,1.4);cone(g,o.fin||0xd04020,r*.5,r*1.1,0,r*1.1,0).scale.x=.15;
+  if(i==2||i==8)for(const s of[-1,1]){cyl(g,o.c,.07,.05,.5,s*.35,-.3,0,0,0,s*.6);for(let k=-1;k<2;k++)cone(g,WHT,.02,.14,s*.5+k*.05,-.56,.05,PI);}
+  if(i==o.n-1)for(let k=-1;k<2;k++)cone(g,o.fin||0xd04020,.07,.5,k*.1,0,-.3,-PI/2-.0,0,k*.4);J.seg.push(g);}
+ f.scale.setScalar(o.s);bake(f);return{g:f,J,k:'x',s:o.s,h:1.5*o.s,anim(t,a){const sp=a.mv?5:2.2;h.position.set(0,1.2+sin(t*sp)*.25,0);h.rotation.y=sin(t*sp)*.25;
+  for(let i=0;i<o.n;i++){const g=J.seg[i],u=t*sp-(i+1)*.55;g.position.set(sin(u)*.55*(1+i*.04),1.2+sin(u*.7+1)*.35-i*.02,-(i+1)*.52);g.rotation.y=cos(u)*.5;}}};}
+function Spider(o){o=Object.assign({c:0x2a1a2a,c2:0xc02a4a,s:1},o);const f=new T3.Group(),J={legs:[]};const b=J.body=grp(f,0,.75,0,1);
+ sph(b,o.c,.55,0,.1,-.55,.85,1.15);for(let i=0;i<4;i++)sph(b,o.c2,.14,0,.5-i*.02,-.25-i*.25,.5);sph(b,o.c,.34,0,0,.15);for(let i=0;i<8;i++)sph(b,GL(0xff2010),.04,(i%4-1.5)*.1,.14+(i>>2)*.1,.44);
+ for(const s of[-1,1]){cone(b,WHT,.04,.24,s*.1,-.18,.42,PI);sph(b,o.c2,.07,s*.1,-.05,.42);}
+ for(const s of[-1,1])for(let i=0;i<4;i++){const l=grp(b,s*.25,.05,.25-i*.17,1);l.rotation.y=s*(i-1.5)*-.42;cyl(l,o.c,.05,.04,1,s*.42,.3,0,0,0,-s*.95);cyl(l,o.c,.04,.015,1.25,s*1.1,.0,0,0,0,s*.45);sph(l,o.c2,.07,s*.83,.6,0);l.userData.b0=l.rotation.y;J.legs.push(l);}
+ f.scale.setScalar(o.s);bake(f);return{g:f,J,k:'x',s:o.s,h:1.6*o.s,anim(t,a){const sp=a.mv?14:3;b.position.y=.75+sin(t*3)*.05;J.legs.forEach((l,i)=>{l.rotation.y=l.userData.b0+sin(t*sp+i*1.9)*.22;l.rotation.z=sin(t*sp+i*1.3)*.1;});}};}
+function Fish(o){o=Object.assign({c:0xe85a2a,c2:0xf8d040,s:1},o);const f=new T3.Group(),J={};const b=J.body=grp(f,0,.8,0,1);sph(b,o.c,.3,0,0,0,1.1,2);sph(b,o.c2,.24,0,-.1,.05,.9,1.8);
+ for(const s of[-1,1]){sph(b,WHT,.06,s*.2,.08,.4);sph(b,BLK,.03,s*.24,.08,.42);sph(b,o.c2,.16,s*.3,-.1,.1,.2,1).rotation.z=s*.8;}cone(b,o.c2,.2,.36,0,.38,-.05).scale.x=.12;
+ const t=J.tail=grp(b,0,0,-.55,1);for(const k of[-1,1])cone(t,o.c2,.2,.5,0,k*.14,-.22,-PI/2+k*.5).scale.x=.12;
+ f.scale.setScalar(o.s);bake(f);return{g:f,J,k:'x',s:o.s,h:1.3*o.s,anim(t2,a){t.rotation.y=sin(t2*8+a.ph)*.6;b.rotation.y=sin(t2*8+a.ph+1)*.12;b.position.y=.8+sin(t2*2+a.ph)*.1;}};}
+function Bird(o){o=Object.assign({c:0xd9a520,c2:0x7a4a10,s:1,hd:'bird',span:1.6},o);const f=new T3.Group(),J={};const b=J.body=grp(f,0,.9,0,1);
+ sph(b,o.c,.36,0,0,0,1,1.5);sph(b,o.c3||o.c,.3,0,-.08,.12,.95,1.3);for(const s of[-1,1]){cyl(b,0xe0b030,.035,.03,.55,s*.14,-.55,0);for(let k=-1;k<2;k++)cone(b,o.ev?BLK:0xe0b030,.025,.2,s*.14+k*.06,-.84,.1,PI/2);}
+ for(let k=-2;k<3;k++)cone(b,o.tailc||o.c2,.09,o.rooster?1:.7,k*.08,o.rooster?.45:.05,-.75,o.rooster?-.5:-PI/2,0,k*.2).scale.x=.25;
+ const h=J.head=grp(b,0,.42,.42,1);ahead(h,o.hd,o);cyl(b,o.c,.14,.2,.4,0,.24,.3,.7);
+ J.wL=grp(b,.3,.15,0,1);J.wR=grp(b,-.3,.15,0,1);for(const[w,s]of[[J.wL,1],[J.wR,-1]]){sph(w,o.c,o.span*.5,s*o.span*.5,0,0,.07,.55);for(let i=0;i<5;i++)cone(w,o.c2,.1,.6,s*(o.span*.25+i*o.span*.17),0,-.38,-PI/2,0,s*.1).scale.y=.6*1;}
+ f.scale.setScalar(o.s);bake(f);return{g:f,J,k:'x',s:o.s,h:1.7*o.s,anim(t,a){const fl=a.fl||a.mv,k=fl?sin(t*9)*.75:(o.rooster?-1.25:-1.1)+sin(t*2)*.04;J.wL.rotation.z=k;J.wR.rotation.z=-k;h.rotation.x=sin(t*3+a.ph)*.15;b.rotation.x=fl?.5:(a.act=='crow'?-.5:0);if(a.act=='crow')h.rotation.x=-.6+sin(t*20)*.05;}};}
+function Scorpion(o){o=Object.assign({c:0x3a1a3a,c2:0xb030a0,s:1},o);const f=new T3.Group(),J={};const b=J.body=grp(f,0,.5,0,1);for(let i=0;i<5;i++)sph(b,i%2?o.c2:o.c,.4-i*.03,0,0,.4-i*.35,.5,1);
+ for(const s of[-1,1]){for(let i=0;i<4;i++){cyl(b,o.c,.04,.03,.8,s*.6,-.1,.3-i*.3,0,0,s*1.0);}sph(b,GL(0xff3010),.04,s*.1,.15,.75);}
+ J.pL=grp(b,.3,0,.6,1);J.pR=grp(b,-.3,0,.6,1);for(const[p,s]of[[J.pL,1],[J.pR,-1]]){cyl(p,o.c,.06,.06,.7,s*.2,0,.3,PI/2,0,-s*.5);sph(p,o.c2,.2,s*.38,0,.7,.6,1.4);cone(p,o.c,.07,.4,s*.3,0,1,PI/2);cone(p,o.c,.07,.4,s*.48,0,1,PI/2);}
+ const t=J.tail=grp(b,0,.1,-1,1);let y=0,z=0;for(let i=0;i<7;i++){sph(t,i%2?o.c2:o.c,.2-i*.012,0,y,z);const a=i*.42;z-=.3*cos(a);y+=.3*sin(a);}cone(t,GL(0xfff060),.08,.4,0,y-.1,z+.25,PI/2+.6);
+ f.scale.setScalar(o.s);bake(f);return{g:f,J,k:'x',s:o.s,h:1.6*o.s,anim(t2,a){J.pL.rotation.y=sin(t2*4)*.3;J.pR.rotation.y=-sin(t2*4)*.3;t.rotation.x=sin(t2*(a.act=='fight'?9:2))*(a.act=='fight'?.5:.12);b.position.y=.5+sin(t2*3)*.04;}};}
+function Centi(o){o=Object.assign({c:0x6a2a12,c2:0xe8b020,s:1,n:12},o);const f=new T3.Group(),J={seg:[]};
+ for(let i=0;i<o.n;i++){const g=grp(f,0,.4,-i*.5,1);sph(g,i?o.c:o.c2,i?.3:.36,0,0,0,.55,1);for(const s of[-1,1]){cyl(g,o.c2,.03,.02,.6,s*.42,-.12,0,0,0,s*1.1);if(!i){sph(g,GL(0xff3010),.05,s*.14,.1,.3);cyl(g,o.c2,.02,.01,.7,s*.2,.25,.5,1,0,-s*.3);cone(g,WHT,.04,.24,s*.1,-.1,.4,PI/2+.5);}else sph(g,GL(0xffe040),.05,s*.2,.12,0);}J.seg.push(g);}
+ f.scale.setScalar(o.s);bake(f);return{g:f,J,k:'x',s:o.s,h:1.2*o.s,anim(t,a){for(let i=0;i<o.n;i++){const g=J.seg[i],u=t*4-i*.6;g.position.x=sin(u)*.35;g.position.y=.4+(i<3?(3-i)*.35:0)+sin(u*1.3)*.05;g.rotation.y=cos(u)*.4;g.rotation.x=i<3?-.5:0;}}};}
+/* ---------- poses ---------- */
+function neutral(f){const J=f.J;f.g.rotation.set(0,0,0);f.g.position.y=0;if(f.k=='h'){J.body.rotation.set(0,0,0);J.body.position.y=.9;J.head.rotation.set(0,0,0);J.aL.rotation.set(0,0,0);J.aR.rotation.set(J.wp?-1.25:0,0,0);J.lL.rotation.set(0,0,0);J.lR.rotation.set(0,0,0);if(J.wp)J.wp.rotation.set(PI/2,0,0);}
+ else if(f.k=='q'){J.body.rotation.set(0,0,0);J.head.rotation.set(0,0,0);for(const l of J.legs)l.rotation.x=0;J.tail.rotation.set(0,0,0);}}
+const POSE={
+ idle(J,t,a,g){J.body.position.y=.9+sin(t*2+a.ph)*.012;J.aL.rotation.x=sin(t*1.5+a.ph)*.08;J.aL.rotation.z=.08;J.aR.rotation.z=-.08;if(!J.wp)J.aR.rotation.x=-sin(t*1.5+a.ph)*.08;J.head.rotation.y=sin(t*.6+a.ph)*.3;},
+ walk(J,t,a){const k=sin(t*9+a.ph);J.lL.rotation.x=k*.6;J.lR.rotation.x=-k*.6;J.aL.rotation.x=-k*.5;if(!J.wp)J.aR.rotation.x=k*.5;J.body.position.y=.9+abs(k)*.04;},
+ stagger(J,t,a){POSE.walk(J,t*.6,a);J.body.rotation.z=sin(t*3)*.3;J.head.rotation.z=sin(t*3+1)*.3;},
+ fight(J,t,a,g){const k=sin(t*7+a.ph);J.aR.rotation.x=-1.6+k*1.1;J.aL.rotation.x=-.6-k*.3;J.aL.rotation.z=.4;J.body.rotation.y=k*.35;J.body.rotation.x=.15;J.lL.rotation.x=-.45;J.lR.rotation.x=.45;g.position.y=abs(sin(t*3.5+a.ph))*.3;},
+ spin(J,t,a,g){J.aR.rotation.x=-2.7;J.aL.rotation.x=-.5;J.aL.rotation.z=.6;if(J.wp)J.wp.rotation.z=t*13;J.lL.rotation.x=-.3;J.lR.rotation.x=.3;g.position.y=abs(sin(t*2.5))*.25;J.body.rotation.y=sin(t*2)*.3;},
+ bow(J,t,a){J.body.rotation.x=.65+sin(t*2.5+a.ph)*.12;J.aL.rotation.set(-1.1,0,-.4);J.aR.rotation.set(-1.1,0,.4);},
+ kneel(J,t,a,g){g.position.y=-.72;J.lL.rotation.x=1.5;J.lR.rotation.x=1.5;J.body.rotation.x=.35;J.aL.rotation.set(-1.0,0,-.4);J.aR.rotation.set(-1.0,0,.4);},
+ kowtow(J,t,a,g){g.position.y=-.72;J.lL.rotation.x=1.5;J.lR.rotation.x=1.5;J.body.rotation.x=.5+(sin(t*3+a.ph)+1)*.42;J.aL.rotation.set(-1.9,0,-.2);J.aR.rotation.set(-1.9,0,.2);},
+ cower(J,t,a,g){POSE.kneel(J,t,a,g);g.rotation.z=sin(t*31+a.ph)*.04;J.aL.rotation.x=J.aR.rotation.x=-2.6;J.body.rotation.x=.7;},
+ sit(J,t,a,g){g.position.y=-.68;J.lL.rotation.set(-1.5,0,.55);J.lR.rotation.set(-1.5,0,-.55);J.aL.rotation.set(-.7,0,-.5);J.aR.rotation.set(-.7,0,.5);J.body.position.y=.9+sin(t*1.5+a.ph)*.01;},
+ preach(J,t,a,g){POSE.sit(J,t,a,g);J.aR.rotation.set(-1.7,0,.2);J.head.rotation.y=sin(t*.5)*.2;},
+ chair(J,t,a,g){g.position.y=-.25;J.lL.rotation.x=-1.4;J.lR.rotation.x=-1.4;J.aL.rotation.set(-.6,0,.2);J.aR.rotation.set(-.6,0,-.2);J.head.rotation.y=sin(t*.6+a.ph)*.25;},
+ lie(J,t,a,g){g.rotation.x=-1.5;g.position.y=.3;J.aL.rotation.z=.5;J.aR.rotation.z=-.5;},
+ dead(J,t,a,g){g.rotation.x=-1.5;g.position.y=.3;J.aL.rotation.z=1.2;J.aR.rotation.z=-1.;J.lL.rotation.z=.3;},
+ roll(J,t,a,g){g.rotation.x=-1.5;g.rotation.z=sin(t*5)*.9;g.position.y=.4;J.aL.rotation.x=J.aR.rotation.x=-1.4+sin(t*9)*.5;J.lL.rotation.x=sin(t*9)*.6;J.lR.rotation.x=-sin(t*9)*.6;},
+ trapped(J,t,a,g){g.rotation.x=1.3;g.position.y=.4;J.head.rotation.x=-1.0+sin(t*1.2)*.1;J.head.rotation.y=sin(t*.8)*.4;J.aL.rotation.x=-2.7+sin(t*2)*.2;J.aR.rotation.x=-2.5-sin(t*2)*.2;},
+ swim(J,t,a,g){g.rotation.x=1.2;g.position.y=.3;J.head.rotation.x=-.9;J.aL.rotation.x=-2.6+sin(t*6)*.7;J.aR.rotation.x=-2.6-sin(t*6)*.7;J.lL.rotation.x=sin(t*8)*.4;J.lR.rotation.x=-sin(t*8)*.4;},
+ dance(J,t,a,g){const k=sin(t*3+a.ph);J.aL.rotation.set(-.4,0,1.5+k*.6);J.aR.rotation.set(-.4,0,-1.5+k*.6);J.body.rotation.y=sin(t*1.5+a.ph)*.7;J.body.rotation.z=k*.12;g.position.y=abs(sin(t*3+a.ph))*.12;},
+ cheer(J,t,a,g){J.aL.rotation.set(-2.8+sin(t*8+a.ph)*.3,0,.3);J.aR.rotation.set(-2.8-sin(t*8+a.ph)*.3,0,-.3);g.position.y=abs(sin(t*5+a.ph))*.35;},
+ pray(J,t,a){J.aL.rotation.set(-1.15,0,-.5);J.aR.rotation.set(-1.15,0,.5);J.head.rotation.x=.15+sin(t*1.5+a.ph)*.05;},
+ fan(J,t,a){J.aR.rotation.set(-1.5,0,sin(t*6)*.9);J.body.rotation.y=sin(t*6)*.3;J.aL.rotation.z=.4;},
+ fly(J,t,a,g){J.body.rotation.x=.45;J.lL.rotation.x=.5;J.lR.rotation.x=.7;J.aL.rotation.x=-.4;J.aL.rotation.z=.4;if(!J.wp)J.aR.rotation.x=-2.2;g.position.y=sin(t*2+a.ph)*.15;},
+ eat(J,t,a){J.aR.rotation.set(-2.0+sin(t*9)*.25,0,.55);J.aL.rotation.set(-1.9-sin(t*9)*.25,0,-.55);J.head.rotation.x=sin(t*9)*.12;},
+ point(J,t,a){J.aR.rotation.set(-1.5+sin(t*4)*.08,0,0);J.aL.rotation.z=.5;J.body.rotation.x=.1;},
+ pain(J,t,a,g){J.aL.rotation.set(-2.8,0,-.5);J.aR.rotation.set(-2.8,0,.5);J.body.rotation.z=sin(t*13)*.25;J.body.rotation.x=.4;g.position.y=-.2+abs(sin(t*6))*.2;},
+ pick(J,t,a){J.aL.rotation.x=-2.7+sin(t*3+a.ph)*.3;J.aR.rotation.x=-2.5-sin(t*3+a.ph)*.3;J.head.rotation.x=-.3;},
+ freeze(J){J.aL.rotation.x=-2.6;J.aR.rotation.x=-1.3;J.head.rotation.x=-.3;J.lL.rotation.x=-.3;},
+ hang(J,t,a,g){J.aL.rotation.set(PI,0,.15);J.aR.rotation.set(PI,0,-.15);g.rotation.z=sin(t*2+a.ph)*.12;J.lL.rotation.x=sin(t*4)*.2;J.lR.rotation.x=-sin(t*4)*.2;},
+ tied(J,t,a,g){J.aL.rotation.set(.6,0,-.5);J.aR.rotation.set(.6,0,.5);J.body.rotation.z=sin(t*4+a.ph)*.08;J.head.rotation.y=sin(t*3)*.5;},
+ cry(J,t,a){J.aL.rotation.set(-2.3,0,-.6);J.aR.rotation.set(-2.3,0,.6);J.head.rotation.x=.4;J.body.rotation.x=.25+sin(t*10)*.03;},
+ write(J,t,a){J.aR.rotation.set(-1.3+sin(t*11)*.12,0,sin(t*7)*.25);J.body.rotation.x=.25;J.head.rotation.x=.3;},
+ push(J,t,a){J.aL.rotation.x=J.aR.rotation.x=-1.5+sin(t*5)*.2;J.body.rotation.x=.35;J.lL.rotation.x=-.5;J.lR.rotation.x=.5;},
+ hold(J,t,a){J.aL.rotation.set(-1.35,0,-.25);J.aR.rotation.set(-1.35,0,.25);J.head.rotation.y=sin(t+a.ph)*.2;},
+ chop(J,t,a){const k=sin(t*4+a.ph);J.aR.rotation.x=-1.7+k*.9;J.aL.rotation.set(-1.5+k*.8,0,-.4);J.body.rotation.x=.2-k*.15;},
+ laugh(J,t,a,g){J.body.rotation.x=-.2;g.position.y=abs(sin(t*9))*.07;J.aL.rotation.z=.8;J.aR.rotation.z=-.8;J.head.rotation.x=-.3;},
+ ride(J,t,a,g){J.lL.rotation.set(-.5,0,.6);J.lR.rotation.set(-.5,0,-.6);J.aL.rotation.x=-.8;J.aR.rotation.x=J.wp?-1.25:-.8;g.position.y=sin(t*8)*.03;},
+ blow(J,t,a){J.body.rotation.x=.35+sin(t*5)*.08;J.head.rotation.x=-.2;J.aL.rotation.z=1.;J.aR.rotation.z=-1.;},
+ drink(J,t,a){J.aR.rotation.set(-2.2,0,.5);J.head.rotation.x=-.4;},
+ sleep(J,t,a,g){g.rotation.x=-1.5;g.rotation.z=.0;g.position.y=.3;J.aL.rotation.x=-2.6;J.body.position.y=.9+sin(t*1.5)*.03;},
+ belly(J,t,a,g){J.aL.rotation.set(-.9,0,-.7);J.aR.rotation.set(-.9,0,.7);J.body.rotation.x=.3+sin(t*6)*.08;g.rotation.z=sin(t*7)*.08;},
+ carry(J,t,a){POSE.walk(J,t,a);J.aL.rotation.x=J.aR.rotation.x=-2.9;}
+};
+const QPOSE={
+ idle(J,t,a){J.head.rotation.x=sin(t*1.2+a.ph)*.12;J.head.rotation.y=sin(t*.7+a.ph)*.3;J.tail.rotation.y=sin(t*3+a.ph)*.4;},
+ walk(J,t,a){const sp=a.spd>9?13:8;J.legs.forEach((l,i)=>l.rotation.x=sin(t*sp+(i==0||i==3?0:PI))*.6);J.head.rotation.x=sin(t*sp)*.06;J.tail.rotation.y=sin(t*5)*.3;J.body.position.y+=0;},
+ eat(J,t,a){J.head.rotation.x=.9+sin(t*5)*.1;},
+ rear(J,t,a,g){g.rotation.x=-.6;J.legs[0].rotation.x=-1+sin(t*9)*.4;J.legs[1].rotation.x=-1-sin(t*9)*.4;g.position.y=.3;J.head.rotation.x=-.2;},
+ fight(J,t,a,g){g.rotation.x=-.25+sin(t*6)*.2;g.position.y=abs(sin(t*6))*.3;J.legs[0].rotation.x=-.6+sin(t*12)*.5;J.legs[1].rotation.x=-.6-sin(t*12)*.5;J.head.rotation.x=sin(t*12)*.2;J.tail.rotation.y=sin(t*9)*.6;},
+ lie(J,t,a,g){g.position.y=-(.45);J.legs.forEach((l,i)=>l.rotation.x=i<2?-1.4:1.4);J.head.rotation.x=.3;},
+ kneel(J,t,a,g){g.rotation.x=.22;J.legs[0].rotation.x=J.legs[1].rotation.x=-1.4;J.head.rotation.x=.5;g.position.y=-(.2);},
+ dead(J,t,a,g){g.rotation.z=1.45;g.position.y=.35;J.legs.forEach((l,i)=>l.rotation.x=i<2?-.3:.3);},
+ roll(J,t,a,g){g.rotation.z=1.45+sin(t*6)*.5;g.position.y=.4;J.legs.forEach((l,i)=>l.rotation.x=sin(t*10+i)*.6);}
+};
+
+/* ---------- places table (story order) ---------- */
+const PL=[['花果山',440,70,4,30,0x5aa04a],['东海龙宫',440,-110,-30,32,0x3a8a8a],['地府',262,152,-14,28,0x3a2a30],['天宫',255,-185,112,30],['凌霄宝殿',150,-240,128,30],['蟠桃园',45,-205,118,28],['大闹天宫',165,-135,100,30],['兜率宫',-60,-240,130,26],['普陀山',60,305,4,26,0x5aa860],
+ ['长安',230,-60,5,30,0xa8a078],['五行山',194,20,5,26,0x7a9a58],['鹰愁涧',158,100,5,24,0x6a8a5a],['黑风山',122,20,6,26,0x4a6a40],['广寒宫',-170,-200,122,26],['高老庄',86,-60,5,26,0x9aaa50],['黄风岭',50,20,7,25,0xb8a060],['流沙河',14,100,3,26,0xc8b070],['五庄观',-22,20,6,26,0x6aa050],
+ ['白虎岭',-58,-60,8,25,0x9a9480],['平顶山',-94,20,7,26,0x7a9060],['火云洞',-130,100,7,25,0x8a7050],['车迟国',-166,20,5,28,0xa8a070],['通天河',-202,-60,3,27,0x8ab0a0],['金兜山',-238,20,8,25,0x808a80],['女儿国',-274,100,5,28,0x80b860],['火焰山',-310,20,6,30,0xa03a1a],
+ ['小雷音寺',-346,-60,7,25,0x90a060],['盘丝洞',-382,20,6,26,0x607050],['狮驼岭',-418,100,8,28,0x6a6260],['比丘国',-454,20,5,27,0xa0a078],['无底洞',-490,-60,7,25,0x5a6a4a],['灵山',-535,25,14,34,0xb8c070]];
+const sky=y=>y>60;
+function noise(x,z){return sin(x*.021+1.3)*cos(z*.027+.7)*.5+sin(x*.047+z*.033)*.3+sin(x*.11-z*.09+2)*.2;}
+function TH(x,z){const d=Math.max(abs(x+150)-455,abs(z+25)-240)+noise(x*1.7,z*1.7)*22;const m=sst(14,-14,d);
+ let dm=1e9;for(const p of PL){if(sky(p[3]))continue;const q=Math.hypot(x-p[1],z-p[2])-p[4];if(q<dm)dm=q;}
+ const ridge=1-abs(noise(x*1.9+40,z*1.9-70));let h=5+(noise(x,z)*.5+.5)*7+sst(22,120,dm)*(14+ridge*ridge*44)*m;
+ h=lerp(-33+noise(x*3,z*3)*1.5,h,m);
+ for(const p of PL){if(sky(p[3]))continue;const q=Math.hypot(x-p[1],z-p[2]);h=lerp(h,p[3],1-sst(p[4],p[4]+24,q));}
+ if(abs(x-440)<9&&z>-82&&z<32)h=Math.min(h,lerp(-30,-6,sst(-20,32,z)));
+ return h;}
+/* ---------- renderer / scene ---------- */
+const renderer=new T3.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));document.body.appendChild(renderer.domElement);
+const scene=new T3.Scene();scene.background=new T3.Color(0xa9d3ee);scene.fog=new T3.Fog(0xbfe0f2,520,1900);
+const camera=new T3.PerspectiveCamera(45,1,1,4000);
+scene.add(new T3.HemisphereLight(0xdcefff,0x6a6a50,.78));const sun=new T3.DirectionalLight(0xfff4dc,.85);sun.position.set(300,500,400);scene.add(sun);
+/* terrain */
+(function(){const W=1500,D=900,sx=300,sz=180,g=new T3.PlaneGeometry(W,D,sx,sz).rotateX(-PI/2).translate(-70,0,20);const p=g.attributes.position,col=[],c=new T3.Color(),c2=new T3.Color();
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=TH(x,z);p.setY(i,h);
+  if(h<-.5)c.setHex(0x2a6f7a).lerp(c2.setHex(0xc8b888),sst(-12,-.5,h));else if(h<2)c.setHex(0xd8c890);else if(h<32)c.setHex(0x6fa052).lerp(c2.setHex(0x52803e),noise(x*4,z*4)*.5+.5).lerp(c2.setHex(0x8a8468),sst(16,32,h));else c.setHex(0x8a8468).lerp(c2.setHex(0xf4f6fa),sst(50,64,h));
+  for(const q of PL){if(sky(q[3])||!q[5])continue;const d=Math.hypot(x-q[1],z-q[2]);const w=1-sst(q[4]*.8,q[4]+18,d);if(w>0)c.lerp(c2.setHex(q[5]),w*.85);}
+  const n=.94+noise(x*9,z*9)*.06;col.push(c.r*n,c.g*n,c.b*n);}
+ g.setAttribute('color',new T3.Float32BufferAttribute(col,3));g.computeVertexNormals();scene.add(new T3.Mesh(g,new T3.MeshLambertMaterial({vertexColors:true})));})();
+const FLAMES=[],FOAM=[],RAINS=[],SWIRLS=[],TICK=[];
+/* water textures */
+function streakTex(a,b){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=a;g.fillRect(0,0,128,128);for(let i=0;i<70;i++){g.fillStyle=b;g.globalAlpha=R(.15,.7);g.fillRect(R(128),R(128),R(1,4),R(10,50));}const t=new T3.CanvasTexture(c);t.wrapS=t.wrapT=T3.RepeatWrapping;return t;}
+const TEXFALL=streakTex('#8fd0f0','#ffffff'),TEXWALL=streakTex('#2a8ac0','#bff0ff');
+const TEXCAU=(function(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,256,256);g.strokeStyle='#bff';g.lineWidth=2.5;for(let i=0;i<60;i++){g.globalAlpha=R(.2,.8);g.beginPath();const x=R(256),y=R(256);g.moveTo(x,y);g.bezierCurveTo(x+R(-40,40),y+R(-40,40),x+R(-50,50),y+R(-50,50),x+R(-60,60),y+R(-60,60));g.stroke();}const t=new T3.CanvasTexture(c);t.wrapS=t.wrapT=T3.RepeatWrapping;return t;})();
+/* sea with parted water-way to the dragon palace */
+const SEAHOLE={x:440,z:-110,r:35,hw:8,z2:26};
+(function(){const H=SEAHOLE,sh=new T3.Shape();sh.moveTo(-1100,-900);sh.lineTo(1100,-900);sh.lineTo(1100,900);sh.lineTo(-1100,900);sh.closePath();
+ const pts=[],dl=Math.asin(H.hw/H.r);for(let i=0;i<=48;i++){const a=PI/2+dl+(2*PI-2*dl)*i/48;pts.push(new T3.Vector2(H.x+cos(a)*H.r,H.z+sin(a)*H.r));}
+ pts.push(new T3.Vector2(H.x+H.hw,H.z2),new T3.Vector2(H.x-H.hw,H.z2));
+ const hole=new T3.Path();hole.moveTo(pts[0].x,-pts[0].y);for(let i=1;i<pts.length;i++)hole.lineTo(pts[i].x,-pts[i].y);hole.closePath();sh.holes.push(hole);
+ const sg=new T3.ShapeGeometry(sh).rotateX(-PI/2);const sea=new T3.Mesh(sg,new T3.MeshPhongMaterial({color:0x2f86b8,transparent:true,opacity:.8,shininess:90,specular:0x99ccdd}));scene.add(sea);
+ const P=[],U=[],I=[];let u=0;const n=pts.length;for(let i=0;i<=n;i++){const a=pts[i%n];if(i)u+=a.distanceTo(pts[(i-1)%n]);P.push(a.x,0,a.y,a.x,-35,a.y);U.push(u/22,1,u/22,0);if(i<n){const k=i*2;I.push(k,k+1,k+2,k+1,k+3,k+2);}}
+ const wg=new T3.BufferGeometry();wg.setAttribute('position',new T3.Float32BufferAttribute(P,3));wg.setAttribute('uv',new T3.Float32BufferAttribute(U,2));wg.setIndex(I);
+ scene.add(new T3.Mesh(wg,new T3.MeshBasicMaterial({map:TEXWALL,transparent:true,opacity:.5,side:T3.DoubleSide,depthWrite:false})));
+ const fp=[];for(let i=0;i<=n;i++){const a=pts[i%n];fp.push(new T3.Vector3(a.x,.2,a.y));}
+ for(let i=0;i<n;i+=1){const a=pts[i];const m=sph(scene,GL(0xffffff),R(.8,1.5),a.x+R(-.5,.5),.1,a.y+R(-.5,.5),.4);m.userData.foam=R(6);FOAM.push(m);}
+})();
+/* sky dome clouds + far decor */
+function cloud(p,x,y,z,s,c){const g=grp(p,x,y,z);for(let i=0;i<6;i++)sph(g,c||0xffffff,s*R(.5,1),R(-s,s)*1.3,R(-s,s)*.2,R(-s,s)*.7,.55);return g;}
+(function(){const g=grp(scene);for(let i=0;i<46;i++)cloud(g,R(-800,650),R(150,260),R(-520,420),R(10,26));bake(g);})();
+/* ---------- fx ---------- */
+const PUFFS=[];for(let i=0;i<70;i++){const m=new T3.Mesh(GEO.sph,new T3.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));m.visible=false;scene.add(m);PUFFS.push({m,t:9,l:1});}
+let _pi=0;function puff(x,y,z,c,s,n){for(let i=0;i<(n||8);i++){const p=PUFFS[_pi=(_pi+1)%70];p.m.material.color.setHex(c);p.m.position.set(x+R(-s,s)*.5,y+R(-s,s)*.5,z+R(-s,s)*.5);p.v=[R(-1,1)*s,R(.2,1.4)*s,R(-1,1)*s];p.s=s*R(.3,.6);p.t=0;p.l=R(.7,1.3);p.m.visible=true;}}
+function flashAt(x,y,z,c,s){const p=PUFFS[_pi=(_pi+1)%70];p.m.material.color.setHex(c);p.m.position.set(x,y,z);p.v=[0,0,0];p.s=s;p.t=0;p.l=.45;p.m.visible=true;}
+const FM1=new T3.MeshBasicMaterial({color:0xff5a10,transparent:true,opacity:.85,depthWrite:false}),FM2=new T3.MeshBasicMaterial({color:0xffd040,transparent:true,opacity:.9,depthWrite:false});
+function flame(p,x,y,z,s,m1,m2){const g=grp(p,x,y,z);g.userData.nb=1;const a=new T3.Mesh(GEO.cone,m1||FM1);a.scale.set(.5,1.6,.5);a.position.y=.8;const b=new T3.Mesh(GEO.cone,m2||FM2);b.scale.set(.28,1,.28);b.position.y=.5;g.add(a,b);g.scale.setScalar(s);g.userData.s=s;g.userData.ph=R(9);FLAMES.push(g);return g;}
+function mkRain(P,r,h){const v=[];for(let i=0;i<360;i++){const x=R(-r,r),z=R(-r,r),y=R(0,h);v.push(x,y,z,x+.15,y-1.4,z);}const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(v,3));const l=new T3.LineSegments(g,new T3.LineBasicMaterial({color:0xcfe8ff,transparent:true,opacity:.7}));l.userData.h=h;l.visible=false;RAINS.push(l);return P.prop(l);}
+function mkSwirl(P,c,r,h,n,sz){const v=[];for(let i=0;i<(n||260);i++){const a=R(6.28),q=R(.2,1)*r;v.push(cos(a)*q,R(0,h),sin(a)*q);}const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(v,3));const l=new T3.Points(g,new T3.PointsMaterial({color:c,size:sz||.5,transparent:true,opacity:.8}));l.visible=false;SWIRLS.push(l);return P.prop(l);}
+function beam(P,c,r,h,x,y,z,op){const m=new T3.Mesh(cylGeo(1),new T3.MeshBasicMaterial({color:c,transparent:true,opacity:op||.45,depthWrite:false}));m.scale.set(r,h,r);m.position.set(x,y+h/2,z);return P.prop(m);}
+/* ---------- actors ---------- */
+const CS=1.6,ACTORS=[],SHM=new T3.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false});
+class Actor{
+ constructor(P,name,forms,x,z,o){o=o||{};this.P=P;this.name=name;this.forms=Array.isArray(forms)?forms:[forms];this.g=new T3.Group();P.act.add(this.g);
+  this.forms.forEach(f=>this.g.add(f.g));this.ph=R(6.28);this.sh=new T3.Mesh(GEO.disc,SHM);this.sh.position.y=.06;this.g.add(this.sh);
+  this.home={x,z,y:o.y||0,r:o.r||0,act:o.act||'idle',vis:o.vis!==false,wp:o.wp!==false,fl:!!o.fl,sc:o.sc||1,lk:o.lk||null};this.desc=o.d;this.reset();ACTORS.push(this);P.actors.push(this);}
+ get f(){return this.forms[this.fi];}
+ reset(){const h=this.home;this.x=h.x;this.z=h.z;this.y=h.y;this.r=h.r;this.tr=null;this.act=h.act;this.fl=h.fl;this.tx=null;this.ty=null;this.lk=h.lk;this.fi=0;this.mt=-1;this.sc=this.tsc=h.sc;this.g.visible=h.vis;this.forms.forEach((f,i)=>f.g.visible=i==0);this.arm(h.wp);this.mact=null;this.mv=false;return this;}
+ to(x,z,spd,y){this.tx=x;this.tz=z;this.spd=spd||5;if(y!==undefined){this.ty=y;this.yspd=abs(y-this.y)/(Math.hypot(x-this.x,z-this.z)/this.spd+.01);}return this;}
+ at(x,z,y,r){this.x=x;this.z=z;if(y!==undefined)this.y=y;if(r!==undefined){this.r=r;this.tr=null;}this.tx=null;this.ty=null;return this;}
+ up(y,spd){this.ty=y;this.yspd=spd||6;return this;}
+ set(a){this.act=a;return this;}look(t){this.lk=t;return this;}fly(v){this.fl=v!==false;return this;}
+ show(){this.g.visible=true;return this;}hide(){this.g.visible=false;return this;}
+ arm(v){for(const f of this.forms)if(f.J.wp)f.J.wp.visible=v!==false;return this;}
+ size(s,now){this.tsc=s;if(now)this.sc=s;return this;}
+ wpos(v){return v.set(this.P.x+this.x,this.P.y+this.y,this.P.z+this.z);}
+ puff(c,s){const f=this.f;puff(this.P.x+this.x,this.P.y+this.y+f.h*this.sc*.8,this.P.z+this.z,c||0x444444,s||Math.min(3.2,f.h*this.sc*.8),7);return this;}
+ morph(i,c){if(i==this.fi&&this.mt<0)return this;this.mTo=i;this.mt=0;this.mc=c||0x3a3a40;this.puff(this.mc);return this;}
+ update(dt,t){
+  if(this.tx!==null){const dx=this.tx-this.x,dz=this.tz-this.z,d=Math.hypot(dx,dz),st=this.spd*dt;if(d<=st){this.x=this.tx;this.z=this.tz;this.tx=null;this.mv=false;}else{this.x+=dx/d*st;this.z+=dz/d*st;this.mv=true;this.tr=Math.atan2(dx,dz);}}else this.mv=false;
+  if(this.ty!==null){const dy=this.ty-this.y,st=this.yspd*dt;if(abs(dy)<=st){this.y=this.ty;this.ty=null;}else this.y+=Math.sign(dy)*st;}
+  if(!this.mv&&this.lk)this.tr=Math.atan2(this.lk.x-this.x,this.lk.z-this.z);
+  if(this.tr!==null){let d=this.tr-this.r;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;this.r+=d*Math.min(1,dt*9);}
+  this.sc+=(this.tsc-this.sc)*Math.min(1,dt*3);let ms=1,spin=0;
+  if(this.mt>=0){this.mt+=dt/1.0;if(this.mt>=.5&&this.fi!=this.mTo){this.f.g.visible=false;this.fi=this.mTo;this.f.g.visible=true;const f=this.f;flashAt(this.P.x+this.x,this.P.y+this.y+f.h*this.sc*.5,this.P.z+this.z,0xfff0b0,f.h*this.sc*.8);this.puff(this.mc);}
+   if(this.mt>=1)this.mt=-1;else{ms=.12+.88*abs(1-2*this.mt);spin=this.mt*14;}}
+  const f=this.f;this.g.position.set(this.x,this.y,this.z);this.g.rotation.y=this.r+spin;this.g.scale.setScalar(this.sc*ms*CS);
+  this.sh.visible=!this.fl&&f.k!='x';this.sh.scale.setScalar(f.h*.26);this.sh.position.y=.06/CS;
+  if(f.k=='x'){f.anim(t,this);if(this.act=='dead'){f.g.rotation.z=1.5;f.g.position.y=.4*f.s;}else{f.g.rotation.z=0;f.g.position.y=0;}return;}
+  neutral(f);const act=this.mv?(this.mact||(f.k=='q'?'walk':this.fl?'fly':'walk')):this.act;
+  (f.k=='h'?(POSE[act]||POSE.idle):(QPOSE[act]||QPOSE.idle))(f.J,t,this,f.g);f.g.position.y*=f.s;
+ }
+}
+/* ---------- places ---------- */
+const PLACES=[];
+function mkPlace(i){const d=PL[i],P={i,name:d[0],x:d[1],z:d[2],y:d[3],R:d[4],c:{},fl:{},actors:[],props:[],story:[],si:-1,st:0,cam:{d:42,p:1.14,a:0,y:4}};
+ P.root=grp(scene,P.x,P.y,P.z);P.s=grp(P.root);P.dyn=grp(P.root);P.act=grp(P.root);
+ P.prop=function(o,bk){if(!o.parent)P.dyn.add(o);if(bk)bake(o);o.userData.h={p:o.position.clone(),r:o.rotation.clone(),s:o.scale.clone(),v:o.visible};P.props.push(o);return o;};
+ P.G=function(x,y,z){return grp(null,x,y,z);};
+ P.A=function(k,name,form,x,z,o){const a=new Actor(P,name,form,x,z,o);if(k)P.c[k]=a;return a;};
+ P.reset=function(){for(const a of P.actors)a.reset();for(const o of P.props){const h=o.userData.h;o.position.copy(h.p);o.rotation.copy(h.r);o.scale.copy(h.s);o.visible=h.v;}P.onreset&&P.onreset();};
+ P.restart=function(){P.si=-1;P.st=0;};
+ PLACES.push(P);return P;}
+function runStory(P,dt){if(!P.story.length)return;P.st+=dt;if(P.si<0||P.st>=P.story[P.si][0]){P.si++;P.st=0;P.fl={};if(P.si>=P.story.length)P.si=0;if(P.si==0)P.reset();const s=P.story[P.si];if(s[2])s[2](P.c,P);}
+ const s=P.story[P.si];if(s[3])s[3](P.c,Math.min(1,P.st/s[0]),P,dt);}
+/* cloud pad for heavenly places */
+function cloudPad(P,r){const g=P.s;M(g,GEO.oct,0xf6f8ff,r,1.2,r,0,-.62,0);for(let i=0;i<26;i++){const a=i/26*PI*2,q=r*R(.9,1.08);sph(g,i%3?0xffffff:0xe8eefa,R(3,6.5),cos(a)*q,-2+R(-1,.6),sin(a)*q,.6);}for(let i=0;i<12;i++)sph(g,0xe4ecf8,R(5,9),R(-r,r)*.7,-5+R(-1,1),R(-r,r)*.7,.5);}
+
+/* ---------- scenery kit ---------- */
+function hall(p,x,z,w,d,h,o){o=o||{};const g=grp(p,x,o.y||0,z);g.rotation.y=o.ry||0;const wall=o.wall||0xb03a2a,roof=o.roof||0x3a4a52,col=o.col||0x9a1e16,b=o.base===undefined?.8:o.base;
+ if(b){box(g,o.basec||0xd4cec0,w+2.4,b,d+2.4,0,b/2,0);box(g,0xc4beb0,w*.3,b*.5,1.4,0,b*.25,d/2+1.7);}
+ box(g,wall,w,h,d,0,b+h/2,0);box(g,o.door||0x4a1810,w*.2,h*.72,.12,0,b+h*.36,d/2+.02);
+ for(const s of[-1,1]){box(g,o.win||0xe8d8a8,w*.14,h*.3,.1,s*w*.3,b+h*.55,d/2+.02);}
+ const n=Math.max(2,Math.round(w/3));for(let i=0;i<=n;i++)cyl(g,col,.2,.2,h,-w/2+i*w/n,b+h/2,d/2+.7);
+ box(g,o.beam||0x2a5a8a,w+.6,.3,.3,0,b+h-.1,d/2+.7);
+ const rw=(w+3.6)*.71,rd=(d+3.6)*.71,rh=h*.5+.6;M(g,GEO.fru,roof,rw,rh,rd,0,b+h+rh/2,0);box(g,o.ridge||roof,w*.46,.3,.3,0,b+h+rh+.1,0);
+ for(const s of[-1,1]){sph(g,o.orn||GOLD,.25,s*w*.23,b+h+rh+.3,0,1.4);for(const t of[-1,1])cone(g,roof,.25,1.3,s*(w/2+1.6),b+h+.35,t*(d/2+1.6),t*-.9,0,s*.9);}
+ if(o.tier){const w2=w*.62,d2=d*.62,h2=h*.55,y=b+h+rh*.75;box(g,wall,w2,h2,d2,0,y+h2/2,0);M(g,GEO.fru,roof,(w2+3)*.71,rh*.9,(d2+3)*.71,0,y+h2+rh*.45,0);box(g,roof,w2*.5,.3,.3,0,y+h2+rh*.9+.1,0);sph(g,o.orn||GOLD,.3,0,y+h2+rh*.9+.5,0,1.5);}
+ return g;}
+function pagoda(p,x,z,n,r,o){o=o||{};const g=grp(p,x,o.y||0,z);let y=0;for(let i=0;i<n;i++){const q=r*(1-i*.09),h=r*.9;M(g,GEO.oct,o.wall||0xd8c8a0,q,h,q,0,y+h/2,0);M(g,GEO.cone,o.roof||0x4a4a52,q*1.6,h*.4,q*1.6,0,y+h+h*.15,0);y+=h*1.25;}cone(g,GOLD,r*.15,r*1.2,0,y+r*.5,0);return g;}
+function tree(p,x,z,s,k,y){const g=grp(p,x,y||0,z);s=s||1;g.scale.setScalar(s);g.rotation.y=R(6);
+ if(k=='pine'){cyl(g,0x5a3a22,.18,.26,2.4,0,1.2,0);for(let i=0;i<3;i++)cone(g,i%2?0x2f6a3a:0x285a32,1.5-i*.35,1.8,0,2.2+i*1.1,0);}
+ else if(k=='peach'){cyl(g,0x5a3a22,.2,.28,1.8,0,.9,0);for(let i=0;i<5;i++)sph(g,i%2?0xf5a8c0:0x6ab050,R(.9,1.3),R(-1,1),2.4+R(-.4,.7),R(-1,1));for(let i=0;i<6;i++)sph(g,0xf06a7a,.22,R(-1.4,1.4),R(1.6,2.6),R(-1.4,1.4));}
+ else if(k=='willow'){cyl(g,0x5a4a2a,.2,.3,2.6,0,1.3,0);sph(g,0x8ac060,1.5,0,3.2,0,.7);for(let i=0;i<10;i++){const a=i/10*PI*2;cyl(g,0x9ad070,.08,.03,2.2,cos(a)*1.3,2.2,sin(a)*1.3);}}
+ else if(k=='bamboo'){for(let i=0;i<4;i++){const bx=R(-.5,.5),bz=R(-.5,.5);cyl(g,0x5aa04a,.06,.07,4.5,bx,2.25,bz,R(-.08,.08),0,R(-.08,.08));for(let j=0;j<3;j++)sph(g,0x6ab85a,.5,bx+R(-.4,.4),3+j*.6,bz+R(-.4,.4),.3,1);}}
+ else if(k=='dead'){cyl(g,0x4a3a30,.15,.26,2.6,0,1.3,0);for(let i=0;i<4;i++)cyl(g,0x4a3a30,.04,.09,1.4,R(-.5,.5),2.6+R(-.6,.4),R(-.5,.5),R(-1,1),0,R(-1,1));}
+ else if(k=='red'){cyl(g,0x5a3a22,.2,.28,2,0,1,0);for(let i=0;i<4;i++)sph(g,i%2?0xd85a2a:0xe8902a,R(.9,1.3),R(-.8,.8),2.5+R(-.3,.7),R(-.8,.8));}
+ else if(k=='gui'){cyl(g,0x6a5a3a,.3,.42,3,0,1.5,0);for(let i=0;i<6;i++)sph(g,i%2?0x5a9a4a:0x7ab85a,R(1.2,1.7),R(-1.4,1.4),3.5+R(-.4,1),R(-1.4,1.4));for(let i=0;i<14;i++)sph(g,0xf5d040,.12,R(-2,2),R(2.6,4.4),R(-2,2));}
+ else{cyl(g,0x5a3a22,.2,.28,1.8,0,.9,0);for(let i=0;i<4;i++)sph(g,i%2?0x4a8a3a:0x5a9a44,R(.9,1.4),R(-.8,.8),2.4+R(-.3,.8),R(-.8,.8));}
+ return g;}
+function trees(p,n,r0,r1,k,s,a0,a1){for(let i=0;i<n;i++){const a=R(a0||0,a1||PI*2),q=R(r0,r1);let tz=sin(a)*q;if(tz>8)tz=-tz;tree(p,cos(a)*q,tz,(s||1)*R(.8,1.3),Array.isArray(k)?k[i%k.length]:k);}}
+function rock(p,x,y,z,sx,sy,sz,c){const m=M(p,GEO.ico,c||0x7a7a74,sx,sy,sz,x,y,z,R(3),R(3),R(3));return m;}
+function mount(p,x,z,r,h,c,snow,y){const g=grp(p,x,y||0,z);c=c||0x6a7a5a;M(g,GEO.cone,c,r,h,r,0,h/2,0);for(let i=0;i<5;i++){const a=R(6.28);rock(g,cos(a)*r*.5,h*R(.1,.35),sin(a)*r*.5,r*R(.3,.5),h*R(.25,.45),r*R(.3,.5),c);}if(snow)cone(g,snow,r*.32,h*.3,0,h*.86,0);return g;}
+function gate(p,x,z,w,h,o){o=o||{};const g=grp(p,x,o.y||0,z);g.rotation.y=o.ry||0;const c=o.c||0x9a1e16;for(const s of[-1,1]){cyl(g,c,.3,.34,h,s*w/2,h/2,0);box(g,0xc4beb0,.9,.5,.9,s*w/2,.25,0);}box(g,o.beam||0x2a5a8a,w+1.6,.5,.5,0,h-.6,0);box(g,c,w+.8,.35,.4,0,h-1.5,0);M(g,GEO.fru,o.roof||0x3a4a52,(w+3)*.71,1,1.6,0,h+.3,0);if(o.t)sign(g,o.t,o.t.length*1.0,1.0,0,h-1.05,.3,0,o.fg,o.bg).userData.nb=1;return g;}
+function wallc(p,x1,z1,x2,z2,h,c,t){const dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz);const m=box(p,c||0x8a8478,L,h,t||1,(x1+x2)/2,h/2,(z1+z2)/2,0,-Math.atan2(dz,dx),0);const n=Math.floor(L/1.6);for(let i=0;i<n;i+=2){const u=(i+.5)/n;box(p,c||0x8a8478,L/n,.4,t||1,x1+dx*u,h+.2,z1+dz*u,0,-Math.atan2(dz,dx),0);}return m;}
+function hut(p,x,z,s,ry,c){const g=grp(p,x,0,z);g.rotation.y=ry||0;g.scale.setScalar(s||1);box(g,c||0xd8c8a0,3,1.8,2.4,0,.9,0);M(g,GEO.pyr,0xb89a50,2.6,1.4,2.2,0,2.5,0);box(g,0x5a3a1a,.7,1.2,.1,0,.6,1.2);return g;}
+function cave(p,x,z,r,c,ry,t){const g=grp(p,x,0,z);g.rotation.y=ry||0;c=c||0x6a6a62;M(g,GEO.hemi,c,r,r*.9,r*.8,0,0,0);for(let i=0;i<7;i++)rock(g,R(-r,r)*.8,R(0,r*.6),R(-r,0)*.6,r*R(.3,.5),r*R(.3,.6),r*R(.3,.5),c);
+ M(g,GEO.hemi,0x0a0a0c,r*.42,r*.55,r*.3,0,0,r*.62);M(g,GEO.arc,0x4a4a44,r*.44,r*.56,r*.5,0,0,r*.74);if(t)sign(g,t,t.length*r*.14,r*.14,0,r*.72,r*.86,0).userData.nb=1;return g;}
+function table(p,x,z,w,d,c,y){const g=grp(p,x,y||0,z);box(g,c||0x6a2a1a,w,.12,d,0,.8,0);for(const s of[-1,1])for(const t of[-1,1])box(g,c||0x6a2a1a,.1,.8,.1,s*(w/2-.1),.4,t*(d/2-.1));return g;}
+function lotus(p,x,y,z,r,c){const g=grp(p,x,y,z);cyl(g,0xe8b923,r*.6,r*.6,r*.3,0,r*.25,0);for(let k=0;k<2;k++)for(let i=0;i<10;i++){const a=i/10*PI*2+k*.3;sph(g,c||(k?0xf8b0c8:0xf590b0),r*.34,cos(a)*r*(.85-k*.2),r*(.12+k*.2),sin(a)*r*(.85-k*.2),.7,1).rotation.y=-a;}return g;}
+function banner(p,x,z,h,c,t){const g=grp(p,x,0,z);cyl(g,0x5a3a1a,.07,.07,h,0,h/2,0);box(g,c||REDC,1.2,h*.45,.05,.65,h*.72,0);if(t)sign(g,t,1,h*.42,.65,h*.72,.04,0,'#fff2c0','#a01a12',1).userData.nb=1;return g;}
+function lantern(p,x,y,z){cyl(p,0x5a3a1a,.05,.05,y,x,y/2,z);sph(p,GL(0xff5a30),.3,x,y,z,1.2);}
+function stele(p,x,z,t,h,ry){const g=grp(p,x,0,z);g.rotation.y=ry||0;h=h||t.length*.9+.6;box(g,0x7a7a78,1.3,h,.4,0,h/2,0);box(g,0x5a5a58,1.7,.3,.7,0,.15,0);sign(g,t,.9,t.length*.85,0,h/2+.1,.21,0,'#e8e0c8','#55554f',1).userData.nb=1;return g;}
+function waterPlane(P,w,d,x,z,c,y,op){const m=new T3.Mesh(new T3.PlaneGeometry(w,d).rotateX(-PI/2),new T3.MeshPhongMaterial({color:c||0x3a90c8,transparent:true,opacity:op||.82,shininess:80}));m.position.set(x,y||.12,z);P.dyn.add(m);return m;}
+function fence(p,x1,z1,x2,z2,c){const n=Math.ceil(Math.hypot(x2-x1,z2-z1)/1.2);for(let i=0;i<=n;i++)cyl(p,c||0x8a6a3a,.06,.06,1,lerp(x1,x2,i/n),.5,lerp(z1,z2,i/n));box(p,c||0x8a6a3a,Math.hypot(x2-x1,z2-z1),.08,.08,(x1+x2)/2,.75,(z1+z2)/2,0,-Math.atan2(z2-z1,x2-x1),0);}
+function throne(p,x,z,c,y){const g=grp(p,x,y||0,z);box(g,c||GOLD,1.6,.6,1.2,0,.3,0);box(g,c||GOLD,1.8,1.9,.2,0,1.2,-.6);for(const s of[-1,1])box(g,c||GOLD,.2,.6,1.2,s*.8,.8,0);return g;}
+function bridge(p,x,z,len,w,ry,c){const g=grp(p,x,0,z);g.rotation.y=ry||0;for(let i=0;i<9;i++){const u=(i-4)/4,a=u*.5;box(g,c||0xc8c2b4,len/8,.3,w,u*len/2,.3+cos(u*PI/2)*len*.12,0,0,0,-a*.6);for(const s of[-1,1])box(g,c||0xc8c2b4,.15,.7,.15,u*len/2,.75+cos(u*PI/2)*len*.12,s*w/2);}return g;}
+function house(p,x,z,w,d,h,ry,c,rc){return hall(p,x,z,w,d,h,{ry,wall:c||0xd8ccb0,roof:rc||0x55555c,base:.2,col:0x6a3a1a,beam:0x6a3a1a,orn:0x55555c});}
+
+/* ---------- character presets ---------- */
+const MFUR=0xa8672a;
+function WK(v,o){const b={hd:'monkey',hand:MFUR,tail:MFUR,s:.95,long:0,collar:0};
+ const V={stone:{robe:MFUR,pants:MFUR,shoe:MFUR,skirt:0x4a8a3a,bare:1},
+  armor:{robe:0xd8a020,armor:GOLD,cape:0xc0201a,hat:'feather',wp:'staff',pants:0xb02a1a,shoe:0x7a4a9a,collar:GOLD},
+  bmw:{robe:0xb8201a,robe2:0x2a2a30,long:1,hat:'official',collar:WHT,sleeve:1,belt:0x2a8a5a},
+  xz:{robe:0xe8c040,robe2:0xb02a1a,pants:0xb02a1a,tiger:1,hat:'band',wp:'staff',cuff:0xb02a1a,collar:0xb02a1a,sash:0xb02a1a},
+  fire:{robe:0xd8a020,armor:GOLD,cape:0xc0201a,hat:'feather',wp:'staff',pants:0xb02a1a,fire:1},
+  buddha:{robe:0xd8a020,armor:GOLD,cape:0xc0201a,wp:'staff',pants:0xb02a1a,halo:1}};
+ return H(Object.assign(b,V[v||'xz'],o));}
+const TS=o=>H(Object.assign({skin:0xf6dcc4,robe:0xf0e6c8,robe2:0xb8a070,kasaya:0xc8201a,hat:'pilu',bald:1,wp:'zhang',sleeve:1,lip:0xb04a40},o));
+const BJ=o=>H(Object.assign({hd:'pig',skin:0xf0b0a0,robe:0x26262e,robe2:0x3a5a9a,pants:0x3a5a9a,belly:1,bellyc:0xf0b0a0,fat:1.32,wp:'rake',long:0,bristle:1,s:1.1,neck:'beads',collar:0x3a5a9a,sash:0x3a5a9a,hs:1.05},o));
+const SS=o=>H(Object.assign({skin:0xc89a70,robe:0x6a4a2a,robe2:0xd8b040,pants:0x3a3a4a,hat:'ring',hair:0x2a1a12,beard:0x2a1a12,neck:'skulls',wp:'spade',long:0,s:1.12,sash:0xd8b040},o));
+const BLM=o=>Q(Object.assign({hd:'whorse',c:0xf6f6f2,saddle:1,manec:0xe8e8e8,tailk:'hair',tailc:0xe8e8e8,neck:.55,leg:.9,L:1.7,r:.42,s:1.15},o));
+const HORSE=(c,o)=>Q(Object.assign({hd:'horse',fur:c,c:c,manec:0x2a1a12,tailk:'hair',tailc:0x2a1a12,neck:.55,leg:.9,L:1.7,r:.42,s:1.1},o));
+const GY=o=>H(Object.assign({robe:0xfafaf6,robe2:0xb8d8e8,hat:'veil',fem:1,sleeve:1,wp:'vase',halo:1,s:1.18,skin:0xf8e2d2,ribbon:0xdff0ff,neck:'beads',beadc:GOLD,rouge:1,lip:0xc04040},o));
+const RL=o=>H(Object.assign({skin:0xf0c050,robe:0xd87a1a,robe2:0xb0401a,kasaya:0xb8301a,hat:'buddha',halo:1,s:3.2,sleeve:1,hair:null,bald:1},o));
+const LJ=o=>H(Object.assign({robe:0xe8dca0,robe2:0x6a4a9a,hair:0xf4f4f4,beard:0xf4f4f4,bl:.55,brow:0xf4f4f4,hat:'daoguan',wp:'whisk',sleeve:1,s:1.08},o));
+const YD=o=>H(Object.assign({robe:0xe0b020,robe2:0xb02a1a,hat:'emperor',beard:1,bl:.4,sleeve:1,s:1.15,belt:0x2a8a5a},o));
+const WM=o=>H(Object.assign({robe:0xd8402a,robe2:GOLD,hat:'phoenix',fem:1,sleeve:1,s:1.1,rouge:1,ribbon:0xf5d040},o));
+const TB=o=>H(Object.assign({robe:0xf4f4f0,robe2:0x8ab0d0,hair:0xf4f4f4,beard:0xf4f4f4,bl:.5,brow:0xf4f4f4,hat:'bun',wp:'whisk',sleeve:1},o));
+const ERL=o=>H(Object.assign({robe:0x4a8a6a,armor:0xc8d0d8,cape:0x2a5a9a,eye3:1,hat:'helmet',hatc:0xc8d0d8,wp:'tri',long:0,s:1.15,pants:0x2a2a3a},o));
+const NZ=o=>H(Object.assign({robe:0xd8301a,robe2:GOLD,hat:'buns2',ribbon:0xe8201a,wp:'fspear',long:0,s:.85,arms6:1,heads3:1,pants:0x2a8a5a,skin:0xf8dcc8,extra(b){for(const s of[-1,1]){M(b,GEO.tor,GL(0xff9a20),.22,.22,.22,s*.16,-.92,0,0,PI/2);sph(b,GL(0xffd040),.08,s*.16,-.92,0);}}},o));
+const LTW=o=>H(Object.assign({robe:0x8a2a1a,armor:GOLD,cape:0x7a1a12,hat:'helmet',beard:1,bl:.4,wp:'halberd',wpL:'pagoda',long:0,s:1.2,pants:0x2a2a3a},o));
+const DK=(c,o)=>H(Object.assign({hd:'dragon',fur:c,robe:c==0x2f8f7a?0xb8301a:0x2a4a9a,robe2:GOLD,hat:'king',sleeve:1,s:1.15,beard:0xe8e8e0,hornx:0},o));
+const SOLD=(c,o)=>H(Object.assign({robe:c||0x3a5a9a,armor:0xb8c0c8,hat:'helmet',hatc:0xb8c0c8,wp:'spear',long:0,pants:0x2a2a3a},o));
+const IMPH=['wolf','boar','leopard','rfox','bear','rhino','goat','tiger'],IMPW=['blade','fork','mace','spear','axe','club'];
+const IMP=(i,o)=>H(Object.assign({hd:IMPH[i%8],ev:0xffe020,robe:[0x4a3a2a,0x3a4a3a,0x5a2a2a,0x3a3a5a][i%4],long:0,bare:1,wp:IMPW[i%6],s:1.05,collar:0,barefoot:1,pants:0x2a2a2a},o));
+const MONK=(o)=>H(Object.assign({bald:1,robe:0xb8862a,robe2:0x7a5a1a,sleeve:1,neck:'beads'},o));
+const FAIRY=(c,o)=>H(Object.assign({fem:1,robe:c,robe2:WHT,sleeve:1,hat:'bunhi',ribbon:0xfff0f8,skin:0xf8e2d2,rouge:1,lip:0xc04040,s:.98},o));
+const OFFI=(c,o)=>H(Object.assign({robe:c||0x2a5a9a,robe2:0x1a1a2a,hat:'official',beard:1,wp:'tablet',sleeve:1},o));
+const VILL=(i,o)=>H(Object.assign({robe:[0x7a6a4a,0x5a6a7a,0x8a5a3a,0x6a7a5a][i%4],long:i%2,hat:['straw','turban',0,'bun'][i%4],hatc:0x4a5a7a,pants:0x4a4a4a},o));
+const MKY=(i,o)=>H(Object.assign({hd:'monkey',fur:[MFUR,0x8a5a2a,0xb87a3a,0x7a4a1a][i%4],robe:[MFUR,0x8a5a2a,0xb87a3a,0x7a4a1a][i%4],hand:MFUR,tail:MFUR,long:0,bare:1,collar:0,s:.55+((i*7)%5)*.06,pants:MFUR,shoe:MFUR,skirt:[0x4a8a3a,0xb03a2a,0x3a5a9a][i%3]},o));
+const DAO=(c,o)=>H(Object.assign({robe:c||0x3a5a7a,robe2:0x1a1a2a,hat:'bun',beard:1,wp:'whisk',sleeve:1},o));
+const GHOST=(i,o)=>H(Object.assign({hd:'demon',skin:[0x6a9a8a,0x8a7aa0,0x9a9a6a][i%3],ev:0xffe020,hat:'wild',hair:0xb02a1a,robe:0x2a2a30,long:0,bare:1,wp:['fork','mace','whip'][i%3],collar:0},o));
+const DEM=o=>H(Object.assign({ev:1,s:1.5,long:0,armor:0x4a4a55,pants:0x2a2a2a,cape:0x3a1010},o));
+const LADY=(c,o)=>H(Object.assign({fem:1,robe:c,robe2:GOLD,sleeve:1,hat:'flower',skin:0xf8e2d2,rouge:1,lip:0xc02a2a},o));
+const KING=(c,o)=>H(Object.assign({robe:c||0xd8a020,robe2:0xb02a1a,hat:'king',beard:1,sleeve:1,s:1.08},o));
+const LUOHAN=(i,o)=>H(Object.assign({bald:1,skin:[0xe8b070,0xd8a060,0xf0c890][i%3],robe:[0xb8562a,0x8a6a2a,0x6a7a3a,0x9a3a2a][i%4],kasaya:[0xd8a020,0xb8301a][i%2],sleeve:1,halo:i%3==0?1:0,brow:i%5==0?0xf4f4f4:BLK,beard:i%4==0?0xf4f4f4:0},o));
+const KINGK=(c,wp,o)=>H(Object.assign({robe:0x8a2a1a,armor:c,hat:'helmet',hatc:c,wp:wp,long:0,s:1.5,beard:1,skin:[0xf0c8a0,0x5a8ad0,0xd85a4a,0xf0f0e8][o&&o.i||0],cape:0x2a5a2a,pants:0x2a2a3a},o));
+/* pilgrims helper: returns actors placed around (x,z) */
+function team(P,x,z,o){o=o||{};const c=P.c;
+ if(o.ts!==0)P.A('ts','唐僧',TS(),x,z,o.tso);
+ if(o.wk!==0)P.A('wk','孙悟空',o.wkf||WK('xz'),x+2.4,z+1.6,o.wko);
+ if(o.bj!==0)P.A('bj','猪八戒',o.bjf||BJ(),x-2.4,z+1.4,o.bjo);
+ if(o.ss!==0)P.A('ss','沙僧',SS(),x-1.4,z-2,o.sso);
+ if(o.bm!==0)P.A('bm','白龙马',BLM(),x+1.6,z-2.6,o.bmo);return c;}
+const DESC={
+'孙悟空':'花果山仙石所化，号美猴王、齐天大圣。会七十二变、筋斗云，使如意金箍棒；大闹天宫后被压五行山，后保唐僧西天取经，终成斗战胜佛。',
+'唐僧':'法名玄奘，号三藏，如来二弟子金蝉子转世。奉唐王旨意西天取经，历九九八十一难，终成旃檀功德佛。',
+'猪八戒':'原是掌管天河的天蓬元帅，因醉戏嫦娥被贬下凡，错投猪胎。使九齿钉耙，后封净坛使者。',
+'沙僧':'原是凌霄殿卷帘大将，失手打碎玻璃盏被贬流沙河。使降妖宝杖，任劳任怨，后封金身罗汉。',
+'白龙马':'西海龙王三太子敖烈，纵火烧了殿上明珠获罪，经观音点化变作白马驮唐僧西行，后封八部天龙。',
+'观音菩萨':'南海普陀落伽山大慈大悲救苦救难观世音菩萨，手托净瓶杨柳，是取经事业的组织者，屡次救师徒于危难。',
+'如来佛祖':'西天灵山大雷音寺释迦牟尼尊者。一掌把悟空压在五行山下，又造三藏真经传于东土。',
+'玉皇大帝':'天庭之主，居凌霄宝殿。两次招安悟空，封其为弼马温、齐天大圣。',
+'王母娘娘':'居瑶池，掌蟠桃园，开蟠桃盛会宴请诸仙，唯独没请齐天大圣。',
+'太上老君':'道教之祖，居三十三天兜率宫，八卦炉炼金丹。金刚琢、紫金葫芦、芭蕉扇都是他的宝贝。',
+'太白金星':'天庭的和事佬，两次下界招安悟空，取经路上也多次暗中报信相助。',
+'二郎神':'灌江口显圣二郎真君杨戬，额生神目，使三尖两刃刀，带哮天犬与梅山六兄弟，与悟空斗变化不分上下。',
+'哮天犬':'二郎神的细犬，大闹天宫时一口咬住悟空腿肚子。',
+'哪吒':'托塔天王三太子，脚踏风火轮，能变三头六臂，使火尖枪、乾坤圈、混天绫等六件兵器。',
+'托塔李天王':'降魔大元帅李靖，手托玲珑宝塔，奉旨率十万天兵讨伐花果山。',
+'巨灵神':'李天王帐下先锋，使一对宣花板斧，一合被悟空打断斧柄。',
+'东海龙王':'敖广，东海水晶宫之主。悟空来借兵器，取走了镇海之宝定海神针。',
+'嫦娥':'广寒宫中的太阴仙子。天蓬元帅醉后调戏于她，因此被贬下凡。',
+'玉兔':'广寒宫捣药的玉兔，后来私自下凡，在天竺国假扮公主。',
+'吴刚':'在月宫中伐桂的仙人，桂树随砍随合。',
+'天蓬元帅':'掌管天河八万水兵的元帅，猪八戒的前身。',
+'卷帘大将':'凌霄殿下侍奉銮舆的卷帘大将，沙僧的前身，蟠桃会上失手打碎玻璃盏。',
+'镇元大仙':'万寿山五庄观之主，地仙之祖，号与世同君。有人参果树，一招“袖里乾坤”笼尽师徒。',
+'清风':'镇元大仙的弟子，一千三百二十岁。','明月':'镇元大仙的弟子，一千二百岁。',
+'白骨夫人':'白虎岭上一具白骨成精，三次变化（村姑、老妇、老翁）来骗唐僧，都被悟空识破打死。',
+'金角大王':'平顶山莲花洞妖王，本是太上老君看金炉的童子，带了紫金红葫芦等五件宝贝下界。',
+'银角大王':'金角之弟，本是老君看银炉的童子，会移山倒海之法，以三座大山压住悟空。',
+'红孩儿':'牛魔王与铁扇公主之子，号圣婴大王，在火焰山修炼三百年，炼成三昧真火；后被观音收为善财童子。',
+'牛魔王':'号平天大圣，悟空的结义大哥，红孩儿之父。原形是一只大白牛，被天兵收服。',
+'铁扇公主':'又名罗刹女，住翠云山芭蕉洞，有一把能灭火焰山之火的芭蕉扇。',
+'玉面公主':'积雷山摩云洞万岁狐王之女，招牛魔王为婿，原形是玉面狸。',
+'黑熊精':'黑风山黑风洞的熊罴怪，偷了锦襕袈裟要开“佛衣会”，后被观音收作落伽山守山大神。',
+'金池长老':'观音院二百七十岁的老院主，贪图唐僧袈裟，放火害人反烧了自家禅院。',
+'黄风怪':'黄风岭黄风洞妖王，本是灵山脚下得道的黄毛貂鼠，偷吃了琉璃盏里的清油，会吹三昧神风。',
+'灵吉菩萨':'小须弥山的菩萨，持定风丹与飞龙宝杖，降伏黄风怪。',
+'虎先锋':'黄风怪手下前路先锋，一只猛虎成精，用金蝉脱壳计摄走唐僧。',
+'高太公':'高老庄的庄主，招了个会干活的女婿，谁知是个猪妖。','高翠兰':'高太公的三女儿，被猪刚鬣关在后宅半年。',
+'虎力大仙':'车迟国国师，原形是一只黄毛虎，与悟空赌砍头而死。','鹿力大仙':'车迟国二国师，原形是一只白毛角鹿，赌剖腹而死。','羊力大仙':'车迟国三国师，原形是一只羚羊，赌下油锅而死。',
+'灵感大王':'通天河里的妖怪，本是观音莲花池里听经的金鱼，每年要陈家庄献童男童女。',
+'老鼋':'通天河里的老白鼋，驮师徒过河，托唐僧问佛祖自己何时修成人身。',
+'独角兕大王':'金兜山金兜洞妖王，太上老君的坐骑青牛，偷了金刚琢下界，套走诸神兵器。',
+'女儿国国王':'西梁女国之主，对唐僧一见钟情，愿以一国之富招他为夫。',
+'蝎子精':'毒敌山琵琶洞的女妖，倒马毒桩厉害，连如来也被蜇过，最后被昴日星官降伏。',
+'昴日星官':'二十八宿之一，本相是一只双冠大公鸡，一声啼叫蝎子精现形而死。',
+'如意真仙':'牛魔王的兄弟，霸占解阳山落胎泉。',
+'黄眉大王':'小西天小雷音寺的妖王，本是弥勒佛面前司磬的黄眉童子，偷了金铙和人种袋。',
+'弥勒佛':'笑口常开的东来佛祖，亲自来收走了自己的黄眉童子。',
+'百眼魔君':'黄花观的道士，蜈蚣成精，胁下有一千只眼，放金光困人，被毗蓝婆菩萨收服。',
+'毗蓝婆菩萨':'昴日星官的母亲，用绣花针破了百眼魔君的金光。',
+'青狮精':'狮驼岭大魔王，文殊菩萨的坐骑青毛狮子，曾一口吞下十万天兵。',
+'白象精':'狮驼岭二魔王，普贤菩萨的坐骑六牙白象，长鼻能卷人。',
+'大鹏金翅雕':'狮驼岭三魔王，与孔雀同为凤凰所生，一翅九万里，如来也要叫他一声舅舅。',
+'文殊菩萨':'五台山文殊师利菩萨，坐骑青狮。','普贤菩萨':'峨眉山普贤菩萨，坐骑六牙白象。',
+'比丘国国丈':'南极寿星的坐骑白鹿下界成精，要用一千一百一十一个小儿的心肝做药引。',
+'寿星':'南极老人星，手拄龙头拐，白鹿是他的坐骑。',
+'地涌夫人':'陷空山无底洞的金鼻白毛老鼠精，偷吃了如来的香花宝烛，拜李天王为父、哪吒为兄。',
+'阿难':'如来座下尊者，传经时向唐僧索要“人事”。','迦叶':'如来座下尊者，与阿难一同掌管藏经宝阁。',
+'阎罗王':'十殿阎王之第五殿，悟空大闹地府，逼他取出生死簿。',
+'判官崔珏':'地府掌案判官，手执生死簿与勾魂笔。',
+'牛头':'地府的勾魂使者。','马面':'地府的勾魂使者。','孟婆':'在奈何桥头给亡魂喝忘却前尘的孟婆汤。',
+'地藏王菩萨':'幽冥教主，“地狱不空，誓不成佛”。','谛听':'地藏王座下神兽，能辨世间一切真假。',
+'唐太宗':'大唐皇帝李世民，游地府还魂后办水陆大会，派玄奘往西天取经。',
+'魏征':'唐朝丞相，梦中斩了泾河龙王。','泾河龙王':'与袁守诚赌雨，私改雨数触犯天条，被魏征梦中斩首。',
+'袁守诚':'长安城里神机妙算的卖卦先生。','秦叔宝':'唐朝大将，夜守宫门，后成门神。','尉迟恭':'唐朝大将，夜守宫门，后成门神。',
+'木吒':'李天王二太子，观音的大徒弟惠岸行者。','善财童子':'观音座前童子。后来红孩儿被收服，做的正是善财童子。','龙女':'观音座前捧珠龙女。',
+'刘伯钦':'两界山的猎户，号镇山太保，送唐僧到五行山下。',
+'小白龙':'西海龙王三太子，在鹰愁涧吞了唐僧的白马，后化作白龙马。',
+'金顶大仙':'灵山脚下玉真观的仙人，接引取经人上灵山。','接引佛祖':'在凌云渡撑无底船，渡唐僧脱去凡胎。',
+'燃灯古佛':'过去佛。暗中派白雄尊者夺回无字经，让唐僧换得有字真经。',
+'九尾狐':'压龙洞的老狐狸，金角银角认的干娘，有一条幌金绳。',
+'小钻风':'狮驼岭巡山的小妖，被悟空打死后冒名顶替。',
+'七仙女':'王母娘娘的侍女，奉旨到蟠桃园摘桃，被大圣用定身法定住。',
+'土地':'一方土地神，常被悟空唤出来问话。','千里眼':'天庭神将，能看千里之外。','顺风耳':'天庭神将，能听千里之声。',
+'陈澄':'通天河陈家庄的庄主，独女一秤金要被献祭。','陈清':'陈澄之弟，独子陈关保要被献祭。',
+'火焰山土地':'原是兜率宫看炉的道人，悟空蹬倒八卦炉落下火砖成了火焰山，他被罚在此做土地。',
+'车迟国王':'车迟国国王，听信三个妖道，迫害僧人。','比丘国王':'被妖后迷惑、身染重病的比丘国国王。',
+'美后':'国丈进献的美女，原形是一只白面狐狸。'};
+
+/* ================= places, part 1 ================= */
+const BUILD={};
+const once=(P,k,f)=>{if(!P.fl[k]){P.fl[k]=1;f();}};
+const hid=o=>{o.visible=false;o.userData.h.v=false;return o;};
+const each=(a,f)=>a.forEach(f);
+const ring=(n,r,f,a0)=>{for(let i=0;i<n;i++){const a=(a0||0)+i/n*PI*2;f(cos(a)*r,sin(a)*r,i,a);}};
+function wprop(P,k,x,y,z,s,rz){const g=grp(null,x,y,z);WPN[k](g);g.scale.setScalar(s||1);g.rotation.z=rz||0;return P.prop(g,1);}
+function gprop(P,x,y,z,f){const g=grp(null,x,y,z);f(g);return P.prop(g,1);}
+BUILD['花果山']=P=>{const s=P.s,c=P.c;P.cam={d:41,p:1.15,a:.12,y:5};
+ mount(s,0,-24,20,36,0x5a8a4a);mount(s,-18,-17,10,20,0x4a7a44);mount(s,19,-18,11,24,0x4a7a44);box(s,0x5f7a55,11,15,4,0,7.5,-11.2);
+ for(let i=0;i<12;i++)rock(s,R(-8,8),R(0,15),-9.6,R(1,2),R(1,2.4),1,0x62625a);box(s,0x101014,5,6.5,.4,0,3.2,-9.3);
+ const fall=new T3.Mesh(new T3.PlaneGeometry(6,15.5),new T3.MeshBasicMaterial({map:TEXFALL,transparent:true,opacity:.82}));fall.position.set(0,7.8,-8.9);P.dyn.add(fall);
+ waterPlane(P,10,7,0,-5.4,0x4aa0d0,.15);waterPlane(P,2.6,30,-11,12,0x4aa0d0,.12).rotation.y=.5;
+ stele(s,5.4,-7.2,'花果山福地');stele(s,-5.4,-7.2,'水帘洞洞天');box(s,0x55555a,5,.25,1.4,0,.3,-2.2);
+ trees(s,20,15,28,['peach','round','peach','pine'],1.3,-.6,PI+.6);trees(s,6,20,27,['peach','round'],1.2,PI+.8,PI*2-.8);
+ rock(s,-15,1.8,4,3.6,2.6,3.2,0x7a7a70);rock(s,9,.6,-2.8,1.7,1,1.3,0x8a8a80);
+ P.stone=P.prop(sph(P.dyn,0xa0a094,1.6,-15,5.2,4,1.15));P.glow=hid(beam(P,0xfff0a0,.7,46,-15,5,4,.3));
+ P.eb=[hid(beam(P,0xffe040,.09,50,-15.2,7.4,4.3,.8)),hid(beam(P,0xffe040,.09,50,-14.8,7.4,4.3,.8))];
+ P.A('wk','孙悟空',[WK('stone'),WK('stone',{hat:'king',cape:0xc0201a})],-15,4.6,{y:5,vis:false,d:'此时还是刚出世的石猴：仙石迸裂所生，后来第一个跳进水帘洞，被群猴拜为“美猴王”。'});
+ const nm=['通背猿猴','赤尻马猴','马元帅','流元帅','崩将军','芭将军'],ms=[];
+ for(let i=0;i<18;i++)ms.push(P.A(null,nm[i]||'小猴',MKY(i,i<6?{s:.8}:{}),R(-9,13),R(3,16),{act:['idle','dance','eat','cheer'][i%4],d:nm[i]?'花果山猴群中的头领，'+nm[i]+'。':'花果山水帘洞的小猴子。'}));
+ P.story=[
+ [5,'东胜神洲傲来国花果山顶有一块仙石，受天真地秀、日精月华，内育仙胎',()=>{P.glow.visible=true;},(c,u)=>{P.stone.scale.setScalar(1.6*(1+sin(u*50)*.05*u));}],
+ [4,'一日仙石迸裂，产一石卵，见风化作一个石猴',()=>{P.stone.visible=false;P.glow.visible=false;puff(P.x-15,P.y+6,P.z+4,0xcfcfc0,3,12);c.wk.show().set('cheer');}],
+ [4,'石猴目运两道金光，射冲斗府，惊动了天上的玉皇大帝',()=>{each(P.eb,b=>b.visible=true);c.wk.set('idle');each(ms,m=>m.look(c.wk).set('point'));}],
+ [6,'石猴下山与群猴为伴，食草木、饮涧泉、采山花、觅树果',()=>{each(P.eb,b=>b.visible=false);c.wk.to(2,9,7,0).set('dance');each(ms,(m,i)=>m.look(null).set(i%2?'dance':'cheer'));}],
+ [6,'群猴顺涧寻到源头，见一股瀑布飞泉：“哪个有本事钻进去不伤身体，就拜他为王！”',()=>{c.wk.to(1,5,5);each(ms,(m,i)=>m.to(-8+i%6*3.2,3+(i/6|0)*2.4,5).look({x:0,z:-9}).set('point'));}],
+ [4,'石猴高叫“我进去！”瞑目蹲身，纵身跳入瀑布泉中',()=>{c.wk.to(0,-8.6,3.6);},(c,u)=>{c.wk.y=sin(Math.min(1,u*1.15)*PI)*4.5;if(u>.88)c.wk.hide();}],
+ [5,'瀑布后面是一座铁板桥，石碣上刻着“花果山福地，水帘洞洞天”',()=>{c.wk.hide();each(ms,m=>m.set('cheer'));}],
+ [4,'石猴跳出水外：“大造化！里面是个天造地设的家当！”',()=>{c.wk.at(0,-8.6,0).show().to(1,-1,6).set('cheer');puff(P.x,P.y+3,P.z-8.5,0xffffff,2,8);}],
+ [8,'群猴拜石猴为王，从此高登王位，称“美猴王”',()=>{c.wk.to(9,-1.4,6).morph(1,GOLD).set('chair').look({x:2,z:8});each(ms,(m,i)=>m.to(2+i%6*2.6,3+(i/6|0)*2.2,5).look(c.wk).set('kowtow'));},(c,u)=>{if(u>.3&&!c.wk.mv)c.wk.y=1.1;}]];
+};
+function coral(p,x,z,s,c){const g=grp(p,x,0,z);g.scale.setScalar(s);for(let i=0;i<6;i++){const a=R(6.28),l=R(.8,1.8);cyl(g,c,.08,.16,l,cos(a)*.3,l/2,sin(a)*.3,R(-.5,.5),0,R(-.5,.5));sph(g,c,.16,cos(a)*.5,l,sin(a)*.5);}return g;}
+BUILD['东海龙宫']=P=>{const s=P.s,c=P.c;P.cam={d:51,p:.98,a:0,y:5,z:2};
+ hall(s,0,-14,20,9,6.5,{wall:0xa8e4ec,roof:0x2a9ab0,col:0xf0fcff,beam:0x3ac0d0,basec:0xd8f4f8,tier:1,orn:0xfff0a0,door:0x2a7a8a,win:0xe8ffff});
+ hall(s,-17,-9,7,6,4,{wall:0xa8e4ec,roof:0x2a9ab0,col:0xf0fcff,basec:0xd8f4f8,ry:.5});hall(s,17,-9,7,6,4,{wall:0xa8e4ec,roof:0x2a9ab0,col:0xf0fcff,basec:0xd8f4f8,ry:-.5});
+ gate(s,0,16,8,6,{c:0xe8fcff,beam:0x3ac0d0,roof:0x2a9ab0,t:'水晶宫',bg:'#0a5a6a',fg:'#e8ffff'});
+ const tm=TR(0xbff4ff,.45,{emissive:0x226677});for(let i=0;i<9;i++){const m=new T3.Mesh(GEO.cone,tm);const q=R(.6,1.2);m.scale.set(q,R(4,9),q);m.position.set(R(-24,24),3,R(-22,-4));P.dyn.add(m);}
+ for(let i=0;i<22;i++){const a=R(6.28),q=R(8,29);coral(s,cos(a)*q,sin(a)*q,R(.6,1.3),[0xf05a6a,0xf58ab0,0xf0a03a,0xd83a5a,0xf4f0e8][i%5]);}
+ for(let i=0;i<14;i++){const a=R(6.28),q=R(6,28);rock(s,cos(a)*q,.3,sin(a)*q,R(.6,1.6),R(.4,1),R(.6,1.6),0x5a7a7a);}
+ for(let i=0;i<8;i++){const a=R(6.28),q=R(6,26);M(s,GEO.hemi,0xf8e8f0,.7,.35,.7,cos(a)*q,0,sin(a)*q);sph(s,GL(0xffffff),.2,cos(a)*q,.3,sin(a)*q);}
+ for(let i=0;i<6;i++){const a=R(6.28),q=R(6,26);for(let k=0;k<5;k++)cone(s,0xf0a040,.25,.9,cos(a)*q+cos(k*1.26)*.6,.12,sin(a)*q+sin(k*1.26)*.6,PI/2,0,-k*1.26+PI/2);}
+ sph(s,GL(0xfff8c0),.8,0,13.6,-14);
+ P.weed=[];for(let i=0;i<26;i++){const a=R(6.28),q=R(7,30),h=R(2.5,6);const m=cone(P.dyn,[0x2f8a4a,0x3aa05a,0x4a8a2a][i%3],.3,h,cos(a)*q,h/2,sin(a)*q);m.userData.ph=R(6);m.userData.h=h;P.weed.push(m);}
+ const cm=new T3.Mesh(new T3.CircleGeometry(34,40).rotateX(-PI/2),new T3.MeshBasicMaterial({map:TEXCAU,blending:T3.AdditiveBlending,transparent:true,opacity:.55,depthWrite:false}));TEXCAU.repeat.set(5,5);cm.position.y=.2;P.dyn.add(cm);
+ for(let i=0;i<7;i++){const m=new T3.Mesh(GEO.cone,new T3.MeshBasicMaterial({color:0xdffaff,transparent:true,opacity:.07,depthWrite:false,blending:T3.AdditiveBlending}));m.scale.set(R(2,4),34,R(2,4));m.position.set(R(-22,22),15,R(-20,16));m.rotation.z=R(-.2,.2);P.dyn.add(m);}
+ const bv=[];for(let i=0;i<260;i++)bv.push(R(-28,28),R(0,30),R(-28,28));const bg=new T3.BufferGeometry();bg.setAttribute('position',new T3.Float32BufferAttribute(bv,3));P.bub=new T3.Points(bg,new T3.PointsMaterial({color:0xeaffff,size:.45,transparent:true,opacity:.8}));P.dyn.add(P.bub);const b2=P.bub.clone();b2.position.y=-30;P.bub.add(b2);
+ P.pin=gprop(P,-13,0,3,g=>{cyl(g,0x22222a,1.1,1.1,24,0,12,0);for(const y of[.4,3,21,23.6])cyl(g,GOLD,1.2,1.2,.8,0,y,0);sph(g,GL(0xfff0a0),.7,0,24.6,0);box(g,0x4a6a6a,5,.6,5,0,.3,0);});
+ P.aura=beam(P,0xffe890,1.7,25,-13,0,3,.22);
+ P.wps=[wprop(P,'blade',4,1.2,5,2.2,.3),wprop(P,'fork',6,1.2,5,2.2,.2),wprop(P,'halberd',8,1.2,5,2.4,.1)];each(P.wps,hid);
+ P.A('wk','孙悟空',[WK('xz',{hat:0}),WK('armor')],0,27,{wp:false,r:PI});
+ P.A('lw','东海龙王',DK(0x2f8f7a),0,1,{});P.A('lp','龙婆',H({hd:'dragon',fur:0x3a9f8a,robe:0x8a3a8a,sleeve:1,fem:1,hat:'phoenix'}),-3,-3,{d:'东海龙王的夫人，献计说海藏里有一块天河定底神珍铁。'});
+ P.A('ln','龙女',FAIRY(0x5ac0d0,{hat:'phoenix'}),3.5,-3.5,{d:'东海龙王之女，与龙婆一同提起那块神珍铁。'});
+ P.A('k2','南海龙王敖钦',DK(0xc0402a,{robe:0x2a6a4a}),26,-2,{vis:false,d:'南海龙王敖钦，献出凤翅紫金冠。'});P.A('k3','西海龙王敖闰',DK(0xe8e8e0,{robe:0x2a4a9a}),28,1,{vis:false,d:'西海龙王敖闰，献出锁子黄金甲。小白龙是他的三太子。'});P.A('k4','北海龙王敖顺',DK(0x2a2a3a,{robe:0x6a2a6a}),27,4,{vis:false,d:'北海龙王敖顺，献出藕丝步云履。'});
+ P.A('gui','龟丞相',H({hd:'turtle',robe:0x3a6a3a,hat:'official',wp:'tablet',sleeve:1,extra(b){M(b,GEO.hemi,0x3a5a2a,.42,.3,.5,0,.25,-.3,-PI/2);}}),5,0,{d:'龙宫的龟丞相。'});
+ P.A('ys','巡海夜叉',H({hd:'demon',skin:0x3a6aa0,ev:0xffe020,hat:'wild',hair:0xb02a1a,robe:0x2a4a5a,long:0,bare:1,wp:'fork',s:1.25}),-3,13,{d:'巡海夜叉，见悟空分水而来，急忙入宫通报。'});
+ const sn=['鳜都司','鲌太尉','鳝力士','鲤总兵'],sol=[];
+ for(let i=0;i<4;i++)sol.push(P.A(null,sn[i],H({hd:'fishh',fur:[0xe85a2a,0x8ab0c0,0xa09040,0xe8402a][i],robe:0x2a5a6a,armor:0x8ad0d8,long:0,wp:['blade','fork','mace','spear'][i]}),4+i*2.2,7.5,{d:'龙宫水族将官'+sn[i]+'，奉命抬出兵器给悟空挑选。'}));
+ for(let i=0;i<5;i++)sol.push(P.A(null,'虾兵',H({hd:'shrimp',robe:0xe86a5a,long:0,wp:'spear',bare:1,s:.95,extra(b){for(let k=0;k<4;k++)tor(b,0xd85a4a,.3,0,.1+k*.14,0);}}),-8+i*1.6,-6-(i%2),{d:'龙宫的虾兵。'}));
+ for(let i=0;i<4;i++)sol.push(P.A(null,'蟹将',H({hd:'crab',robe:0xc8402a,fat:1.3,long:0,wp:'axe',wpL:'axe',s:.95}),6+i*1.8,-6-(i%2),{d:'龙宫的蟹将。'}));
+ P.fish=[];for(let i=0;i<12;i++)P.fish.push(P.A(null,'游鱼',Fish({c:[0xe85a2a,0xf8d040,0x4a9ae0,0xf0f0f0][i%4],c2:[0xf8d040,0xe85a2a,0xbfe0ff,0xe84a3a][i%4],s:R(.5,1.1)}),0,0,{fl:1,d:'东海里的游鱼。'}));
+ P.tick=(t)=>{each(P.weed,m=>{m.rotation.z=sin(t*1.4+m.userData.ph)*.25;m.rotation.x=cos(t*1.1+m.userData.ph)*.15;});P.bub.position.y=(t*3.2)%30;
+  each(P.fish,(f,i)=>{const sp=P.scare?2.6:.5,r=(P.scare?24:10+i%4*4),a=t*sp*(i%2?1:-1)*.5+i*1.9;f.x=cos(a)*r;f.z=sin(a)*r*.8-2;f.y=5+i%5*2.4+sin(t+i)*1;f.r=-a+(i%2?0:PI);});};
+ P.onreset=()=>{P.scare=0;};
+ P.story=[
+ [7,'美猴王嫌兵器不趁手，使个闭水法，分开水路，直入东海龙宫',()=>{c.wk.to(0,7,6);c.ys.to(-3,4,7);}],
+ [5,'龙王敖广出迎。悟空道：“闻知贤邻享乐瑶宫贝阙，必有多余神器，特来告求一件。”',()=>{c.wk.look(c.lw).set('bow');c.lw.look(c.wk).set('bow');}],
+ [8,'鳜都司取大捍刀，鲌太尉抬九股叉，又抬出七千二百斤的方天戟——悟空掂了掂：“轻！轻！轻！”',()=>{each(P.wps,w=>w.visible=true);c.wk.to(5,7,4).set('point');},(c,u)=>{each(P.wps,(w,i)=>{const k=(u-.3-i*.2)/.2;if(k>0&&k<1){w.position.x=4+i*2+k*22;w.position.y=1.2+sin(k*PI)*8;w.rotation.z=k*9;}if(k>=1)w.visible=false;});}],
+ [7,'龙婆、龙女献计：海藏中那块天河定底的神珍铁，这几日霞光艳艳。龙王引悟空去看',()=>{c.lp.to(-2,0,3);c.ln.to(2,-1,3);c.lw.to(-9,7,3.5);c.wk.to(-11,6.5,3.5).set('idle');}],
+ [8,'悟空撩衣上前，两手抱住：“再短细些更好！”——定海神针应声缩短变细',()=>{c.wk.at(-12.6,4.7).look({x:-13,z:3}).set('hold');c.lw.look(c.wk);},(c,u)=>{const k=1-u*.93;P.pin.scale.set(Math.max(.05,k*k),k,Math.max(.05,k*k));P.aura.scale.y=25*k;P.aura.position.y=12.5*k;}],
+ [8,'原处的神针不见了：它化作两头金箍、中间乌铁的“如意金箍棒”，重一万三千五百斤。悟空舞将起来，水晶宫摇动，龙王胆战，虾兵蟹将缩颈藏头',()=>{P.pin.visible=false;P.aura.visible=false;puff(P.x-13,P.y+2,P.z+3,0xffe890,3,10);c.wk.arm(true).to(-5,7,5).set('spin');c.lw.set('cower');each(sol,m=>m.set('cower'));c.gui.set('cower');c.ys.set('cower');c.lp.set('cower');c.ln.set('cower');P.scare=1;}],
+ [8,'悟空又要披挂。南海敖钦、西海敖闰、北海敖顺赶来，献上凤翅紫金冠、锁子黄金甲、藕丝步云履',()=>{c.wk.set('idle').look(c.k2);c.k2.show().to(3,4,7).set('hold');c.k3.show().to(5,6,7).set('hold');c.k4.show().to(4,8.5,7).set('hold');c.lw.set('bow');},(c,u)=>{if(u>.55)once(P,'m',()=>c.wk.morph(1,0xffd040));}],
+ [6,'悟空穿戴齐整，使动如意棒，一路打出水路：“聒噪，聒噪！”',()=>{c.wk.look(null).set('spin').fly().to(0,30,8,6);P.scare=0;each(sol,m=>m.set('bow'));},(c,u)=>{if(u>.4)c.wk.up(34,10);}]];
+};
+BUILD['地府']=P=>{const s=P.s,c=P.c;P.cam={d:45,p:1.02,a:0,y:4};
+ hall(s,0,-13,18,8,6,{wall:0x3a2a3a,roof:0x1a1a22,col:0x6a1a1a,beam:0x5a1a4a,basec:0x4a4a52,tier:1,orn:0x8aff9a,door:0x100808,win:0x8aff9a});sign(s,'森罗殿',5,1.7,0,6,-8.2,0,'#9affa0','#1a0a1a');
+ gate(s,0,19,7,6,{c:0x2a2a32,beam:0x5a1a4a,roof:0x1a1a22,t:'幽冥界',bg:'#1a0a1a',fg:'#9affa0'});
+ waterPlane(P,60,5,0,13,0x7a1a1a,.1,.85);bridge(s,0,13,8,3,PI/2,0x5a5a62);stele(s,5,16.5,'奈何桥');
+ for(let i=0;i<16;i++){const a=R(6.28),q=R(16,27);rock(s,cos(a)*q,1,sin(a)*q,R(1,2.4),R(2,6),R(1,2.4),0x2a2228);}
+ for(let i=0;i<8;i++)tree(s,R(-24,24),R(-22,22),R(1,1.6),'dead');
+ table(s,0,-4,5,1.6,0x3a1a1a);P.book=gprop(P,0,.9,-4,g=>{box(g,0xf0e8d0,1.6,.12,1.1,0,.06,0);box(g,0x2a2a5a,1.7,.04,1.2,0,.14,0);});
+ gprop(P,-12,0,2,g=>{cyl(g,0x2a2a30,1.8,1.2,1.4,0,.9,0);cyl(g,0x8a5a1a,1.6,1.6,.1,0,1.55,0);});flame(P.dyn,-12,0,2,1.8);flame(P.dyn,-13,0,2.6,1.2);
+ for(let i=0;i<10;i++)flame(P.dyn,R(-24,24),R(0,1),R(-20,20),R(.6,1.2),new T3.MeshBasicMaterial({color:0x40ffa0,transparent:true,opacity:.7,depthWrite:false}),new T3.MeshBasicMaterial({color:0xd0ffe0,transparent:true,opacity:.8,depthWrite:false}));
+ for(let i=0;i<4;i++)lantern(s,-9+i*6,4,-8);
+ P.A('wk','孙悟空',WK('armor'),-2,24,{act:'sleep',wp:false});
+ const g1=P.A('g1','勾死人',GHOST(0,{wp:'whip'}),-4,24,{d:'拿着批文来勾悟空魂魄的勾死人。'}),g2=P.A('g2','勾死人',GHOST(1,{wp:'whip'}),0,24,{d:'拿着批文来勾悟空魂魄的勾死人。'});
+ const kn=['秦广王','楚江王','宋帝王','五官王','阎罗王','卞城王','泰山王','都市王','平等王','转轮王'],ks=[];
+ for(let i=0;i<10;i++)ks.push(P.A('k'+i,kn[i],H({robe:[0x6a1a1a,0x2a2a5a,0x1a4a3a,0x5a2a5a,0x8a1a1a][i%5],robe2:GOLD,hat:'emperor',beard:1,bl:.45,sleeve:1,skin:[0xe8b890,0xb0b8c0,0xc89070,0xd8d0c0][i%4],s:1.12,wp:'tablet'}),-9.9+i*2.2,-7.4,{d:kn[i]=='阎罗王'?0:'十殿阎王之一：'+kn[i]+'。悟空打入森罗殿，十王慌忙出迎。'}));
+ P.A('pg','判官崔珏',H({robe:0xa01a1a,robe2:0x1a1a1a,hat:'official',beard:1,bl:.5,skin:0xd8a080,wp:'brush',wpL:'book',sleeve:1,s:1.1}),4,-4.6,{});
+ P.A('nt','牛头',H({hd:'cow',ev:0xffe020,robe:0x3a2a2a,long:0,bare:1,wp:'fork',s:1.4}),-6,2,{});P.A('mm','马面',H({hd:'mface',ev:0xffe020,robe:0x2a2a3a,long:0,bare:1,wp:'halberd',s:1.4}),6,2,{});
+ P.A('hw','黑无常',H({robe:0x18181c,robe2:0x555555,hat:'tall',hatc:0x18181c,skin:0x8a8a90,wp:'whip',sleeve:1}),-9,8,{d:'勾魂的黑无常，高帽上写着“天下太平”。'});P.A('bw','白无常',H({robe:0xf0f0f0,robe2:0xb0b0b0,hat:'tall',hatc:0xf0f0f0,skin:0xe8e8f0,wp:'fan',sleeve:1,lip:0xd02020}),9,8,{d:'勾魂的白无常，高帽上写着“一见生财”。'});
+ P.A('mp','孟婆',H({fem:1,robe:0x5a4a6a,hair:0xd8d8d8,hat:'bun',skin:0xd8c0a8,wp:'cup',sleeve:1,s:.92}),-4,17,{act:'hold'});
+ P.A('dz','地藏王菩萨',H({bald:1,robe:0xd8a020,kasaya:0xb8301a,hat:'pilu',halo:1,wp:'zhang',sleeve:1,s:1.3}),15,-6,{act:'pray'});P.A('dt','谛听',Q({hd:'glion',c:0xe8e0c0,hornx:'one',s:1.2,tailk:'long',tuft:0xd8a020,claw:1,leg:.55}),18,-4,{act:'lie'});
+ const gs=[];for(let i=0;i<8;i++)gs.push(P.A(null,'小鬼',GHOST(i,{s:.85}),R(-18,18),R(0,10),{act:i%2?'idle':'dance',d:'地府里当差的小鬼。'}));
+ P.story=[
+ [6,'美猴王醉卧松阴，梦里两个勾死人拿着批文，把他的魂灵索到“幽冥界”',()=>{g1.to(-3,16,4);g2.to(1,16,4);c.wk.set('tied').to(-1,17.5,4);}],
+ [5,'悟空大怒：“老孙超出三界之外，不在五行之中！”耳中掣出金箍棒，把两个勾死人打为肉酱',()=>{c.wk.arm(true).set('fight');g1.set('cower');g2.set('cower');},(c,u)=>{if(u>.6)once(P,'k',()=>{g1.puff(0x40ffa0).hide();g2.puff(0x40ffa0).hide();});}],
+ [6,'一路棒打进城，牛头马面东躲西藏，众鬼卒奔上森罗殿',()=>{c.wk.to(0,2,6).set('spin');c.nt.to(-16,4,7).set('cower');c.mm.to(16,4,7).set('cower');each(gs,m=>m.to(R(-22,22),R(-6,-2),7).set('cower'));c.hw.set('cower');c.bw.set('cower');}],
+ [6,'十代冥王急整衣出迎：“上仙留名！”悟空喝令取生死簿来查',()=>{c.wk.set('point');each(ks,k=>k.set('bow'));}],
+ [6,'判官捧出文簿。猴属之类单有一簿，“魂字一千三百五十号”正是孙悟空，该寿三百四十二岁',()=>{c.pg.to(1.6,-2.6,3).set('hold');c.wk.to(0,-2.2,4).set('idle');}],
+ [7,'悟空拿过笔，蘸饱浓墨，把猴属名字一概勾销：“了账！今番不伏你管了！”',()=>{c.wk.arm(false).set('write');},(c,u)=>{if(u>.5)once(P,'i',()=>puff(P.x,P.y+1.6,P.z-4,0x101010,1.2,8));}],
+ [7,'一路棒打出幽冥界。十王只得上天庭向玉帝告状',()=>{c.wk.arm(true).set('spin').to(0,24,7);each(ks,k=>k.set('cry'));c.dz.set('pray');}]];
+};
+BUILD['天宫']=P=>{const s=P.s,c=P.c;P.cam={d:47,p:1.08,a:0,y:4};
+ gate(s,0,14,9,9,{c:0xf0f0f8,beam:0xe8b923,roof:0xe8b923,t:'南天门',bg:'#1a3a8a',fg:'#ffe890'});for(const q of[-1,1]){cyl(s,0xf4f4fa,.8,.9,10,q*8,5,14);sph(s,GOLD,1,q*8,10.6,14);cyl(s,0xf4f4fa,.8,.9,10,q*12,5,13);sph(s,GOLD,1,q*12,10.6,13);}
+ hall(s,-8,-12,14,7,5,{wall:0xc8402a,roof:0xe0b020,col:0x9a1e16,basec:0xf0f0f4});sign(s,'御马监',3.6,1.2,-8,5.2,-7.9,0,'#ffe890','#1a3a8a');
+ for(let i=0;i<5;i++){fence(s,4,-14+i*3,16,-14+i*3,0x9a6a3a);}fence(s,4,-14,4,-2,0x9a6a3a);fence(s,16,-14,16,-2,0x9a6a3a);box(s,0x7a5a3a,6,.5,1,10,.5,-1);box(s,0xd8c060,5.6,.2,.8,10,.75,-1);
+ P.desk=gprop(P,-8,0,-4,g=>{table(g,0,0,3,1.4,0x7a2a1a);cyl(g,GOLD,.15,.1,.3,-.8,1,0);cyl(g,GOLD,.15,.1,.3,.8,1,0);sph(g,0xf59ab0,.25,0,1.1,0);});
+ P.A('wk','孙悟空',[WK('xz',{hat:0}),WK('bmw')],3,22,{wp:false});P.A('tb','太白金星',TB(),0,22,{});
+ const kk=[['增长天王',0x5a8ad0,'sword',0xd0d8e0],['广目天王',0xd85a4a,'snake',0xc04030],['持国天王',0xf0f0e8,'pipa',0x4a9a5a],['多闻天王',0x4aa060,'umbrella',0xd8b020]];
+ kk.forEach((k,i)=>P.A('t'+i,k[0],H({skin:k[1],robe:0x8a2a1a,armor:k[3],hat:'helmet',hatc:k[3],wp:k[2],long:0,s:1.7,beard:1,cape:0x2a4a2a,pants:0x2a2a3a}),[-6,6,-10,10][i],[11,11,10,10][i],{d:'镇守南天门的四大天王之一，'+k[0]+'。'}));
+ P.A('qy','千里眼',H({skin:0x4a8a6a,robe:0x8a5a2a,armor:0xb89a40,long:0,s:1.2,ev:0xffe020,hat:'helmet'}),-14,6,{act:'point'});P.A('sf','顺风耳',H({skin:0xc8704a,robe:0x4a6a8a,armor:0xb89a40,long:0,s:1.2,hat:'helmet',extra(b){for(const q of[-1,1])sph(b,0xc8704a,.2,q*.34,.95,0,1.6,.3);}}),14,6,{act:'idle'});
+ P.A('jc','监丞',OFFI(0x2a6a4a),-11,-4,{d:'御马监的监丞，悟空问他“弼马温”是几品官。'});P.A('jf','监副',OFFI(0x4a4a8a),-5,-4,{d:'御马监的监副。'});P.A('dl','典簿',OFFI(0x6a4a2a),-13,-2,{d:'御马监的典簿。'});
+ const hs=[];for(let i=0;i<9;i++)hs.push(P.A(null,'天马',HORSE([0x7a4a2a,0xf0f0ec,0x2a2a2a,0xb8803a,0xd8d0c0][i%5],{s:1.05,wings:i%3==0?0xf8f8ff:0}),6+i%3*4,-12+(i/3|0)*3.4,{act:i%2?'eat':'idle',r:PI/2,d:'御马监里的天马，被弼马温养得肉肥膘满。'}));
+ const ls=[];for(let i=0;i<4;i++)ls.push(P.A(null,'力士',SOLD(0x8a2a1a,{hatc:GOLD,armor:GOLD}),[-3,3,-3,3][i],[16,16,18,18][i],{d:'把守天门的金甲力士。'}));
+ P.tick=t=>{if(P.run)each(hs,(h,i)=>{const a=t*.7+i*.7;h.x=10+cos(a)*5.5;h.z=-8+sin(a)*5;h.r=-a;h.mv=true;});};
+ P.onreset=()=>{P.run=0;};
+ P.story=[
+ [6,'太白金星奉旨招安，引悟空来到南天门外。增长天王领众天丁拦住去路，金星喝退',()=>{c.tb.to(0,6,4);c.wk.to(2.5,8,4);c.t0.set('point');}],
+ [6,'玉帝道御马监缺个正堂管事，封他做“弼马温”。悟空欢欢喜喜上任去了',()=>{c.tb.to(0,2,3);c.wk.to(-6,-1,5);},(c,u)=>{if(u>.5)once(P,'m',()=>c.wk.morph(1,0xc02020));}],
+ [7,'弼马温昼夜不睡，滋养马匹。不上半月，千匹天马养得肉肥膘满',()=>{c.wk.to(9,-1.5,5).set('cheer');P.run=1;}],
+ [7,'一日同僚安排酒席。悟空停杯问：“我这弼马温是个甚么官衔？”——“没有品从，未入流，只可与他看马。”',()=>{P.run=0;each(hs,h=>h.set('eat'));c.wk.to(-8,-2,5).set('drink');c.jc.to(-10,-2.6,3).set('bow');c.jf.to(-6,-2.6,3).set('bow');}],
+ [6,'悟空心头火起，咬牙大怒：“这般藐视老孙！”哗啦一声推倒公案',()=>{c.wk.set('push');c.jc.set('cower');c.jf.set('cower');c.dl.set('cower');},(c,u)=>{P.desk.rotation.x=-Math.min(1,u*2)*1.5;P.desk.position.z=-4-Math.min(1,u*2)*2;if(u>.4)once(P,'m',()=>c.wk.morph(0,0xffd040).arm(true));}],
+ [7,'耳中取出金箍棒，一路打出南天门，回花果山竖起“齐天大圣”的旗号',()=>{c.wk.set('spin').to(0,12,8);each(ls,l=>l.set('cower'));for(let i=0;i<4;i++)c['t'+i].set('fight');},(c,u)=>{if(u>.55)once(P,'f',()=>c.wk.fly().to(30,40,14,-10));}]];
+};
+BUILD['凌霄宝殿']=P=>{const s=P.s,c=P.c;P.cam={d:43,p:1.12,a:0,y:5};
+ hall(s,0,-14,24,10,8,{wall:0xc8402a,roof:0xe8b923,col:0x9a1e16,beam:0x2a5a9a,basec:0xf4f4fa,tier:1,base:1.6});sign(s,'凌霄宝殿',6.4,1.6,0,10.6,-8.8,0,'#ffe890','#1a3a8a');
+ box(s,0xf4f4fa,10,1,7,0,.5,-5);box(s,0xb8201a,3,.06,22,0,.04,8);P.th=throne(s,0,-6,GOLD,1);
+ for(let i=0;i<6;i++)for(const q of[-1,1]){cyl(s,0x9a1e16,.5,.5,9,q*(7+0),4.5,-2+i*4.4);tor(s,GOLD,.55,q*7,2+i%2,-2+i*4.4);sph(s,GOLD,.6,q*7,9.3,-2+i*4.4);}
+ for(const q of[-1,1]){gprop(P,q*4,0,0,g=>{cyl(g,0xb89040,.5,.7,1.2,0,.6,0);sph(g,0xb89040,.6,0,1.5,0,.6);});}
+ P.flag=hid(P.prop(banner(grp(null,5,0,4),0,0,7,0xc0201a,'齐天大圣')));
+ P.A('yd','玉皇大帝',YD(),0,-6,{y:1.6,act:'chair'});P.A('wm','王母娘娘',WM(),3.2,-6.4,{y:1,act:'idle'});P.A('tb','太白金星',TB(),-4,2,{});
+ const cn=[['文曲星君',0x2a5a9a,'tablet'],['武曲星君',0x8a2a1a,'sword'],['张道陵天师',0x4a2a6a,'whisk'],['许旌阳真人',0x2a6a5a,'whisk'],['邱弘济真人',0x6a5a2a,'whisk'],['葛仙翁',0x5a5a8a,'whisk'],['赤脚大仙',0x8a6a3a,'fan'],['福星',0xb8301a,'ruyi'],['禄星',0x2a7a4a,'scroll'],['南极寿星',0xd8a020,'cane']],cs=[];
+ cn.forEach((k,i)=>cs.push(P.A(null,k[0],H({robe:k[1],robe2:GOLD,hat:i<2?'official':i<6?'daoguan':i==9?0:'bun',bald:i==9,hs:i==9?1.2:1,beard:i%2?0xf0f0f0:1,bl:.45,wp:k[2],sleeve:1,s:1.05}),(i%2?1:-1)*4.2,-1+(i>>1)*3,{r:(i%2?-1:1)*PI/2,d:'凌霄殿上侍立的仙卿：'+k[0]+'。'})));
+ P.A('jl','卷帘大将',H({robe:0x6a4a2a,armor:0xb89a40,hat:'helmet',beard:1,wp:'spade',long:0,s:1.15}),-2.4,-4.6,{y:1});P.A('tp','天蓬元帅',H({robe:0x2a5a9a,armor:0xc8d0d8,hat:'helmet',hatc:0xc8d0d8,wp:'rake',long:0,s:1.15,cape:0x2a2a6a}),-9.5,2,{r:PI/2});
+ for(let i=0;i<4;i++)P.A(null,'仙娥',FAIRY([0xf5a8c0,0xa8d8f0,0xf5e0a0,0xc0a8f0][i],{wp:i%2?'fan':'peach'}),[-3.4,5,-5,6.4][i],[-7,-7.6,-7,-7][i],{y:1,act:'fan',d:'侍立御座两旁的仙娥。'});
+ for(let i=0;i<6;i++)P.A(null,'镇殿将军',SOLD(0x8a2a1a,{armor:GOLD,hatc:GOLD,wp:'halberd',s:1.2}),(i%2?1:-1)*9.6,6+(i>>1)*4,{r:(i%2?-1:1)*PI/2,d:'凌霄殿前的金甲镇殿将军。'});
+ P.A('lw','东海龙王',DK(0x2f8f7a),-1.2,26,{vis:false,d:'东海龙王敖广上天告状：悟空强取了定海神针。'});P.A('qg','秦广王',H({robe:0x6a1a1a,robe2:GOLD,hat:'emperor',beard:1,sleeve:1,s:1.1,wp:'tablet'}),1.2,26,{vis:false,d:'冥司秦广王上天告状：悟空大闹森罗殿，强销生死簿。'});
+ P.A('wk','孙悟空',WK('armor'),0,28,{vis:false});
+ P.story=[
+ [7,'东海龙王敖广、冥司秦广王先后上殿进表，告那花果山妖猴强取神针、大闹森罗、强销死籍',()=>{c.lw.show().to(-1.2,7,5).set('kneel');c.qg.show().to(1.2,7,5).set('kneel');}],
+ [7,'玉帝欲遣神将擒拿。班中闪出太白长庚星：“不如降一道招安圣旨，宣上界来，授他一个官职。”',()=>{c.tb.to(0,3.4,3).set('bow');c.lw.to(-12,24,5);c.qg.to(12,24,5);}],
+ [7,'悟空上殿，也不拜伏，挺身在旁，只唱个大喏：“老孙便是！”仙卿大惊失色',()=>{c.tb.to(-2,5,3);c.wk.show().to(0,6,6).set('laugh');each(cs,m=>m.set('point'));}],
+ [7,'嫌弼马温官小，反下天宫，打败巨灵神与哪吒。金星二次招安：“就教他做个齐天大圣，有官无禄便了。”',()=>{c.wk.set('spin');c.tb.set('bow');c.yd.set('point');each(cs,m=>m.set('idle'));}],
+ [8,'玉帝准奏。“齐天大圣”旗号立起，又赐御酒二瓶、金花十朵；蟠桃园右首起一座齐天大圣府',()=>{P.flag.visible=true;puff(P.x+5,P.y+5,P.z+4,0xffd040,3,8);c.wk.set('bow').arm(false);each(cs,m=>m.set('bow'));}],
+ [5,'大圣谢恩，欢欢喜喜到齐天府去了',()=>{c.wk.arm(true).set('cheer').to(0,26,6);}]];
+};
+
+/* ================= places, part 2 ================= */
+const BEAR=o=>Q(Object.assign({hd:'bear',c:0x1d1a1a,s:2,r:.55,L:1.7,leg:.6,lr:.14,claw:1,ev:1,neck:.15,hs:1.5},o));
+const OXQ=(hd,c,o)=>Q(Object.assign({hd,c,s:2.2,r:.55,L:1.9,leg:.75,lr:.13,tailk:'long',tuft:0x2a2a2a,ev:1,hs:1.5,neck:.2},o));
+const TIG=o=>Q(Object.assign({hd:'tiger',c:0xe09a2a,c2:0xf5ead0,stripe:1,s:1.6,tailk:'long',claw:1,ev:0xffe020,leg:.6,hs:1.3,neck:.15},o));
+const DOG=o=>Q(Object.assign({hd:'dog',c:0x30302e,s:.9,L:1.2,r:.26,leg:.6,tailk:'long',neck:.3,ev:0xffe020,claw:1},o));
+BUILD['蟠桃园']=P=>{const s=P.s,c=P.c;
+ ring(14,21,(x,z,i)=>{if(z<12)tree(s,x,z,1.8,'peach');});ring(8,13,(x,z,i)=>{if(z<6)tree(s,x,z,1.6,'peach');},.3);
+ hall(s,-15,-14,7,5,3.5,{wall:0xf0e0c8,roof:0x3a8a5a});gate(s,0,20,7,5.5,{t:'蟠桃园',roof:0x3a8a5a});
+ cyl(s,0x5a3a22,.7,1,6,0,3,-5);for(let i=0;i<8;i++)sph(s,i%2?0x5aa850:0x6ab85a,R(2.4,3.2),R(-3.4,3.4),7+R(-1,1.6),-5+R(-3,3));
+ P.pe=[];for(let i=0;i<12;i++){const a=i/12*PI*2;P.pe.push(P.prop(sph(P.dyn,0xf5708a,.55,cos(a)*3.8,5.6+i%3*.9,-5+sin(a)*3.4)));}
+ P.A('wk','孙悟空',WK('armor'),-3,16,{wp:false});P.A('td','土地',H({robe:0x8a6a3a,hair:0xf0f0f0,beard:0xf0f0f0,bl:.4,hat:'turban',hatc:0x6a4a2a,wp:'cane',s:.85}),2,12,{});
+ const ln=['锄树力士','运水力士','修桃力士'];const ls=ln.map((n,i)=>P.A(null,n,VILL(i,{wp:'hoe',hat:'turban'}),-8+i*5,6,{act:'chop',d:'蟠桃园里的'+n+'。'}));
+ const fc=[['红衣仙女',0xe8402a],['青衣仙女',0x3a8ad0],['素衣仙女',0xf4f4f0],['皂衣仙女',0x3a3a44],['紫衣仙女',0x8a4ab0],['黄衣仙女',0xe8c030],['绿衣仙女',0x4aa850]];
+ const fs=fc.map((f,i)=>P.A(null,f[0],FAIRY(f[1],{wp:'basket'}),-9+i*3,26,{vis:false,d:'七仙女之一，'+f[0]+'，奉王母之命来摘蟠桃。'}));
+ P.story=[
+ [6,'齐天大圣有官无禄，玉帝怕他闲中生事，命他代管蟠桃园。土地引他查看三千六百株桃树',()=>{c.wk.to(-2,6,4);c.td.to(2,5,3).set('point');}],
+ [7,'后面一千二百株，九千年一熟，人吃了与天地齐寿。大圣支开众人，脱了冠服，爬上大树偷桃',()=>{each(ls,(l,i)=>l.to(-22+i*3,-16,6));c.td.to(22,14,5);c.wk.to(0,-1.6,5);},(c,u)=>{if(u>.55)once(P,'j',()=>c.wk.at(0,-4.2,6.5).set('eat'));}],
+ [7,'拣那熟透的大桃，摘了许多，就在树枝上自在受用',()=>{c.wk.set('eat');},(c,u)=>{each(P.pe,(p,i)=>{if(u>i/12&&p.visible){p.visible=false;}});}],
+ [6,'吃饱了，变作二寸长的小人儿，在浓叶之下睡着了',()=>{c.wk.size(.25).set('sleep');c.wk.puff(0xffd040,1.5);}],
+ [7,'王母设蟠桃盛会，七衣仙女各顶花篮进园摘桃，寻不见大圣',()=>{each(fs,(f,i)=>f.show().to(-7.5+i*2.5,1.5+(i%2)*2,5).set('pick'));}],
+ [7,'惊醒大圣。听说蟠桃会没请他，大圣念声咒语：“住！住！住！”使个定身法，把七仙女定在桃树下',()=>{c.wk.size(1).at(0,4,0).set('point');c.wk.puff(0xffd040,2);each(fs,f=>{f.set('freeze');f.puff(0xfff0a0,1.2);});}],
+ [6,'大圣纵祥云奔瑶池，偷吃了仙肴仙酒，又醉闯兜率宫',()=>{c.wk.fly().set('fly').to(-30,-20,9,14);}]];
+};
+BUILD['大闹天宫']=P=>{const s=P.s,c=P.c;P.cam={d:45,p:1.12,a:0,y:5};
+ for(let i=0;i<8;i++){const a=PI+.3+i*.36,x=cos(a)*22,z=sin(a)*20;cyl(s,0xf0f0f8,.8,.9,i%3==1?4:9,x,i%3==1?2:4.5,z);if(i%3!=1)sph(s,GOLD,1,x,9.6,z);else cyl(s,0xf0f0f8,.8,.8,4,x+3,.8,z+1,0,0,PI/2);}
+ gate(s,0,-20,10,9,{c:0xf0f0f8,beam:GOLD,roof:GOLD,t:'通明殿',bg:'#1a3a8a',fg:'#ffe890'});for(let i=0;i<6;i++)banner(s,-24+i*9.6,-16,6,[0xc0201a,0x2a5a9a,0xe8b923][i%3]);
+ P.cl=gprop(P,-14,13,-8,g=>cloud(g,0,0,0,4));
+ P.ringp=hid(P.prop((()=>{const m=new T3.Mesh(GEO.tor,new T3.MeshBasicMaterial({color:0xf8f8ff}));m.scale.setScalar(.9);m.position.set(-13,15,-8);return m;})()));
+ P.A('wk','孙悟空',WK('armor'),0,4,{act:'spin'});P.A('ltw','托塔李天王',LTW(),10,-12,{});P.A('nz','哪吒',NZ(),14,-6,{});
+ P.A('jl','巨灵神',H({skin:0xc87a50,robe:0x6a2a1a,armor:0x8a6a2a,hat:'helmet',hatc:0x8a6a2a,wp:'axe',wpL:'axe',long:0,s:2.3,beard:0x8a2a1a,ev:0xffe020,claw:0}),-16,2,{});
+ P.A('erl','二郎神',ERL(),20,6,{vis:false});P.A('dog','哮天犬',DOG(),22,8,{vis:false});
+ const mn=['康太尉','张太尉','姚太尉','李太尉','郭申将军','直健将军'],mb=mn.map((n,i)=>P.A(null,n,SOLD([0x2a6a4a,0x6a2a6a][i%2],{wp:['blade','fork','spear'][i%3],armor:0x8a9aa8,s:1.05}),24+i%3*3,10+(i/3|0)*3,{vis:false,d:'梅山六兄弟之一，'+n+'，随二郎神擒拿大圣。'}));
+ P.A('lj','太上老君',LJ(),-15,-8,{y:13.6,fl:1});P.A('gy','观音菩萨',GY(),-11,-8,{y:13.6,fl:1});P.A('mz','木吒',H({robe:0x2a6a8a,armor:0xb8c0c8,hat:'buns2',wp:'club',long:0}),-18,-7,{y:13.6,fl:1,d:'惠岸行者木吒，先下界打探，与大圣战了五六十合。'});
+ P.A('lg','雷公',H({hd:'bird',fur:0x4a6ab0,robe:0x8a2a1a,wings:0x3a4a8a,wp:'hammer',wpL:'drum',long:0,bare:1}),-8,-13,{y:6,fl:1,act:'fight',d:'雷部正神，擂鼓打雷助战。'});P.A('dm','电母',FAIRY(0x8a4ab0,{wp:'mirror'}),-4,-14,{y:6,fl:1,act:'dance',d:'电母手执双镜，放出闪电。'});
+ P.A('wl','王灵官',H({skin:0xc8402a,robe:0x8a2a1a,armor:GOLD,hat:'helmet',wp:'jian',eye3:1,long:0,s:1.3,beard:0xb02a1a}),4,-15,{d:'佑圣真君的佐使王灵官，在通明殿外挡住大圣。'});
+ const xn=['角木蛟','亢金龙','奎木狼','井木犴'],xh=['dragon','dragon','wolf','rhino'];xn.forEach((n,i)=>P.A(null,n,H({hd:xh[i],fur:[0x3a8a5a,0xd8a020,0x6a6a7a,0x4a6a5a][i],robe:0x2a3a7a,armor:0xb8c0c8,hat:'star',wp:['spear','blade','fork','sword'][i],long:0,s:1.1}),-22+i*3.4,-11,{act:'fight',d:'二十八宿之一，'+n+'。'}));
+ const sd=[];for(let i=0;i<12;i++)sd.push(P.A(null,'天兵',SOLD([0x3a5a9a,0x8a2a1a][i%2]),-20+i%6*8,12+(i/6|0)*4,{act:'fight',r:PI,d:'李天王麾下的天兵。'}));
+ P.story=[
+ [6,'大圣偷桃、偷酒、偷丹，反下天宫。玉帝大恼，差李天王领十万天兵，布下十八架天罗地网',()=>{each(sd,m=>m.look(c.wk));c.ltw.set('point');}],
+ [7,'先锋巨灵神抡宣花斧出阵。大圣举棒劈头一下，把斧柄打作两截，巨灵神败阵而逃',()=>{c.jl.to(-4,4,6).look(c.wk).set('fight');c.wk.look(c.jl).set('fight');},(c,u)=>{if(u>.65)once(P,'f',()=>{c.jl.arm(false).puff(0xffffff,2).look(null).to(-26,-4,9);});}],
+ [7,'哪吒变作三头六臂，六般兵器丫丫叉叉扑来。大圣也变三头六臂，一棒打中哪吒左臂',()=>{c.nz.to(4,4,7).look(c.wk).set('fight');c.wk.look(c.nz).set('fight');},(c,u)=>{if(u>.7)once(P,'f',()=>{c.nz.puff(0xffa020,1.5).look(null).to(24,-10,9);});}],
+ [9,'观音举荐显圣二郎真君。二郎领梅山六兄弟与哮天犬赶到，二人各显“法天象地”，身高万丈，斗了三百余合',()=>{c.erl.show().to(6,5,8).look(c.wk).set('fight');c.dog.show().to(10,9,8);each(mb,(m,i)=>m.show().to(12+i%3*3,10+(i/3|0)*3,8));c.wk.look(c.erl).set('fight');},(c,u)=>{if(u>.35)once(P,'g',()=>{c.wk.size(2.6);c.erl.size(2.6);c.wk.to(-4,4,3);});}],
+ [6,'太上老君在天门上捋起衣袖，取下金刚琢，望空丢将下来，正打中大圣天灵',()=>{c.wk.size(1);c.erl.size(1);c.lj.set('point');P.ringp.visible=true;},(c,u)=>{const k=Math.min(1,u*1.6);P.ringp.position.set(lerp(-14,c.wk.x,k),lerp(15,3.4,k*k),lerp(-8,c.wk.z,k));P.ringp.rotation.x=u*20;if(k>=1)once(P,'h',()=>{c.wk.set('dead').arm(false);flashAt(P.x+c.wk.x,P.y+3,P.z+c.wk.z,0xffffff,3);});}],
+ [8,'大圣立不稳脚，跌了一跤，被哮天犬照腿肚子咬了一口。梅山兄弟一拥按住，勾刀穿了琵琶骨',()=>{P.ringp.visible=false;c.dog.to(c.wk.x+1.6,c.wk.z+1,10).look(c.wk).set('fight');each(mb,(m,i)=>m.to(c.wk.x+cos(i)*4,c.wk.z+sin(i)*4,8).look(c.wk).set('point'));c.erl.set('laugh');each(sd,m=>m.set('cheer'));}]];
+};
+BUILD['兜率宫']=P=>{const s=P.s,c=P.c;P.cam={d:39,p:1.1,a:0,y:4};
+ hall(s,0,-13,16,8,6,{wall:0xe8dcc0,roof:0x6a4a9a,col:0x9a1e16,basec:0xf0f0f4,tier:1});sign(s,'兜率宫',4,1.3,0,6.6,-8.4,0,'#ffe890','#3a1a6a');
+ tree(s,-16,-4,2,'pine');tree(s,17,-6,2.2,'pine');
+ P.fur=gprop(P,0,0,3,g=>{cyl(g,0x8a6a3a,2.2,2.6,3.6,0,3,0);cyl(g,0x6a4a2a,2.7,2.7,.4,0,1.2,0);for(let i=0;i<3;i++)cyl(g,0x6a4a2a,.35,.25,1.4,cos(i*2.1)*2,.7,sin(i*2.1)*2);for(let i=0;i<8;i++){const a=i/8*PI*2;box(g,GOLD,.8,.12,.1,sin(a)*2.42,3.2,cos(a)*2.42,0,a,0);box(g,GOLD,.8,.12,.1,sin(a)*2.46,2.8,cos(a)*2.46,0,a,0);box(g,GOLD,.3,.12,.1,sin(a+.1)*2.36,3.6,cos(a+.1)*2.36,0,a,0);}box(g,0x1a1010,1.4,1.1,.2,0,2,2.5);});
+ P.lid=gprop(P,0,4.8,3,g=>{M(g,GEO.hemi,0x8a6a3a,2.3,1.6,2.3,0,0,0);sph(g,GOLD,.5,0,1.7,0);});
+ P.ff=[flame(P.dyn,-1,0,3,1.2),flame(P.dyn,1,0,3.4,1.2),flame(P.dyn,0,0,2,1.4)];P.sm=beam(P,0xffb040,1.3,0.1,0,6,3,.5);hid(P.sm);
+ table(s,12,-2,5,1.5,0x6a2a1a);P.gd=[];for(let i=0;i<5;i++)P.gd.push(wprop(P,'gourd',10+i,.95,-2,2.2));
+ P.A('wk','孙悟空',[WK('armor',{hat:0}),WK('fire')],-24,10,{wp:false});P.A('lj','太上老君',LJ(),0,-13,{y:9,act:'preach',d:0});
+ P.A('t1','金炉童子',H({robe:0xd8a020,hat:'buns2',s:.75,wp:'fan'}),-5,5,{act:'fan',lk:{x:0,z:3},d:'看金炉的童子。后来私下凡间，成了平顶山金角大王。'});P.A('t2','银炉童子',H({robe:0xd0d8e0,hat:'buns2',s:.75,wp:'fan'}),5,5,{act:'fan',lk:{x:0,z:3},d:'看银炉的童子。后来私下凡间，成了平顶山银角大王。'});
+ P.A('hd','架火道人',DAO(0x5a3a2a,{wp:'fan'}),-3.6,8,{act:'fan',lk:{x:0,z:3},d:'给八卦炉架火的道人。炉倒后落下几块火砖，化作火焰山，他被罚做了火焰山土地。'});
+ P.A('ox','青牛',OXQ('qox',0x3e5a6a,{s:1.6,ev:0}),-13,-3,{act:'lie',r:.6,d:'太上老君的坐骑青牛。后来偷了金刚琢下界，成了金兜山独角兕大王。'});
+ const b1=P.A(null,'天兵',SOLD(),-26,12,{vis:false}),b2=P.A(null,'天兵',SOLD(0x8a2a1a),-22,12,{vis:false});
+ P.story=[
+ [6,'大圣在瑶池喝得酩酊大醉，不回齐天府，一路信步走错，来到三十三天之上的兜率宫',()=>{c.wk.mact='stagger';c.wk.to(8,2,4);}],
+ [7,'老君正在三层高阁朱陵丹台上与燃灯古佛讲道。丹房里五个葫芦盛满金丹，大圣倾出来，如吃炒豆一般吃了个干净',()=>{c.wk.to(11,1,3).set('eat');},(c,u)=>{each(P.gd,(g,i)=>{if(u>.3+i*.13&&g.visible){g.visible=false;puff(P.x+10+i,P.y+2,P.z-2,0xffd040,.8,3);}});}],
+ [7,'后来大圣被擒，刀砍斧剁、雷打火烧，俱不能伤。老君道：“放在八卦炉中，以文武火锻炼，炼出我的丹来。”',()=>{c.wk.at(-22,12).mact=null;c.wk.set('tied').to(-5,1,5);b1.show().to(-7,2,5);b2.show().to(-3,-1,5);c.lj.at(4,-1,0).fly(false).set('point');},(c,u)=>{if(u>.8)once(P,'i',()=>{c.wk.puff(0xffa020).hide();});}],
+ [8,'童子、道人架火扇风，整整炼了七七四十九日。大圣躲在“巽宫”位下，有风无火，只是被烟熏红了眼',()=>{c.wk.hide();P.sm.visible=true;each(P.ff,f=>f.userData.s=2.6);b1.to(-24,12,6);b2.to(-22,14,6);},(c,u)=>{P.sm.scale.y=1+u*14;P.sm.position.y=6+u*7;}],
+ [7,'老君开炉取丹。忽喇一声，大圣蹦将出来——炼就了一双“火眼金睛”',()=>{P.sm.visible=false;c.wk.morph(1,0xff8020);c.wk.at(0,3,9).show().arm(true).to(0,9,7,0).set('spin');puff(P.x,P.y+7,P.z+3,0xff8020,4,12);each(P.ff,f=>f.userData.s=1.2);},(c,u)=>{P.lid.position.set(u*14,4.8+sin(Math.min(1,u*1.4)*PI)*9,3-u*6);P.lid.rotation.z=u*7;}],
+ [8,'大圣一脚蹬倒八卦炉，老君上前来扯，被摔了个倒栽葱。几块火砖落下凡间，后来化作了八百里火焰山',()=>{c.wk.set('fight').look(c.lj);c.lj.to(3,6,5);c.t1.set('cower');c.t2.set('cower');c.hd.set('cower');},(c,u)=>{const k=Math.min(1,u*2.5);P.fur.rotation.z=k*1.45;P.fur.position.x=-k*2;if(u>.5)once(P,'l',()=>{c.lj.set('dead');c.wk.look(null).fly().to(26,30,12,-12);});}]];
+ P.onreset=()=>{each(P.ff,f=>f.userData.s=1.2);};
+};
+BUILD['普陀山']=P=>{const s=P.s,c=P.c;P.cam={d:39,p:1.1,a:0,y:4};
+ mount(s,-4,-18,13,20,0x5a9a5a);trees(s,26,9,23,'bamboo',1.5,PI*.9,PI*2.1);trees(s,6,17,23,'bamboo',1.4,.3,2.4);
+ waterPlane(P,13,9,7,4,0x5ab8d8,.15);for(let i=0;i<9;i++){const x=7+R(-5,5),z=4+R(-3.4,3.4);M(s,GEO.oct,0x4a9a4a,.8,.06,.8,x,.2,z);if(i%2)lotus(s,x,.2,z,.5);}
+ lotus(s,0,0,-4,2.6);cave(s,-14,-9,6,0x6a7a6a,.5,'潮音洞');stele(s,12,-8,'紫竹林');
+ P.gifts=[hid(wprop(P,'zhang',-2.5,1.4,3,2)),hid(gprop(P,0,1,3,g=>{box(g,0xc8201a,2,.3,1.4,0,.15,0);for(let i=0;i<5;i++)box(g,GOLD,.05,.32,1.4,-.8+i*.4,.16,0);})),hid(gprop(P,2.5,1,3,g=>{for(let i=0;i<3;i++)tor(g,GOLD,.45,0,.1+i*.25,0);}))];
+ P.gl=hid(beam(P,0xffe890,3,50,-22,0,-4,.25));
+ P.A('gy','观音菩萨',GY(),0,-4,{y:1.5,act:'sit'});P.A('mz','木吒',H({robe:0x2a6a8a,armor:0xb8c0c8,hat:'buns2',wp:'club',long:0}),-5,0,{});P.A('sc','善财童子',H({robe:0xd8301a,robe2:GOLD,hat:'tuft',s:.72,skin:0xf8dcc8,long:0}),4,-1,{act:'pray',lk:{x:0,z:-4}});P.A('ln','龙女',FAIRY(0x5ac0d0,{wp:'lotus'}),-4,-4,{});
+ P.A('yg','白鹦哥',Bird({c:0xf8f8f8,c2:0xe8e8f0,s:.5,hd:'rooster',fur:0xf8f8f8,span:1.1}),5,-7,{y:4,fl:1,d:'观音座前的白鹦哥。'});P.A('jy','金鱼',Fish({s:.8}),8,5,{y:-.9,d:'莲花池里日日浮头听经的金鱼。后来趁海潮泛涨走到通天河，成了灵感大王。'});
+ P.A('bx','守山大神',BEAR({ev:0,s:1.5}),-12,4,{act:'idle',d:'落伽山的守山大神——正是在黑风山被菩萨收服的黑熊精。'});
+ for(let i=0;i<4;i++)P.A(null,'诸天护法',SOLD(0x8a6a2a,{armor:GOLD,hatc:GOLD,wp:['halberd','sword','jian','spear'][i]}),[-9,9,-11,11][i],[8,8,12,12][i],{d:'二十四路诸天，护持普陀道场。'});
+ P.A('wk','孙悟空',WK('xz'),26,24,{vis:false,fl:1,y:10});
+ P.tick=t=>{const a=c.yg,k=t*.6;if(a.g.visible){a.x=cos(k)*9;a.z=-3+sin(k)*7;a.r=-k;a.mv=true;}const f=c.jy;if(f.fi==0){f.x=7+cos(t*.8)*4;f.z=4+sin(t*.8)*2.6;f.r=-t*.8;}};
+ P.story=[
+ [7,'如来在灵山造成三藏真经，欲传东土，要一位有法力的去寻取经人。观音菩萨上前领旨',()=>{P.gl.visible=true;c.gy.set('pray');}],
+ [7,'如来赐下锦襕袈裟一领、九环锡杖一根，又有“金、紧、禁”三个箍儿',()=>{P.gl.visible=false;each(P.gifts,g=>{g.visible=true;puff(P.x+g.position.x,P.y+2,P.z+3,0xffd040,1,4);});c.gy.at(0,-1,0).set('idle');c.mz.look(c.gy).set('bow');}],
+ [8,'菩萨带了惠岸行者木吒，半云半雾离了南海，一路上度化沙悟净、猪悟能、小白龙、孙悟空，往长安去寻取经人',()=>{each(P.gifts,g=>g.visible=false);c.gy.fly().set('fly').to(-26,-16,6,16);c.mz.fly().set('fly').to(-28,-13,6,15);c.sc.set('bow');c.ln.set('bow');}],
+ [7,'取经路上，悟空每逢降不住的妖魔，就一个筋斗云翻到南海来求菩萨',()=>{c.gy.at(0,-1,0).fly(false).set('idle');c.mz.at(-5,0,0).fly(false);c.wk.show().to(4,5,12,0);},(c,u)=>{if(u>.7)once(P,'b',()=>c.wk.fly(false).look(c.gy).set('kowtow'));}],
+ [7,'菩萨手托净瓶杨柳，随他驾云而去：收黑熊、救人参果树、降红孩儿、擒金鱼，都是从这里动身',()=>{c.wk.look(null).fly().set('fly').to(-26,-14,7,16);c.gy.fly().set('fly').to(-24,-16,7,16);}]];
+};
+BUILD['长安']=P=>{const s=P.s,c=P.c;P.cam={d:45,p:1.05,a:0,y:4};
+ wallc(s,-24,-20,24,-20,5,0x8a8478,1.6);wallc(s,-24,-20,-24,16,5,0x8a8478,1.6);wallc(s,24,-20,24,16,5,0x8a8478,1.6);wallc(s,-24,16,-5,16,5,0x8a8478,1.6);wallc(s,5,16,24,16,5,0x8a8478,1.6);
+ hall(s,0,16,9,3,3,{wall:0x9a2a1a,roof:0x4a4a52,base:5.2,basec:0x8a8478});sign(s,'长安',2.6,1.3,0,4.2,16.9,0);
+ hall(s,0,-12,20,8,7,{wall:0xb8301a,roof:0xd8a020,tier:1,base:1.4});sign(s,'太极殿',4,1.3,0,9.2,-7.8,0);
+ pagoda(s,-16,-10,7,2.6);sign(s,'大雁塔',.9,2.6,-16,3,-7.3,0,0,0,1);for(let i=0;i<6;i++)house(s,[14,18,13,19,-18,-13][i],[-12,-5,3,9,3,9][i],4.5,3.5,2.6,i*.2);
+ box(s,0xc8c0a8,9,1,6,9,.5,2);for(const q of[-1,1])banner(s,9+q*5,2,5,0xe8b923);
+ table(s,-9,3,2,2,0x6a3a1a);P.dh=hid(gprop(P,-9,7,5,g=>{const h=grp(g);h.scale.setScalar(3);ahead(h,'dragon',{ev:1});}));
+ P.gh=hid(P.prop(beam(P,0x80ffb0,1,5,0,6,-4,.4)));
+ P.A('tz','唐太宗',YD({robe:0xe0b020}),0,-5,{y:1.4});P.A('wz','魏征',OFFI(0x6a2a6a,{beard:1,bl:.45}),-9,4.6,{act:'sleep',r:PI/2});P.A('ys','袁守诚',DAO(0x3a5a7a,{wp:'fan',hair:0xd8d8d8,beard:0xd8d8d8}),-14,6,{});
+ P.A('lw','泾河龙王',[H({robe:0xf0f0f0,hat:'bun',sleeve:1,wp:'fan'}),DK(0x5a7ab0)],-17,8,{d:0});P.A('qs','秦叔宝',SOLD(0xd8a020,{armor:0xd8a020,hatc:0xd8a020,wp:'jian',s:1.25,beard:1}),-3,-1,{});P.A('yc','尉迟恭',SOLD(0x2a2a2a,{armor:0x3a3a44,hatc:0x3a3a44,wp:'whip',s:1.25,beard:1,skin:0x6a4a3a}),3,-1,{});
+ P.A('ts','唐僧',TS({wp:0}),9,2,{y:1,act:'pray',d:'此时还是长安洪福寺的高僧玄奘，被选为水陆大会的坛主。'});P.A('gy','观音菩萨',[MONK({skin:0xb89a70,robe:0x6a6a5a,s:.95,wp:'zhang',ev:0}),GY()],-2,22,{vis:false});P.A('mz','木吒',[MONK({robe:0x7a6a4a,s:.9}),H({robe:0x2a6a8a,armor:0xb8c0c8,hat:'buns2',wp:'club',long:0})],1,23,{vis:false});
+ P.A('bm','白马',HORSE(0xf4f4f0,{saddle:1,manec:0xe0e0e0,tailc:0xe0e0e0}),6,10,{vis:false,d:'唐王御赐的白马。后来在鹰愁涧被小白龙吞了。'});
+ const ms=[];for(let i=0;i<6;i++)ms.push(P.A(null,'僧人',MONK(),5+i%3*4,5+(i/3|0)*2.4,{act:'pray',lk:{x:9,z:2},d:'化生寺水陆大会上的僧人。'}));
+ for(let i=0;i<4;i++)P.A(null,['房玄龄','杜如晦','徐茂公','萧瑀'][i],OFFI([0x8a2a1a,0x2a5a9a,0x4a2a6a,0x2a6a4a][i]),-6+i*4,-2.6+abs(i-1.5)*.4,{y:.0,d:'大唐朝臣。'});
+ for(let i=0;i<8;i++)P.A(null,'长安百姓',VILL(i,i%3==0?{fem:1,hat:'bunhi',long:1,robe:0xc86a8a}:{}),R(-20,20),R(8,13),{act:['idle','point','idle','cheer'][i%4],d:'长安城里的百姓。'});
+ P.story=[
+ [7,'泾河龙王化作白衣秀士，与卖卦的袁守诚赌雨。他私改了降雨的时辰点数，犯了天条',()=>{c.lw.look(c.ys).set('point');c.ys.look(c.lw).set('fan');}],
+ [8,'该由人曹官魏征处斩。魏征与太宗对弈时伏案一梦，梦中斩了泾河龙王，一颗龙头从云端落下',()=>{c.lw.morph(1,0x5a7ab0);P.dh.visible=true;},(c,u)=>{P.dh.position.y=7-Math.min(1,u*1.5)*6.2;P.dh.rotation.z=u*5;if(u>.5)once(P,'d',()=>c.lw.set('dead'));}],
+ [7,'龙王鬼魂夜夜到宫门索命。秦叔宝、尉迟恭披挂持械守住宫门——这便是后世的门神',()=>{P.dh.visible=false;c.lw.hide();P.gh.visible=true;c.qs.to(-3,3,4).set('idle');c.yc.to(3,3,4).set('idle');},(c,u)=>{P.gh.position.x=sin(u*9)*8;P.gh.position.z=8+cos(u*7)*2;}],
+ [7,'太宗游地府还魂，建水陆大会超度亡魂，选得高僧玄奘做坛主',()=>{P.gh.visible=false;c.tz.set('point');each(ms,m=>m.set('kowtow'));}],
+ [8,'观音与木吒化作疥癞游僧，捧着锦襕袈裟、九环锡杖来到长安，献与玄奘',()=>{c.gy.show().to(6,5,4);c.mz.show().to(4,6.5,4);},(c,u)=>{if(u>.8)once(P,'z',()=>c.ts.arm(true));}],
+ [8,'菩萨现出真身，脚踏祥云直上九霄，留下颂子：西方有妙文，程途十万八千里',()=>{c.gy.morph(1,0xffe890);c.mz.morph(1,0xffe890);c.ts.arm(true).set('kowtow');each(ms,m=>m.look(c.gy).set('kowtow'));},(c,u)=>{if(u>.3){c.gy.fl=true;c.gy.y=Math.min(9,(u-.3)*16);c.mz.fl=true;c.mz.y=Math.min(8,(u-.3)*14);}}],
+ [8,'太宗赐号“三藏”，与他结为御弟，赐白马一匹。玄奘出长安西行',()=>{c.gy.hide();c.mz.hide();c.bm.show().to(-1,24,4);c.ts.to(1,24,4,0).set('idle');c.tz.to(0,6,4,0).set('bow');}]];
+};
+BUILD['五行山']=P=>{const s=P.s,c=P.c;P.cam={d:41,p:1.12,a:0,y:5};
+ P.mt=gprop(P,0,0,-6,g=>{const hs=[13,17,20,16,12];for(let i=0;i<5;i++){M(g,GEO.cone,0x6a7a5a,4.2,hs[i],4.2,-8+i*4,hs[i]/2,0);rock(g,-8+i*4,2,2,3,3,2,0x62725a);}box(g,0x5a6a52,22,5,5,0,2.5,0);M(g,GEO.hemi,0x0c0c0e,1.5,1.3,.6,0,0,2.6);});
+ P.seal=gprop(P,0,20.2,-6,g=>{box(g,GOLD,1.2,1.8,.1,0,0,.6);sign(g,'唵嘛呢叭咪吽',1,1.7,0,0,.66,0,'#a01a12','#f0c830',1);});
+ P.hand=hid(gprop(P,0,34,-6,g=>{box(g,0xf0c050,9,2.4,8,0,0,0);for(let i=0;i<5;i++)cyl(g,0xf0c050,1,.9,7,-8+i*4,-1.4,1,.25);}));
+ trees(s,12,15,23,['pine','round'],1.4);hut(s,-16,6,1.2,.6);
+ P.A('wk','孙悟空',[WK('stone',{skirt:0x6a5a3a}),WK('xz',{hat:0})],0,-2.6,{act:'trapped',d:'被如来压在五行山下五百年，只露出头和手，饥餐铁丸，渴饮铜汁，等候取经人。'});
+ P.A('ts','唐僧',TS(),-26,14,{vis:false});P.A('bm','白马',HORSE(0xf4f4f0,{saddle:1,manec:0xe0e0e0,tailc:0xe0e0e0}),-28,16,{vis:false,d:'唐王御赐的白马。'});
+ P.A('lb','刘伯钦',H({robe:0x6a5a3a,long:0,hat:'turban',hatc:0x8a5a2a,wp:'fork2',beard:1,s:1.1,tiger:1}),-24,16,{vis:false});
+ P.A('td','土地',H({robe:0x8a6a3a,hair:0xf0f0f0,beard:0xf0f0f0,hat:'turban',hatc:0x6a4a2a,wp:'cane',s:.85}),6,2,{d:'五行山的土地，奉如来之命监押大圣，喂他铁丸铜汁。'});P.A('jd','五方揭谛',SOLD(0x8a6a2a,{armor:GOLD,hatc:GOLD}),-7,2,{d:'奉命看守大圣的五方揭谛。'});
+ P.A('tg','猛虎',TIG(),22,16,{vis:false,d:'拦路的斑斓猛虎，被悟空一棒打死，剥皮做了虎皮裙。'});
+ P.story=[
+ [7,'大圣一筋斗翻不出如来掌心。佛祖翻掌一扑，五指化作金、木、水、火、土五座联山，把他压在山下',()=>{P.hand.visible=true;P.mt.visible=false;P.seal.visible=false;c.wk.set('fight');c.td.hide();c.jd.hide();},(c,u)=>{const k=Math.min(1,u*1.5);P.hand.position.y=34-k*24;if(k>=1)once(P,'m',()=>{P.hand.visible=false;P.mt.visible=true;puff(P.x,P.y+6,P.z-4,0xc8b890,6,14);c.wk.set('trapped');});}],
+ [7,'山顶贴上“唵嘛呢叭咪吽”六字金帖。土地、揭谛监押，饥餐铁丸，渴饮铜汁——一压五百年',()=>{P.seal.visible=true;c.td.show().set('hold');c.jd.show();}],
+ [7,'五百年后，猎户刘伯钦送唐僧到两界山。山脚下喊声如雷：“我师父来也！”',()=>{c.ts.show().to(-6,6,5);c.bm.show().to(-9,9,5);c.lb.show().to(-10,5,5).set('point');c.wk.set('trapped');}],
+ [8,'唐僧攀藤附葛登上山顶，望金字拜了几拜，轻轻揭下压帖',()=>{c.ts.to(-1.5,-5,4,19.5);},(c,u)=>{if(u>.8){once(P,'s',()=>c.ts.set('pray'));P.seal.position.y=20.2+(u-.8)*60;P.seal.position.x=(u-.8)*40;}}],
+ [7,'“师父，你请走开些，我好出来！”一声响亮，真个是地裂山崩，悟空赤条条跳到马前',()=>{c.ts.at(-8,10,0).set('cower');c.lb.set('cower');},(c,u)=>{P.mt.position.x=sin(u*90)*.25*(1-u);if(u>.45)once(P,'x',()=>{puff(P.x,P.y+4,P.z-3,0xc8b890,6,16);c.wk.at(0,2,0).set('cheer').to(-4,8,7);});}],
+ [8,'悟空拜唐僧为师，取名“孙行者”。前面跳出一只猛虎，他从耳中取出金箍棒，一棒打死，剥皮做了虎皮裙',()=>{c.ts.set('idle');c.wk.set('kowtow').look(c.ts);c.tg.show().to(4,10,9);},(c,u)=>{if(u>.5)once(P,'t',()=>{c.wk.morph(1,0xffd040).look(c.tg).set('fight');});if(u>.72)once(P,'d',()=>{c.tg.set('dead').puff(0xffffff,2);c.wk.set('laugh');});}]];
+};
+
+/* ================= places, part 3 ================= */
+const TD=o=>H(Object.assign({robe:0x8a6a3a,hair:0xf0f0f0,beard:0xf0f0f0,hat:'turban',hatc:0x6a4a2a,wp:'cane',s:.85},o));
+const MZ=()=>H({robe:0x2a6a8a,armor:0xb8c0c8,hat:'buns2',wp:'club',long:0});
+const WHORSE=()=>HORSE(0xf4f4f0,{saddle:1,manec:0xe0e0e0,tailc:0xe0e0e0});
+BUILD['鹰愁涧']=P=>{const s=P.s,c=P.c;
+ waterPlane(P,60,9,0,-5,0x3a90b8,.3);for(let i=0;i<18;i++){rock(s,-26+i*3+R(1),1.5,-11+R(1),R(1.5,3),R(2,6),R(1.5,2.5),0x6a6a62);rock(s,-26+i*3+R(1),.6,.6,R(1,2),R(.8,1.6),R(1,1.6),0x72726a);}
+ trees(s,10,14,22,['pine','round'],1.4,.2,PI-.2);stele(s,10,4,'鹰愁涧');mount(s,-6,-22,12,20,0x5a7a5a);
+ team(P,-4,8,{bj:0,ss:0,bm:0});P.A('hm','白马',WHORSE(),-1,6,{d:'唐王御赐的凡马，被涧中白龙一口吞下。'});
+ P.A('dr','小白龙',[Dragon({c:0xf4f4f0,c2:0xd8e8f0,hd:'wdragon',fin:0x8ac0e0,s:1.2}),BLM()],4,-5,{y:-6,d:0});P.A('gy','观音菩萨',GY(),-24,-10,{vis:false,fl:1,y:9});P.A('td','土地',TD(),-10,5,{vis:false,d:'鹰愁涧的土地，告诉悟空涧里的龙是观音安排在此等候取经人的。'});P.A('jd','金头揭谛',SOLD(0x8a6a2a,{armor:GOLD,hatc:GOLD}),8,8,{d:'暗中保护唐僧的金头揭谛，去南海请来了观音。'});
+ P.story=[
+ [6,'师徒行至蛇盘山鹰愁涧，涧水清澈。忽然水声响亮，钻出一条白龙',()=>{c.dr.up(1.5,5);c.ts.set('cower');}],
+ [6,'白龙推波掀浪蹿上岸来，把那匹白马连鞍辔一口吞下肚去，伏水潜踪',()=>{c.dr.to(-1,3,9);},(c,u)=>{if(u>.5)once(P,'e',()=>{c.hm.puff(0xffffff,2).hide();c.dr.to(4,-5,9);});}],
+ [7,'悟空在涧边叫骂。白龙跳出水来，与他战了几合，抵挡不住，又钻入水里',()=>{c.wk.to(2,1,7).look(c.dr).set('fight');c.dr.look(c.wk).set('fight');},(c,u)=>{if(u>.75)once(P,'d',()=>c.dr.up(-7,6));}],
+ [7,'土地说这龙是观音安排在此的。金头揭谛去南海请来菩萨',()=>{c.wk.set('idle');c.td.show().puff(0xc8b890,1.5);c.gy.show().to(-6,-3,9,5);c.jd.set('bow');}],
+ [8,'菩萨唤出小白龙——原是西海龙王三太子敖烈。摘了项下明珠，杨柳枝蘸甘露一拂，吹口仙气：“变！”龙化作了白马',()=>{c.dr.up(1,6);c.dr.to(0,2,4).look(c.gy).set('idle');c.wk.look(c.gy).set('bow');},(c,u)=>{if(u>.55)once(P,'m',()=>c.dr.morph(1,0xe8f8ff));}],
+ [6,'唐僧骑上白龙马，继续西行',()=>{c.gy.to(-26,-12,8,12);c.dr.look(null).to(-6,7,4);c.ts.set('idle').look(c.dr);c.wk.look(null).set('cheer');}]];
+};
+BUILD['黑风山']=P=>{const s=P.s,c=P.c;
+ hall(s,-12,-8,11,6,4.5,{wall:0xc8a060,roof:0x4a4a52});sign(s,'观音禅院',3.6,.9,-12,4.6,-4.7,0);cave(s,13,-10,8,0x3a4238,-.3,'黑风洞');mount(s,14,-22,12,22,0x3a5a3a);trees(s,12,14,23,'pine',1.5,.1,PI);
+ P.fls=[];for(let i=0;i<5;i++)P.fls.push(hid(P.prop(flame(null,-16+i*2,5+i%2*2,-8+i%2,2.6))));
+ P.ks=gprop(P,-9,1.2,2,g=>{box(g,0xc8201a,1.6,.3,1.1,0,0,0);for(let i=0;i<5;i++)box(g,GL(0xffe060),.06,.32,1.1,-.64+i*.32,.01,0);});
+ team(P,-6,4,{bj:0,ss:0,bm:0});P.A('jc','金池长老',MONK({hair:0xf0f0f0,beard:0xf0f0f0,bl:.5,robe:0x8a2a6a,kasaya:GOLD,wp:'cane',hat:'pilu',s:.95}),-12,2,{});P.A('gz','广智',MONK({robe:0x7a6a4a}),-15,3,{d:'金池长老的徒孙，献计持刀杀人。'});P.A('gm','广谋',MONK({robe:0x6a7a5a}),-16,0,{d:'金池长老的徒孙，献计放火烧死唐僧师徒。'});
+ P.A('bx','黑熊精',[BEAR(),DEM({hd:'bear',robe:0x18181c,armor:0x2a2a30,wp:'spear',s:1.6,cape:0x101014})],14,-3,{act:'idle'});
+ P.A('lx','凌虚子',[DAO(0x4a5a6a,{hd:'wolf',ev:0xffe020}),Q({hd:'wolf',c:0x6a6a72,s:1.2,tailk:'bush',ev:0xffe020})],20,2,{vis:false,d:'黑熊精的朋友，苍狼成精的道人，被悟空一棒打死现了原形。'});P.A('by','白衣秀士',H({robe:0xf4f4f4,hat:'bun',sleeve:1,wp:'fan',ev:0xffe020,skin:0xd8e8d0}),22,5,{vis:false,d:'黑熊精的朋友，一条白花蛇成精。'});
+ P.A('gy','观音菩萨',GY(),26,-14,{vis:false,fl:1,y:10});for(let i=0;i<3;i++)P.A(null,'僧人',MONK(),-18+i*2.4,6,{d:'观音禅院的和尚。'});
+ P.story=[
+ [6,'观音禅院里，二百七十岁的金池长老见了唐僧的锦襕袈裟，动了贪心，借去灯下细看',()=>{c.jc.to(-9.6,3.4,3).set('hold');c.ts.set('idle');}],
+ [7,'夜里和尚们堆柴放火，要烧死师徒。悟空借来辟火罩护住师父，反吹一口风，把禅院烧了个通红',()=>{each(P.fls,f=>f.visible=true);c.wk.set('blow');c.gz.set('cower');c.gm.set('cower');c.jc.set('cry');}],
+ [7,'黑风山的大黑熊望见火光，赶来“救火”，却见那袈裟霞光万道，趁火打劫抱了就走',()=>{c.bx.to(-8,3,9);},(c,u)=>{if(u>.5)once(P,'k',()=>{P.ks.visible=false;c.bx.to(14,-3,9);});}],
+ [7,'回到洞前，黑熊摇身一变，化作一条黑汉，请凌虚子、白衣秀士来开“佛衣会”',()=>{each(P.fls,f=>f.visible=false);c.bx.morph(1,0x101014);c.lx.show().to(18,1,5);c.by.show().to(19,4,5);}],
+ [8,'悟空打死凌虚子，与黑熊精斗了几场不分胜负，请来观音。悟空变作仙丹被他吞下，在肚里支着架子翻筋斗',()=>{c.lx.morph(1,0x555560).set('dead');c.by.to(28,10,8);c.wk.to(10,0,8).look(c.bx).set('fight');c.bx.look(c.wk).set('fight');c.gy.show().to(8,-5,8,2);},(c,u)=>{if(u>.55)once(P,'p',()=>{c.wk.size(.1).to(13,-2.6,6);c.bx.arm(false).set('roll');});if(u>.7)c.wk.hide();}],
+ [7,'菩萨把禁箍丢在他头上，念起咒来。黑汉现了原形——还是那只大黑熊，伏地皈依，做了落伽山守山大神',()=>{c.wk.size(1,1).at(9,1).show().set('laugh');c.bx.morph(0,0x101014).look(c.gy).set('kneel');P.ks.position.set(8,1.2,2);P.ks.visible=true;}]];
+};
+BUILD['广寒宫']=P=>{const s=P.s,c=P.c;
+ M(s,GEO.oct,GL(0xfff8d0),17,.6,17,0,13,-22,PI/2);hall(s,-4,-12,14,7,5.5,{wall:0xf0f4ff,roof:0xa8c0e8,col:0xd8e0f8,basec:0xf8f8ff,tier:1,beam:0xa8c0e8});sign(s,'广寒宫',3.6,1.2,-4,6.2,-8,0,'#ffffff','#3a4a8a');tree(s,14,-4,2.6,'gui');
+ P.A('ce','嫦娥',FAIRY(0xf8f8ff,{robe2:0xa8c8f0,hat:'phoenix',ribbon:0xc8e0ff,s:1.05}),-2,2,{act:'dance'});P.A('yt','玉兔',Q({hd:'rabbit',c:0xfafafa,s:.8,L:.9,r:.3,leg:.3,neck:.1,hs:1.1}),9,2,{act:'idle'});
+ P.A('wg','吴刚',H({robe:0x6a5a3a,long:0,bare:1,wp:'axe',beard:1,s:1.1,hat:'turban'}),11.4,-3,{act:'chop',lk:{x:14,z:-4}});P.A('ty','太阴星君',FAIRY(0xd8e0f8,{hat:'phoenix',halo:0xe8f0ff,wp:'ruyi',s:1.1}),-4,-5.4,{y:.8,d:'月宫之主太阴星君。'});
+ for(let i=0;i<5;i++)P.A(null,'素娥',FAIRY([0xf0f0ff,0xd8e8ff,0xf8e8f8][i%3]),-10+i*4,-2-(i%2)*2,{act:'dance',d:'广寒宫里起舞的仙娥。'});
+ P.A('tp','天蓬元帅',[H({robe:0x2a5a9a,armor:0xc8d0d8,hat:'helmet',hatc:0xc8d0d8,wp:'rake',long:0,s:1.15,cape:0x2a2a6a}),BJ()],-22,18,{d:0});P.A('lg','纠察灵官',H({skin:0xc8402a,robe:0x8a2a1a,armor:GOLD,hat:'helmet',wp:'jian',long:0,s:1.2}),22,14,{vis:false,d:'天庭的纠察灵官，把天蓬闯广寒的事奏知玉帝。'});
+ const b=[0,1].map(i=>P.A(null,'天兵',SOLD(),24+i*3,17,{vis:false}));
+ P.story=[
+ [6,'蟠桃会上，掌管天河八万水兵的天蓬元帅喝得大醉，撞入广寒宫',()=>{c.tp.mact='stagger';c.tp.to(-6,8,3.5);}],
+ [7,'见嫦娥容貌挟人魂，旧日凡心难得灭，上前扯住，要与她陪歇',()=>{c.tp.to(-3,3.4,3).set('hold');c.ce.look(c.tp).set('cower');},(c,u)=>{if(u>.4)once(P,'r',()=>{c.ce.look(null).set('dance').to(6,-6,7);c.tp.to(3,-3,4);});}],
+ [7,'纠察灵官奏知玉帝，诸神四面围住，天蓬进退两难',()=>{c.lg.show().to(6,6,8).set('point');each(b,(m,i)=>m.show().to(-2+i*6,8,8).set('fight'));c.tp.mact=null;c.tp.to(1,2,3).set('cower');}],
+ [7,'依律问成该处决，多亏太白金星说情：改打二千锤，贬下凡尘',()=>{c.lg.set('fight').look(c.tp);c.tp.set('pain');}],
+ [8,'一灵真性径来夺舍投胎，不期错了道路，投在母猪胎里，变得这般猪头模样',()=>{c.tp.fl=true;c.tp.to(-10,24,5);},(c,u)=>{c.tp.y=-u*u*26;c.tp.r+=.2;if(u>.3)once(P,'m',()=>c.tp.morph(1,0xf0b0a0));}]];
+};
+BUILD['高老庄']=P=>{const s=P.s,c=P.c;
+ hall(s,0,-12,14,7,5,{wall:0xe0d4b8,roof:0x55555c,col:0x6a3a1a,tier:1});sign(s,'高老庄',3.4,1.1,0,5.2,-7.9,0);house(s,-15,-6,6,5,3,.4);house(s,15,-6,6,5,3,-.4);for(let i=0;i<3;i++)hut(s,[-18,19,-20][i],[8,9,16][i],1.3,i);
+ fence(s,-22,14,-6,14);fence(s,6,14,22,14);for(let i=0;i<24;i++)box(s,i%2?0x8ab040:0xb8c050,2.6,.2,2.6,-20+i%8*2.8+(i%8>3?18:0),.1,18+(i/8|0)*2.8);trees(s,7,22,26,['willow','round'],1.3,PI,PI*2);
+ P.A('gt','高太公',H({robe:0x6a4a6a,hair:0xd8d8d8,beard:0xd8d8d8,hat:'turban',hatc:0x3a3a4a,wp:'cane',sleeve:1}),-4,2,{});P.A('gf','高夫人',H({fem:1,robe:0x7a5a4a,hair:0xb8b8b8,hat:'bun',sleeve:1,s:.95}),-6.5,1,{d:'高太公的夫人。'});
+ P.A('cl','高翠兰',LADY(0x5ab0a0),2,-7,{act:'cry'});P.A('gc','高才',VILL(1,{wp:0}),-8,5,{d:'高太公的家仆，上街寻法师，撞见了唐僧师徒。'});
+ team(P,-22,22,{bj:0,ss:0,wkf:[WK('xz'),LADY(0x5ab0a0)],tso:{vis:false},wko:{vis:false},bmo:{vis:false}});
+ P.A('bj','猪刚鬣',[H({robe:0x26262e,robe2:0x3a5a9a,fat:1.3,long:0,skin:0x8a6a50,hair:0x1a1a1a,beard:1,s:1.1,belly:1}),BJ()],26,-22,{vis:false,fl:1,y:8,wp:false,d:'福陵山云栈洞的猪妖，原是天蓬元帅。在高老庄入赘做女婿，后拜唐僧为师，取名猪八戒。'});
+ for(let i=0;i<5;i++)P.A(null,'庄客',VILL(i,{wp:'hoe'}),-18+i*8,19+(i%2)*3,{act:'chop',d:'高老庄种田的庄客。'});
+ P.story=[
+ [6,'高老庄高太公三年前招了个女婿，初来时是条黑胖汉，耕田耙地不用牛具，十分勤谨',()=>{c.bj.at(8,6,0).fly(false).show().set('chop');}],
+ [7,'谁知后来嘴脸变了：长嘴大耳，脑后一溜鬃毛，食肠又大，还云来雾去，把翠兰锁在后宅半年',()=>{c.bj.morph(1,0x333333);c.gt.set('cower');c.gf.set('cry');},(c,u)=>{if(u>.6)once(P,'f',()=>c.bj.fly().to(26,-22,10,9));}],
+ [7,'唐僧师徒前来借宿。悟空笑道：“老孙今夜管教拿住妖精，还你女儿。”',()=>{c.ts.show().to(-2,7,6);c.wk.show().to(1,6,6);c.bm.show().to(-5,10,6);c.gt.look(c.ts).set('bow');}],
+ [7,'悟空救出翠兰，自己摇身变作她的模样，独坐房中等那妖精',()=>{c.cl.to(-6.5,-1,4);c.wk.to(4,-2,5);},(c,u)=>{if(u>.5)once(P,'m',()=>c.wk.morph(1,0x5ab0a0).arm(false));}],
+ [7,'一阵狂风，妖精回来了，上前要搂“娘子”，被一把掼下床来。悟空现出本相，妖精化火光逃回云栈洞',()=>{c.bj.to(6.5,-1.6,10,0);},(c,u)=>{if(u>.5)once(P,'m',()=>{c.bj.fly(false).set('dead');c.wk.morph(0,0xffd040).arm(true).set('laugh');});}],
+ [7,'洞口取出九齿钉耙大战一夜。听说是保唐僧西天取经，妖怪丢了钉耙，唱个大喏：“何不早说！”',()=>{c.bj.arm(true).set('fight').look(c.wk).to(8,3,5);c.wk.to(4,4,5).look(c.bj).set('fight');},(c,u)=>{if(u>.6)once(P,'b',()=>{c.bj.arm(false).set('bow');c.wk.set('laugh');});}],
+ [7,'观音早已让他在此等候取经人。唐僧为他摩顶受戒，起个别名唤作“八戒”',()=>{c.bj.arm(true).to(-1,4.6,4).look(c.ts).set('kowtow');c.ts.look(c.bj).set('pray');c.gt.set('cheer');}]];
+};
+BUILD['黄风岭']=P=>{const s=P.s,c=P.c;
+ cave(s,10,-10,8,0x8a7a4a,-.3,'黄风洞');mount(s,-10,-20,12,22,0x9a8a50);mount(s,16,-22,10,18,0x8a7a48);for(let i=0;i<12;i++)rock(s,R(-22,22),.6,R(-4,18),R(.8,2),R(.6,1.6),R(.8,2),0x9a8a5a);trees(s,6,16,23,'dead',1.4);
+ P.wind=mkSwirl(P,0xe8c860,22,14,500,.7);
+ team(P,-10,8,{ss:0});P.A('hf','黄风怪',[DEM({hd:'marten',robe:0x8a6a1a,armor:0xd8a020,wp:'fork',s:1.6,hat:'helmet',hatc:0xd8a020}),Q({hd:'marten',c:0xd9a23a,c2:0xf0d090,s:1.5,L:1.7,r:.3,leg:.35,tailk:'bush',ev:1,neck:.2,claw:1})],10,-4,{vis:false});
+ P.A('hx','虎先锋',H({hd:'tiger',ev:0xffe020,robe:0xe09a2a,tiger:1,long:0,bare:1,wp:'blade',wpL:'blade',s:1.35}),8,-1,{});P.A('lj','灵吉菩萨',H({bald:1,robe:0xd8a020,kasaya:0xb8301a,hat:'pilu',halo:1,wp:'zhang',sleeve:1,s:1.2}),-26,-14,{vis:false,fl:1,y:10});
+ P.A('hl','护法伽蓝',H({robe:0x7a6a4a,hair:0xf0f0f0,beard:0xf0f0f0,hat:'straw',wp:'cane'}),-18,12,{vis:false,d:'护教伽蓝变作老者，送来“三花九子膏”医好悟空的眼睛。'});
+ const im=[0,1,2,3,4].map(i=>P.A(null,'小妖',IMP(i),13+i%3*3,-1+(i/3|0)*3,{d:'黄风洞的小妖。'}));
+ P.story=[
+ [7,'黄风岭上，虎先锋使个“金蝉脱壳”计，剥下虎皮盖在石上，真身化一阵狂风，摄走了唐僧',()=>{c.hx.to(-9,7,10);},(c,u)=>{if(u>.45)once(P,'g',()=>{c.ts.set('tied').to(10,-7,9);c.hx.to(12,-5,9);c.wk.set('fight');c.bj.set('fight');});}],
+ [6,'八戒赶上，照头一钉耙，筑了九个窟窿，打死虎先锋',()=>{c.ts.hide();c.hx.to(2,4,6).look(c.bj).set('fight');c.bj.to(-1,5,7).look(c.hx).set('fight');},(c,u)=>{if(u>.7)once(P,'d',()=>c.hx.set('dead'));}],
+ [7,'悟空洞前叫战。黄风怪披挂出洞，手持三股钢叉，战了三十回合',()=>{c.hf.show().to(5,2,6).look(c.wk).set('fight');c.wk.to(1,3,6).look(c.hf).set('fight');}],
+ [8,'那怪望巽地上把口张了三张，呼的一口吹出“三昧神风”：冷冷飕飕天地变，无影无形黄沙旋。悟空被吹得火眼金睛酸痛流泪',()=>{P.wind.visible=true;c.hf.set('blow');c.wk.set('pain').to(-12,10,7);c.bj.set('cower');each(im,m=>m.set('cheer'));}],
+ [8,'护法伽蓝变老者点了眼药。悟空请来小须弥山灵吉菩萨，菩萨丢下飞龙宝杖，化作八爪金龙抓住那怪',()=>{P.wind.visible=false;c.hl.show().to(-14,10,4);c.wk.set('idle');c.lj.show().to(-2,-2,9,5);},(c,u)=>{if(u>.6)once(P,'m',()=>{c.hf.arm(false).set('pain');flashAt(P.x+5,P.y+4,P.z+2,0xffe060,4);});}],
+ [7,'黄风怪现了本相——原是灵山脚下得道的一只黄毛貂鼠，被菩萨拿去见如来。师父得救',()=>{c.hf.morph(1,0xd9a23a).set('kneel');each(im,m=>m.set('cower'));c.ts.show().at(10,-6,0).set('idle').to(-4,6,5);c.wk.set('cheer');c.bj.set('cheer');}]];
+};
+BUILD['流沙河']=P=>{const s=P.s,c=P.c;
+ waterPlane(P,64,15,0,-6,0xb8a060,.25,.92);stele(s,12,5,'流沙河',3.6);for(let i=0;i<10;i++)rock(s,R(-24,24),.4,R(2,4),R(.6,1.4),R(.4,.9),R(.6,1.4),0x9a8a6a);trees(s,8,14,24,['willow','round'],1.3,.2,PI-.2);
+ team(P,-4,10,{ss:0});P.A('ss','沙悟净',SS(),4,-6,{y:-5,d:'流沙河里的妖怪，原是卷帘大将。项下挂九个骷髅，后拜唐僧为师，取名沙和尚。'});P.A('mz','木吒',MZ(),-26,-12,{vis:false,fl:1,y:9,d:'惠岸行者木吒，奉观音之命带红葫芦来收沙悟净。'});
+ P.raft=hid(gprop(P,2,.3,0,g=>{for(let i=0;i<9;i++)sph(g,0xf0f0e4,.7,(i%3-1)*1.5,0,((i/3|0)-1)*1.5);sph(g,0xb0301a,.9,0,.5,0);sph(g,0xb0301a,.6,0,1.5,0);box(g,0xb89858,5.4,.15,5.4,0,-.1,0);}));
+ P.story=[
+ [6,'八百流沙界，三千弱水深；鹅毛飘不起，芦花定底沉。河当中滑辣一声，钻出一个妖精',()=>{c.ss.up(0,5);c.ss.to(2,-1,5);c.ts.set('cower');}],
+ [7,'八戒举钉耙迎上，两个在河岸斗了二十回合；悟空一棒打来，那怪急转身钻入河中',()=>{c.bj.to(0,2,7).look(c.ss).set('fight');c.ss.look(c.bj).set('fight');},(c,u)=>{if(u>.7)once(P,'d',()=>{c.ss.to(4,-6,7);c.ss.up(-5,5);c.wk.set('fight');});}],
+ [7,'八戒三番下水引他不上岸。悟空去南海请观音，菩萨命惠岸带红葫芦同来',()=>{c.bj.set('idle');c.wk.set('idle');c.mz.show().to(0,-2,9,4);}],
+ [7,'木吒在水面高叫：“悟净！取经人在此久矣，还不归顺！”那怪出水拜见，唐僧为他取名沙和尚',()=>{c.ss.up(0,5);c.ss.to(-2,6,5).look(c.ts).set('kowtow');c.ts.set('pray');}],
+ [7,'悟净取下项下九个骷髅，按九宫结成法船，红葫芦安在当中',()=>{c.mz.to(2,2,5,0);P.raft.visible=true;puff(P.x+2,P.y+1,P.z,0xffffff,3,8);c.ss.set('idle');}],
+ [8,'师徒登上法船，飘然稳渡，不多时过了流沙河',()=>{each([c.ts,c.wk,c.bj,c.ss],(a,i)=>a.to(2+(i%2?1.6:-1.6),(i>1?1.6:-1.6),5));c.bm.to(2,3.4,5);},(c,u,P,dt)=>{if(u>.4){const d=dt*3.2;P.raft.position.z-=d;each([c.ts,c.wk,c.bj,c.ss,c.bm],a=>{a.z-=d;a.tx=null;});}}]];
+};
+BUILD['五庄观']=P=>{const s=P.s,c=P.c;
+ hall(s,-10,-12,14,7,5,{wall:0xd8ccb0,roof:0x3a6a5a,tier:1});sign(s,'五庄观',3.4,1.1,-10,5.2,-7.9,0);stele(s,-19,4,'万寿山福地');trees(s,10,16,24,['pine','round'],1.5,PI*.2,PI*.9);
+ P.tree=gprop(P,10,0,-4,g=>{cyl(g,0x6a4a2a,1,1.5,9,0,4.5,0);for(let i=0;i<5;i++)cyl(g,0x6a4a2a,.3,.6,5,cos(i*1.3)*2,9,sin(i*1.3)*2,sin(i*1.3)*.6,0,-cos(i*1.3)*.6);for(let i=0;i<10;i++)sph(g,i%2?0x3a8a4a:0x4a9a54,R(2.6,3.6),R(-4,4),11+R(-1.5,2),R(-4,4));});
+ P.fr=[];for(let i=0;i<10;i++){const a=i/10*PI*2;P.fr.push(gprop(P,10+cos(a)*4,8.6+i%3,-4+sin(a)*4,g=>{sph(g,0xf8e0c8,.4,0,0,0,1.3);sph(g,0xf8e0c8,.3,0,.6,0);for(const q of[-1,1]){sph(g,0xf8e0c8,.14,q*.4,.1,0,2);sph(g,0xf8e0c8,.14,q*.2,-.6,0,2);}}));}
+ P.pot=hid(gprop(P,-2,0,6,g=>{cyl(g,0x2a2a30,2,1.4,1.6,0,1,0);}));
+ team(P,-8,6,{});P.A('zy','镇元大仙',H({robe:0x4a2a6a,robe2:GOLD,hat:'daoguan',beard:1,bl:.55,sleeve:1,wp:'whisk',s:1.25}),-26,-10,{vis:false,fl:1,y:9});
+ P.A('qf','清风',H({robe:0x5aa0b0,hat:'buns2',s:.8,wp:'whisk'}),-2,-2,{});P.A('my','明月',H({robe:0xd8d0a0,hat:'buns2',s:.8,wp:'peach'}),1,-2,{});P.A('gy','观音菩萨',GY(),26,-12,{vis:false,fl:1,y:10});
+ for(let i=0;i<3;i++)P.A(null,'道童',H({robe:0x6a8a9a,hat:'bun',s:.8}),-16+i*3,-4,{d:'五庄观的小道童。'});
+ P.onreset=()=>{};
+ P.story=[
+ [7,'万寿山五庄观有株人参果树，三千年开花、三千年结果、三千年才熟，果子形如三朝未满的小孩。清风、明月打了两个奉与唐僧，唐僧不敢吃',()=>{c.qf.to(-6,5,3).set('hold');c.my.to(-5,7,3).set('hold');c.ts.set('cower');}],
+ [7,'八戒撺掇悟空，用金击子偷打了三个，兄弟三人一人一个。八戒囫囵吞下，没尝出滋味',()=>{c.qf.to(-2,-2,3);c.my.to(1,-2,3);c.wk.to(8,1,7).set('pick');},(c,u)=>{for(let i=0;i<3;i++)if(u>.4+i*.12)P.fr[i].visible=false;if(u>.75)once(P,'e',()=>{c.wk.to(-5,8,7).set('eat');c.bj.set('eat');c.ss.set('eat');});}],
+ [7,'清风、明月发现少了果子，指着唐僧骂个不停。悟空恼了，使出神通，一棒把人参果树推倒',()=>{c.qf.to(-5,3,5).look(c.ts).set('point');c.my.to(-3,3,5).look(c.ts).set('point');c.wk.to(8,0,8).set('fight').look({x:10,z:-4});},(c,u)=>{if(u>.5){const k=Math.min(1,(u-.5)*3);P.tree.rotation.z=-k*1.4;each(P.fr,f=>f.visible=false);}}],
+ [7,'镇元大仙赶回，云端里把袍袖迎风轻轻一展——“袖里乾坤”，把四僧连马一袖子笼住',()=>{c.wk.look(null).set('idle');c.zy.show().to(-2,2,9,6);},(c,u)=>{if(u>.5)once(P,'s',()=>{each([c.ts,c.wk,c.bj,c.ss,c.bm],a=>{a.size(.1).to(-2,2,10).up(6,6);});});if(u>.85)each([c.ts,c.wk,c.bj,c.ss,c.bm],a=>a.hide());}],
+ [7,'大仙要下油锅炸他。悟空遍访蓬莱三岛求医树的方子，最后请来了观音菩萨',()=>{c.zy.up(0,6);c.zy.fl=false;P.pot.visible=true;each([c.ts,c.bj,c.ss],(a,i)=>a.size(1,1).show().at(-10+i*2.6,8,0).set('tied'));c.bm.size(1,1).show().at(-12,11,0);c.wk.size(1,1).show().at(24,10,8).fly().to(4,5,9,0);c.gy.show().to(6,2,9,3);}],
+ [8,'菩萨用净瓶甘露顺树根浇下，念动经咒，果树重新挺立，青枝绿叶，果子一个不少。大仙与悟空结为兄弟，开了个人参果会',()=>{P.pot.visible=false;c.wk.fly(false).set('cheer');c.gy.set('fan');c.zy.set('bow');each([c.ts,c.bj,c.ss],a=>a.set('cheer'));each(P.fr,f=>f.visible=true);puff(P.x+10,P.y+9,P.z-4,0x80ff90,5,12);},(c,u)=>{P.tree.rotation.z=-1.4*(1-Math.min(1,u*2.5));}]];
+};
+BUILD['白虎岭']=P=>{const s=P.s,c=P.c;
+ mount(s,-12,-20,12,24,0x8a8474);mount(s,12,-22,13,20,0x7a7468);cave(s,0,-12,6,0x6a665e,0,'白骨洞');trees(s,10,12,24,'dead',1.5);for(let i=0;i<14;i++)rock(s,R(-22,22),.5,R(-6,18),R(.8,2),R(.5,1.5),R(.8,2),0x8a8478);
+ for(let i=0;i<5;i++){const x=R(-18,18),z=R(-4,14);sph(s,0xeeeadc,.4,x,.3,z);for(let k=0;k<3;k++)cyl(s,0xeeeadc,.06,.06,1,x+R(-.8,.8),.1,z+R(-.8,.8),PI/2,R(3),0);}
+ P.bones=hid(gprop(P,6,0,6,g=>{sph(g,0xeeeadc,.5,0,.5,0);for(let k=0;k<8;k++)cyl(g,0xeeeadc,.08,.08,1.4,R(-1,1),.15,R(-1,1),PI/2,R(3),0);box(g,0xeeeadc,.5,.2,1.6,.4,.3,0);}));
+ P.circle=hid(P.prop((()=>{const m=new T3.Mesh(GEO.tort,new T3.MeshBasicMaterial({color:0xffe060}));m.scale.setScalar(4.5);m.rotation.x=PI/2;m.position.set(-6,.3,6);return m;})()));
+ team(P,-6,6,{});P.A('bg','白骨夫人',[H({hd:'skull',ev:1,robe:0xe8e4d8,robe2:0x6a6a6a,sleeve:1,s:1.35,hair:0xf0f0f0,hat:'wild',skin:0xeeeadc,hand:0xeeeadc,cape:0x3a3a40,long:1}),LADY(0x4aa870,{wp:'basket',hat:'bunhi'}),H({fem:1,robe:0x6a5a6a,hair:0xe8e8e8,hat:'bun',wp:'cane',sleeve:1,s:.9,skin:0xd8c0a8}),H({robe:0x7a7a6a,hair:0xf0f0f0,beard:0xf0f0f0,bl:.5,hat:'turban',wp:'cane',neck:'beads',s:.95,skin:0xd8c0a8})],10,-6,{});
+ P.A('td','土地',TD(),14,10,{vis:false,d:'白虎岭的土地，被悟空唤来在半空作证。'});P.A('sn','山神',H({robe:0x4a6a4a,armor:0x8a8a6a,hat:'helmet',wp:'axe',long:0,beard:1}),16,7,{vis:false,d:'白虎岭的山神，被悟空唤来在半空作证。'});
+ const hit=(k)=>(c,u)=>{if(u>.55)once(P,k,()=>{c.wk.look(c.bg).set('fight');});if(u>.8)once(P,k+'2',()=>{c.bg.set('dead');c.bg.puff(0xffffff,2);});};
+ P.story=[
+ [6,'白虎岭上，悟空去南山摘桃化斋。山中白骨夫人闻知唐僧肉吃了长生不老，在云端里踏着阴风，看见长老坐在地下',()=>{c.wk.fly().to(-26,20,10,8);c.ts.set('sit');c.bg.set('laugh');}],
+ [8,'一变：摇身变作个月貌花容的女儿，左手提青砂罐，右手提绿瓷瓶，来“斋僧”。悟空回来认得是妖，劈脸一棒；妖精使“解尸法”，留下一具假尸首',()=>{c.bg.morph(1,0xe8e8e0).to(-1,6,4);c.bj.look(c.bg).set('cheer');c.wk.to(2,7,10,0);},hit('a')],
+ [8,'二变：山坡下变作个八旬老妇，拄着竹杖一步一哭，来寻女儿。悟空认得，又是一棒打倒',()=>{c.wk.fl=false;c.bg.at(16,-2).set('idle').morph(2,0xe8e8e0).to(1,5,4);c.ts.set('pain');c.wk.set('idle');},hit('b')],
+ [9,'三变：变作个老公公，白发如彭祖，手掐数珠，口诵南无经。悟空唤来土地山神在空中作证，抡起棒，一下断绝了妖魔灵光',()=>{c.bg.at(16,-2).set('idle').morph(3,0xe8e8e0).to(1,5,4);c.td.show().puff(0xc8b890,1);c.sn.show();c.wk.set('point');},hit('c')],
+ [7,'那妖现了原形，却是一堆粉骷髅，脊梁上有一行字，叫作“白骨夫人”',()=>{c.bg.morph(0,0xffffff).set('dead');P.bones.visible=true;c.wk.set('point');},(c,u)=>{if(u>.5)c.bg.hide();}],
+ [9,'八戒在旁唆嘴：“他怕你念咒，变个骷髅掩你眼目！”唐僧念起紧箍咒，写下一纸贬书。悟空含泪四面下拜，回花果山去了',()=>{c.ts.set('point').look(c.wk);c.wk.set('pain');},(c,u)=>{if(u>.4)once(P,'k',()=>c.wk.look(c.ts).set('kowtow'));if(u>.75)once(P,'g',()=>c.wk.look(null).fly().to(28,-6,10,14));}]];
+};
+BUILD['平顶山']=P=>{const s=P.s,c=P.c;
+ cave(s,10,-10,8,0x6a7a62,-.3,'莲花洞');mount(s,-12,-22,13,22,0x6a8a5a);trees(s,10,14,24,['pine','round'],1.4,.2,PI);M(s,GEO.oct,0x6a7a62,7,3,7,-14,1.5,-12);
+ P.m3=[0,1,2].map(i=>hid(gprop(P,-8,26,6,g=>{M(g,GEO.cone,[0x6a7a8a,0x7a8a6a,0x8a8478][i],3.4-i*.3,5,3.4-i*.3,0,2.5,0);sign(g,['须弥山','峨眉山','泰山'][i],2.2,.8,0,2,2.2,0);})));
+ P.gd=wprop(P,'gourd',9,2.4,3,3.2);hid(P.gd);
+ team(P,-10,8,{});
+ P.A('yj','银角大王',[DEM({hd:'demon',skin:0xc8d0d8,robe:0x8a9aa8,armor:0xd0d8e0,hat:'helmet',hatc:0xd0d8e0,hornx:'demon',wp:'sword',s:1.55}),DAO(0x5a5a7a,{wp:'cane',hair:0xd8d8d8,beard:0xd8d8d8}),H({robe:0xd0d8e0,hat:'buns2',s:.75,wp:'fan'})],8,-3,{});
+ P.A('jj','金角大王',[DEM({hd:'demon',skin:0xe8c050,robe:0xa87a1a,armor:GOLD,hat:'helmet',hornx:'demon',wp:'fan',s:1.6}),H({robe:0xd8a020,hat:'buns2',s:.75,wp:'fan'})],12,-4,{});
+ P.A('jx','精细鬼',IMP(0,{s:.9,wp:'gourd'}),15,0,{d:'莲花洞的小妖，带着紫金红葫芦，被悟空用“装天”的假葫芦骗走了宝贝。'});P.A('ll','伶俐虫',IMP(3,{s:.9,wp:'vase'}),17,2,{d:'莲花洞的小妖，带着羊脂玉净瓶，被悟空骗走了宝贝。'});
+ P.A('hu','九尾狐',[H({fem:1,robe:0x8a4a6a,hair:0xf0f0f0,hat:'phoenix',sleeve:1,ev:0xffe020,wp:'cane'}),Q({hd:'fox',c:0xe8e0d8,s:1.2,tailk:'bush',ev:0xffe020})],20,6,{});P.A('lj','太上老君',LJ(),26,-14,{vis:false,fl:1,y:10});
+ for(let i=0;i<4;i++)P.A(null,['巴山虎','倚海龙','小妖','小妖'][i],IMP(i+4),14+i*2.4,-6,{d:'莲花洞的小妖。'});
+ P.story=[
+ [8,'平顶山莲花洞金角、银角二魔，带了老君五件宝贝。银角变作个跌伤腿的老道，哄悟空背他',()=>{c.yj.morph(1,0x8a9aa8).to(-3,6,5);},(c,u)=>{if(u>.7)once(P,'b',()=>{c.wk.to(-5,6,5).set('carry');});}],
+ [8,'那怪在背上念动真言，使“移山倒海”之法，接连遣来须弥山、峨眉山、泰山，把悟空压在三座大山之下',()=>{c.yj.morph(0,0x8a9aa8).fly().to(-2,0,5).up(5,5);c.wk.to(-8,6,3).set('carry');each(P.m3,m=>m.visible=true);},(c,u)=>{each(P.m3,(m,i)=>{const k=clamp((u-.15-i*.22)*4,0,1);m.position.set(-8+(i-1)*2.6,26-k*k*26,6);if(k>=1)once(P,'m'+i,()=>{puff(P.x-8,P.y+1,P.z+6,0xc8b890,4,8);c.wk.set('trapped');});});}],
+ [7,'银角伸手把唐僧、八戒、沙僧连马一把抓进莲花洞，吊在梁上',()=>{c.yj.fly(false).up(0,5);each([c.ts,c.bj,c.ss],(a,i)=>a.set('tied').to(12+i*2,-7,8));c.bm.to(18,-5,8);}],
+ [8,'悟空请山神土地移开大山，变作老道哄骗精细鬼、伶俐虫：拿一个“能装天”的假葫芦，换走了紫金红葫芦和玉净瓶',()=>{each(P.m3,m=>{m.visible=false;});puff(P.x-8,P.y+3,P.z+6,0xc8b890,5,10);c.wk.set('idle').to(12,3,7);c.jx.look(c.wk).set('hold');c.ll.look(c.wk).set('hold');},(c,u)=>{if(u>.6)once(P,'g',()=>{c.jx.arm(false).set('cheer');c.ll.arm(false).set('cheer');P.gd.visible=true;});}],
+ [8,'悟空反把葫芦底儿朝天，叫一声：“银角大王！”那怪应了一声，嗖的被吸了进去，一时三刻化为脓水',()=>{c.wk.to(6,3,7).look(c.yj).set('point');c.yj.to(9,-1,4).look(c.wk).set('fight');},(c,u)=>{P.gd.position.set(c.wk.x+1.4,3.6,c.wk.z);if(u>.5)once(P,'s',()=>{c.yj.size(.05).to(c.wk.x+1.4,c.wk.z,9).up(3.6,8);});if(u>.8)c.yj.hide();}],
+ [9,'金角也被净瓶收了。太上老君赶来讨宝：二魔原是他看金炉、银炉的两个童子。倒出两股仙气，化回童子，随老君回兜率宫去了',()=>{c.jj.puff(0xffd040).morph(1,0xffd040);c.yj.size(1,1).at(10,1,0).show().morph(2,0xd0d8e0);c.lj.show().to(8,-2,9,0);c.wk.set('bow').look(c.lj);P.gd.visible=false;each([c.ts,c.bj,c.ss],(a,i)=>a.set('idle').to(-2+i*2.4,8,6));},(c,u)=>{if(u>.6)once(P,'u',()=>{c.lj.fly().to(26,-14,7,10);c.jj.fly().to(24,-12,7,10);c.yj.fly().to(28,-12,7,10);});}]];
+};
+BUILD['火云洞']=P=>{const s=P.s,c=P.c;
+ cave(s,8,-10,8,0x7a5a4a,-.2,'火云洞');mount(s,-10,-22,12,22,0x7a6a4a);trees(s,9,14,24,['dead','pine','red'],1.5);tree(s,-12,4,2.2,'pine');waterPlane(P,8,26,-20,4,0x3a90b8,.2);stele(s,-15,12,'枯松涧');
+ P.carts=[];for(let i=0;i<5;i++){const g=gprop(P,2+i*2.6,0,2-abs(i-2)*.8,g=>{box(g,0x8a2a1a,1.6,.8,1.2,0,.9,0);for(const q of[-1,1])M(g,GEO.oct,0x4a2a1a,.5,.15,.5,q*.9,.5,0,0,0,PI/2);});P.carts.push(g);}
+ P.fire=[];for(let i=0;i<10;i++)P.fire.push(hid(P.prop(flame(null,-6+R(12),0,2+R(8),R(2,3.6)))));
+ P.rain=mkRain(P,22,26);P.lot=hid(P.prop(bake(lotus(null,2,0,8,2.2))));
+ team(P,-10,8,{});
+ P.A('hh','红孩儿',H({robe:0xd8301a,robe2:GOLD,hat:'tuft',s:.9,skin:0xf8dcc8,long:0,bare:1,wp:'fspear',ev:0xffa020,claw:0,chest:1,skirt:0xe8402a,barefoot:1,ribbon:0xe8201a,collar:0}),-13,3.4,{y:5,act:'hang',wp:false,d:0});
+ const jn=['云里雾','雾里云','急如火','快如风','兴烘掀','掀烘兴'],im=jn.map((n,i)=>P.A(null,n,IMP(i,{s:.85}),10+i%3*2.6,-4+(i/3|0)*2.6,{d:'火云洞六健将之一，'+n+'。'}));
+ P.A('lw','四海龙王',DK(0x2f8f7a),-26,-12,{vis:false,fl:1,y:10,d:'悟空请来降雨的龙王。谁知雨水只能灭凡火，浇不灭三昧真火。'});P.A('gy','观音菩萨',GY(),26,-14,{vis:false,fl:1,y:10});P.A('mz','木吒',MZ(),28,-12,{vis:false,fl:1,y:10});
+ P.story=[
+ [7,'号山枯松涧，红孩儿把自己赤条条吊在松树梢头，假作被强盗打劫的孩童。唐僧心软，叫悟空驮他',()=>{c.ts.look(c.hh).set('point');c.wk.to(-11,5,5);}],
+ [7,'那怪使个尸解法，弄一阵旋风，把唐僧摄进火云洞',()=>{c.hh.puff(0xff5020).at(-10,6,0).arm(true).set('laugh');c.ts.set('tied').to(8,-7,10);c.hh.to(6,3,10);},(c,u)=>{if(u>.8)c.ts.hide();}],
+ [9,'洞前五辆小车按金木水火土排开。红孩儿捶自己鼻子两拳，口里喷火、鼻里冒烟，闸闸眼火焰齐生——三昧真火烧得悟空败阵',()=>{c.wk.to(-3,6,7).look(c.hh).set('fight');c.hh.look(c.wk).set('blow');c.bj.set('cower');},(c,u)=>{each(P.fire,(f,i)=>{if(u>.2+i*.05)f.visible=true;});if(u>.6)once(P,'p',()=>c.wk.set('pain'));}],
+ [8,'悟空请四海龙王降雨。雨水只能泼灭凡火，浇这三昧真火如火上浇油。悟空被烟火逼得跳进涧水，冷水一激，火气攻心，险些丧命',()=>{c.lw.show().to(-4,-4,9,9);P.rain.visible=true;c.wk.look(null).to(-20,5,9);},(c,u)=>{if(u>.5)once(P,'d',()=>{c.wk.set('dead');c.bj.to(-17,5,6);c.ss.to(-17,8,6);});}],
+ [8,'悟空请来观音。菩萨把借来的三十六把天罡刀化作一座千叶莲台；红孩儿赶来，学菩萨盘腿坐了上去',()=>{P.rain.visible=false;c.lw.hide();each(P.fire,f=>f.visible=false);c.wk.set('idle').at(-6,8,0);c.gy.show().to(-2,2,9,0);c.mz.show().to(-5,1,9,0);P.lot.visible=true;c.hh.look(null).to(2,8,6);},(c,u)=>{if(u>.7)once(P,'s',()=>{c.hh.arm(false).set('sit');c.hh.y=1.6;});}],
+ [9,'莲台化去，原来坐在刀尖之上，穿通两腿。菩萨抛出金箍儿，一变作五，套住头顶与手脚。红孩儿一步一拜拜到落伽山，做了善财童子',()=>{P.lot.visible=false;c.gy.fl=false;c.hh.y=0;c.hh.set('pain');flashAt(P.x+2,P.y+3,P.z+8,0xffe060,3);each(im,m=>m.set('cower'));},(c,u)=>{if(u>.45)once(P,'k',()=>c.hh.look(c.gy).set('kowtow'));if(u>.7)once(P,'t',()=>{c.ts.show().at(8,-6,0).set('idle').to(-6,6,6);});}]];
+};
+BUILD['车迟国']=P=>{const s=P.s,c=P.c;
+ hall(s,0,-13,18,8,6,{wall:0xb8301a,roof:0xd8a020,tier:1});sign(s,'车迟国',3.6,1.2,0,6.2,-8.8,0);hall(s,-17,-4,8,6,4,{wall:0x4a5a7a,roof:0x3a3a4a,ry:.5});sign(s,'三清观',2.6,.9,-15.4,4.2,-.9,.5);
+ box(s,0xa89878,7,3.4,7,14,1.7,-2);box(s,0x8a7a5a,3,.4,1.2,14,.2,2.2);for(const q of[-1,1])banner(s,14+q*3,-4.6,7,0xe8b923);
+ P.pot=gprop(P,-3,0,7,g=>{cyl(g,0x2a2a30,1.9,1.3,1.5,0,.9,0);cyl(g,0x8a5a1a,1.7,1.7,.1,0,1.6,0);});flame(P.dyn,-3,0,7,1.5);
+ P.cart=gprop(P,-20,0,12,g=>{box(g,0x7a5a3a,3,1,2,0,1,0);for(const q of[-1,1])M(g,GEO.oct,0x4a3a2a,.8,.2,.8,0,.8,q*1.1,PI/2);box(g,0x8a8478,2.4,1,1.6,0,2,0);});
+ P.rain=mkRain(P,24,26);
+ team(P,-8,16,{bm:0});P.A('kg','车迟国王',KING(),0,-6,{y:1,act:'idle'});P.A('qn','王后',LADY(0xd8402a,{hat:'phoenix'}),3,-6.4,{y:1,d:'车迟国的王后。'});
+ const mk3=(k,n,rc,beast,x)=>P.A(k,n,[DAO(rc,{hat:'daoguan',ev:0xffe020,s:1.15,beard:1}),beast],x,2,{});
+ mk3('hl','虎力大仙',0xb8862a,TIG(),10);mk3('ll','鹿力大仙',0xe8e8e0,Q({hd:'deer',c:0xf0ece4,s:1.5,leg:.9,neck:.5,ev:0xffe020}),13);mk3('yl','羊力大仙',0x8a8a8a,Q({hd:'goat',c:0xd8d0c0,s:1.3,leg:.7,neck:.3,ev:0xffe020}),16);
+ const ms=[0,1,2,3,4].map(i=>P.A(null,'和尚',MONK({robe:0x7a7468,neck:0}),-24+i*1.6,10+(i%2)*2,{act:'push',r:PI/2,d:'被罚做苦役的车迟国和尚。智渊寺五百僧人靠梦里神人指点，苦等孙大圣来救。'}));
+ const ds=[0,1].map(i=>P.A(null,'监工道士',DAO(0x3a4a6a,{wp:'whip'}),-20+i*4,8,{act:'point',d:'监押和尚拉车的小道士，被悟空一棒打死。'}));
+ for(let i=0;i<4;i++)P.A(null,'文武官员',OFFI([0x8a2a1a,0x2a5a9a][i%2]),-5+i*3.4,-3,{d:'车迟国的朝臣。'});
+ P.story=[
+ [8,'车迟国王独尊三个道士为国师，拿和尚做苦力，拽车运砖。悟空打杀监工，放走了五百僧人',()=>{c.wk.to(-17,11,8).set('fight');},(c,u)=>{if(u>.5)once(P,'k',()=>{each(ds,d=>d.set('dead'));each(ms,m=>m.set('kowtow').look(c.wk));});}],
+ [9,'朝堂上赌赛求雨。虎力大仙登坛烧符打令牌，风云雷雨却都被悟空在半空喝住；悟空把金箍棒往上一指：一指风来，二指云起，三指雷鸣，四指雨至',()=>{each(ms,m=>m.to(-28,22,6));c.wk.to(14,-2,8,3.4).set('point');c.hl.set('dance');each([c.ts,c.bj,c.ss],(a,i)=>a.to(-4+i*3,9,5));},(c,u)=>{if(u>.55)P.rain.visible=true;}],
+ [8,'又赌云梯显圣坐禅、隔板猜枚，三位国师连连输了。虎力不服，要赌砍头',()=>{P.rain.visible=false;c.wk.to(4,5,8,0).set('laugh');each([c.hl,c.ll,c.yl],a=>a.set('point'));}],
+ [8,'悟空砍了头又长出一个。虎力的头被悟空拔毫毛变的黄犬叼走，登时倒在尘埃——原是一只无头的黄毛虎',()=>{c.hl.to(7,6,4).set('idle');},(c,u)=>{if(u>.4)once(P,'m',()=>c.hl.morph(1,0xe09a2a).set('dead'));}],
+ [8,'鹿力赌剖腹剜心，被饿鹰抓走五脏，现出白毛角鹿的本相',()=>{c.ll.to(10,7,4);},(c,u)=>{if(u>.4)once(P,'m',()=>c.ll.morph(1,0xf0ece4).set('dead'));}],
+ [9,'羊力赌下滚油锅洗澡，悟空叫龙王收了护锅的冷龙，他挣扎不得，化作一副羚羊骨。国王放声大哭，方知三个国师都是成精的山兽',()=>{c.yl.to(-1,7,5);},(c,u)=>{if(u>.4)once(P,'m',()=>{c.yl.morph(1,0xd8d0c0).set('dead');puff(P.x-3,P.y+3,P.z+7,0xffffff,3,10);c.kg.set('cry');});}]];
+};
+
+/* ================= places, part 4 ================= */
+BUILD['通天河']=P=>{const s=P.s,c=P.c;
+ waterPlane(P,64,16,0,-7,0x3a88b0,.25);P.ice=hid(P.prop((()=>{const m=new T3.Mesh(new T3.PlaneGeometry(64,16).rotateX(-PI/2),new T3.MeshPhongMaterial({color:0xe8f4ff,shininess:100}));m.position.set(0,.4,-7);return m;})()));
+ stele(s,12,3,'通天河',3.6);for(let i=0;i<4;i++)house(s,[-18,-12,16,20][i],[10,16,12,18][i],5,4,2.8,i*.3);hall(s,-4,14,6,4,3.2,{wall:0x8a2a1a,roof:0x3a3a44});sign(s,'灵感大王庙',3.4,.7,-4,3.6,16.4,0);trees(s,6,18,25,'willow',1.3,.3,PI-.3);
+ P.snow=mkSwirl(P,0xffffff,26,16,500,.5);
+ team(P,-10,6,{wkf:[WK('xz'),H({robe:0x4a8ad0,hat:'tuft',s:.7,long:0})],bjf:[BJ(),H({fem:1,robe:0xe86a8a,hat:'buns2',s:.7})]});
+ P.A('cc','陈澄',H({robe:0x6a4a6a,hair:0xd8d8d8,beard:0xd8d8d8,hat:'turban',wp:'cane',sleeve:1}),-16,8,{});P.A('cq','陈清',H({robe:0x4a5a6a,hair:0xb8b8b8,beard:0xb8b8b8,hat:'turban',sleeve:1}),-18,6,{});
+ P.A('gb','陈关保',H({robe:0x4a8ad0,hat:'tuft',s:.7,long:0}),-15,5,{d:'陈清七岁的独子，今年轮到他做童男献祭。'});P.A('yj','一秤金',H({fem:1,robe:0xe86a8a,hat:'buns2',s:.7}),-13.6,6,{d:'陈澄八岁的独女，今年轮到她做童女献祭。'});
+ P.A('lg','灵感大王',[DEM({hd:'fishh',robe:0xb8301a,armor:0xd8a020,wp:'hammer',s:1.65}),Fish({s:1.8})],0,-8,{y:-6});P.A('gp','斑衣鳜婆',H({hd:'fishh',fur:0x8a9a6a,fem:1,robe:0x6a7a4a,sleeve:1,wp:'cane'}),6,-9,{y:-6,d:'灵感大王手下的鳜鱼精，献了“降雪冻河”的计策。'});
+ P.A('gy','观音菩萨',GY({hat:0,hair:0x1a1a1a,wp:'basket',halo:1}),26,-14,{vis:false,fl:1,y:10,d:'这一回菩萨未及梳妆，手提紫竹篮匆匆赶来——后世称“鱼篮观音”。'});P.A('yu','老鼋',Q({hd:'turtle',c:0x5a7a3a,shell:0x4a6a2a,s:3.2,leg:.25,r:.5,L:1.6,neck:.3,lr:.12}),-8,-12,{y:-6});
+ for(let i=0;i<4;i++)P.A(null,'陈家庄村民',VILL(i),-22+i*2.4,12,{act:'bow',d:'通天河边陈家庄的村民。'});
+ P.story=[
+ [8,'通天河边陈家庄，年年要献一对童男童女给灵感大王。悟空变作陈关保，八戒变作一秤金，被抬进庙里',()=>{c.wk.morph(1,0xffd040).arm(false).to(-5,10,5);c.bj.morph(1,0xffb0c0).arm(false).to(-3,10,5);c.cc.set('cry');}],
+ [8,'妖怪来享祭。八戒慌了，现出本相一钉耙，筑下两片冰盘大的鱼鳞，妖怪化狂风逃回河里',()=>{c.lg.up(0,6);c.lg.to(-3,7,6);},(c,u)=>{if(u>.5)once(P,'f',()=>{c.bj.morph(0,0x333333).arm(true).look(c.lg).set('fight');c.wk.morph(0,0xffd040).arm(true).set('fight');});if(u>.8)once(P,'r',()=>{c.lg.to(0,-8,9);c.lg.up(-6,6);});}],
+ [8,'鳜婆献计：一夜大雪，把八百里通天河冻得结结实实。唐僧取经心切，踏冰过河',()=>{P.snow.visible=true;P.ice.visible=true;c.wk.set('idle');c.bj.set('idle');c.ts.to(0,-4,2.6);c.bm.to(2,-3,2.6);}],
+ [7,'走到河心，冰下一声响亮，妖怪迸开冰冻，把唐僧拖下水府，盖在石匣里',()=>{P.snow.visible=false;P.ice.visible=false;puff(P.x,P.y+1,P.z-5,0xffffff,4,12);c.ts.up(-7,6);c.bm.to(-6,5,8);c.wk.to(-2,2,8).set('fight');}],
+ [9,'悟空赶到南海。观音未及梳妆，在竹林里编了个紫竹篮，来到河边，把篮儿抛下水，念道：“死的去，活的住！”',()=>{c.gy.show().to(4,1,9,0);c.wk.look(c.gy).set('bow');},(c,u)=>{if(u>.55)once(P,'m',()=>{c.gy.fl=false;c.lg.up(.6,7);c.lg.at(3,-2).morph(1,0xffb040);});}],
+ [7,'篮里亮灼灼一尾金鱼——原是菩萨莲花池里养大的，每日浮头听经，修成手段',()=>{c.lg.to(4.6,.4,3);c.gy.set('hold');each([c.cc,c.cq],a=>a.set('kowtow').look(c.gy));}],
+ [9,'河里的老鼋浮出水面，驮着师徒连马渡过通天河，托唐僧到西天问佛祖：他几时才得脱本壳、修成人身',()=>{c.gy.fly().to(26,-14,9,12);c.lg.hide();c.ts.up(0,8);c.ts.at(-9,-2).set('idle');c.yu.up(-.9,5);},(c,u,P,dt)=>{if(u>.3){once(P,'b',()=>{each([c.ts,c.wk,c.bj,c.ss],(a,i)=>{a.at(-8+(i%2)*1.6-1,-12.6+(i>>1)*1.6,2.4).set('idle');});c.bm.hide();});const d=dt*1.6;each([c.yu,c.ts,c.wk,c.bj,c.ss],a=>a.z-=d);c.yu.mv=true;}}]];
+};
+BUILD['金兜山']=P=>{const s=P.s,c=P.c;
+ cave(s,10,-10,8,0x6a7272,-.3,'金兜洞');mount(s,-10,-22,13,24,0x70787a,0xf4f6fa);mount(s,18,-22,10,20,0x6a7272,0xf4f6fa);trees(s,8,14,24,'pine',1.4);for(let i=0;i<10;i++)rock(s,R(-22,22),.5,R(-4,18),R(.8,2),R(.5,1.5),R(.8,2),0x8a8a88);
+ P.circle=P.prop((()=>{const m=new T3.Mesh(GEO.tort,new T3.MeshBasicMaterial({color:0xffe060}));m.scale.setScalar(5);m.rotation.x=PI/2;m.position.set(-10,.3,8);return m;})());
+ P.ringp=hid(P.prop((()=>{const m=new T3.Mesh(GEO.tor,new T3.MeshBasicMaterial({color:0xf8f8ff}));m.scale.setScalar(1);m.position.set(8,4,-2);return m;})()));
+ P.sand=mkSwirl(P,0xffd040,10,8,300,.5);
+ team(P,-10,8,{});P.A('sd','独角兕大王',[DEM({hd:'qox',robe:0x2a3a4a,armor:0x5a6a7a,wp:'spear',s:1.75}),OXQ('qox',0x3e5a6a)],8,-3,{});
+ P.A('ltw','托塔李天王',LTW(),26,10,{vis:false});P.A('nz','哪吒',NZ(),28,12,{vis:false});P.A('hd','火德星君',H({skin:0xd85a3a,robe:0xc8201a,armor:GOLD,hat:'helmet',wp:'fspear',long:0,beard:0xb02a1a,s:1.15}),30,8,{vis:false,d:'南方三炁火德星君，带火龙火马来烧妖怪，火具全被圈子套去。'});P.A('sdx','水德星君',H({skin:0xb8c8e0,robe:0x2a4a8a,armor:0x8ab0d0,hat:'helmet',hatc:0x8ab0d0,wp:'vase',long:0,beard:1,s:1.15}),32,11,{vis:false,d:'北方水德星君，带黄河水伯来淹妖洞，水也灌不进去。'});
+ const lh=[0,1].map(i=>P.A(null,['降龙罗汉','伏虎罗汉'][i],LUOHAN(i),-26,-10+i*3,{vis:false,fl:1,y:8,d:'如来差来助战的罗汉，带了十八粒金丹砂。'}));P.A('lj','太上老君',LJ({wp:'bfan',wps:.6}),26,-14,{vis:false,fl:1,y:10});
+ const im=[0,1,2,3,4].map(i=>P.A(null,'小妖',IMP(i+2),12+i%3*3,0+(i/3|0)*3,{d:'金兜洞的小妖。'}));
+ const takeAll=(c,u)=>{P.ringp.visible=u<.85;const k=sin(Math.min(1,u*1.2)*PI);P.ringp.position.set(lerp(8,-2,k),4+k*3,lerp(-2,5,k));P.ringp.rotation.y=u*30;P.ringp.scale.setScalar(1+k*2);};
+ P.story=[
+ [8,'悟空去化斋，用金箍棒在地上画了个圈，叫师父坐在当中。八戒撺掇出圈，三人闯进妖洞的空楼，偷穿了纳锦背心，被捆个结实',()=>{c.wk.fly().to(-28,22,10,8);},(c,u)=>{if(u>.4)once(P,'o',()=>{each([c.ts,c.bj,c.ss],(a,i)=>a.to(10+i*2,-6,6).set('tied'));c.bm.to(16,-4,6);});}],
+ [8,'悟空回来叫战。妖王袖中取出一个亮灼灼白森森的圈子，往空抛起，叫声“着！”——呼喇一下，把金箍棒套了去',()=>{P.circle.visible=false;c.wk.fl=false;c.wk.at(-24,16,0).to(-1,5,9).look(c.sd).set('fight');c.sd.to(5,1,5).look(c.wk).set('fight');},(c,u)=>{if(u>.5){takeAll(c,(u-.5)*2);once(P,'t',()=>c.wk.arm(false).set('cower'));}}],
+ [9,'悟空上天请兵：哪吒的六件兵器、火德星君的火龙火马、水德星君的河水，统统被那圈子套去',()=>{each([c.ltw,c.nz,c.hd,c.sdx],(a,i)=>a.show().to(-6+i*3,7+(i%2)*2,9).look(c.sd).set('fight'));},(c,u)=>{if(u>.45){takeAll(c,(u-.45)*1.8);once(P,'t',()=>each([c.ltw,c.nz,c.hd],a=>a.arm(false).set('cower')));}}],
+ [8,'如来差降龙、伏虎二罗汉撒下十八粒金丹砂，也被圈子收了。罗汉这才说出如来的暗示：去离恨天兜率宫寻他的根脚',()=>{each(lh,(a,i)=>a.show().to(-4+i*4,-2,8));P.sand.visible=true;P.sand.position.set(6,0,0);},(c,u)=>{if(u>.5){takeAll(c,(u-.5)*2);P.sand.visible=false;}}],
+ [9,'原来是老君的青牛趁童子瞌睡走了，偷了金刚琢下界。老君念个咒语，芭蕉扇一扇，那怪把圈子丢来；又一扇，妖王力软筋麻，现了本相——一只青牛',()=>{c.lj.show().to(2,-2,9,0);c.wk.set('point');},(c,u)=>{if(u>.4)once(P,'f',()=>{c.lj.fl=false;c.lj.look(c.sd).set('fan');});if(u>.6)once(P,'m',()=>c.sd.morph(1,0x3e5a6a).set('kneel'));}],
+ [8,'老君把金刚琢吹口仙气，穿了牛鼻，解下勒袍带系上，牵牛驾云回天。众神各取兵器，救出唐僧',()=>{c.lj.look(null).fly().to(26,-14,6,10);c.sd.fl=true;c.sd.to(23,-12,6,10);c.wk.arm(true).set('cheer');each([c.ltw,c.nz,c.hd],a=>a.arm(true).set('cheer'));each(im,m=>m.set('cower'));each([c.ts,c.bj,c.ss],(a,i)=>a.set('idle').to(-8+i*2.4,10,6));}]];
+};
+BUILD['女儿国']=P=>{const s=P.s,c=P.c;
+ hall(s,2,-13,18,8,6,{wall:0xd86a8a,roof:0xe8b923,col:0xb8301a,tier:1});sign(s,'西梁女国',4.6,1.2,2,6.2,-8.8,0);house(s,-16,-8,6,4.5,3,.3,0xf0d8d8,0x8a4a6a);sign(s,'迎阳驿',2.2,.8,-15.3,3.2,-5.6,.3);
+ waterPlane(P,7,60,-23,0,0x4aa0d0,.2);stele(s,-18,12,'子母河',3.4);trees(s,8,16,24,['peach','willow'],1.3,-.5,1.4);cave(s,20,6,5,0x5a4a5a,-1.2,'琵琶洞');
+ team(P,-14,10,{});P.A('qn','女儿国国王',LADY(0xe8402a,{hat:'phoenix',s:1.08,ribbon:0xf5d040}),2,-6,{y:1});P.A('ts2','女太师',H({fem:1,robe:0x6a2a6a,hat:'official',sleeve:1,wp:'tablet',rouge:1}),-2,-3,{d:'西梁女国的太师，奉命到驿馆说亲。'});P.A('yc','迎阳驿丞',H({fem:1,robe:0x2a6a5a,hat:'official',sleeve:1,rouge:1}),-12,-4,{d:'迎阳驿的女驿丞，接待远来的唐僧师徒。'});
+ for(let i=0;i<4;i++)P.A(null,'女官',H({fem:1,robe:[0x8a2a4a,0x2a5a8a][i%2],hat:'official',sleeve:1,wp:'tablet',rouge:1}),-4+i*4,-2.4,{d:'西梁女国的女官。'});
+ const gs=[0,1,2,3].map(i=>P.A(null,'女兵',SOLD(0xd86a8a,{fem:1,rouge:1,armor:0xe8c0c8,hatc:0xe8c0c8}),-7+i*6,3,{d:'西梁女国的女兵。'}));
+ for(let i=0;i<5;i++)P.A(null,'女国百姓',LADY([0x5ab0a0,0xe8a040,0x8a6ad0][i%3],{hat:'bunhi'}),-8+i*4,14+(i%2)*2,{act:'cheer',d:'满街都是女子，围着看“人种来了”。'});
+ P.A('ry','如意真仙',DAO(0x8a2a1a,{wp:'ruyi',s:1.1,ev:0xffe020}),-26,-16,{vis:false});P.A('xz','蝎子精',[LADY(0x8a2a8a,{wp:'fork',ev:0xff40a0,hat:'phoenix',s:1.1}),Scorpion({s:1.5})],22,8,{vis:false});
+ P.A('mr','昴日星官',[OFFI(0xd8a020,{hat:'star',beard:0,wp:0,s:1.1}),Bird({c:0xf2efe6,c2:0x2a2a2a,tailc:0x1a3a2a,hd:'rooster',rooster:1,s:2.6,span:1.1})],26,-14,{vis:false,fl:1,y:10});
+ P.story=[
+ [8,'过子母河时，唐僧、八戒口渴吃了河水，腹痛成胎。悟空去解阳山破儿洞，打败如意真仙，取回落胎泉水',()=>{c.ts.set('belly');c.bj.set('belly');c.ry.show().to(-18,-10,6);c.wk.to(-16,-7,9).look(c.ry).set('fight');},(c,u)=>{if(u>.6)once(P,'b',()=>{c.ry.set('cower');c.wk.look(null).to(-12,10,9);c.ts.set('drink');c.bj.set('drink');});}],
+ [8,'西梁女国自混沌开辟以来，不曾见个男子。女王见唐僧相貌堂堂，愿以一国之富招他为夫，自己情愿为后',()=>{each([c.ts,c.wk,c.bj,c.ss],(a,i)=>a.to(-3+i*2.2,2,5).set('idle'));c.qn.look(c.ts).set('point');c.ts2.set('bow');}],
+ [8,'悟空定下“假亲脱网”之计：先应下亲事，倒换了关文。女王摆驾，亲自送三个徒弟出城西去',()=>{c.qn.to(0,6,3,0).set('idle');each([c.ts,c.wk,c.bj,c.ss],(a,i)=>a.to(-3+i*2.2,10,3));each(gs,g=>g.set('cheer'));}],
+ [8,'城外，唐僧下辇拱手：“陛下请回，让贫僧取经去也。”女王大惊失色，含泪扯住',()=>{c.ts.look(c.qn).set('bow');c.qn.look(c.ts).to(-2,8.4,4).set('cry');}],
+ [8,'路旁闪出一个女子，弄阵旋风摄走唐僧——毒敌山琵琶洞的蝎子精。她使倒马毒桩，把悟空头皮、八戒嘴唇都蜇了',()=>{c.xz.show().to(2,10,10);},(c,u)=>{if(u>.35)once(P,'g',()=>{c.ts.set('tied').to(20,7,9);c.xz.to(16,9,9);});if(u>.6)once(P,'m',()=>{c.ts.hide();c.xz.morph(1,0x8a2a8a).set('fight');c.wk.to(11,10,8).look(c.xz).set('pain');c.bj.to(12,13,8).look(c.xz).set('pain');});}],
+ [9,'观音指点请来昴日星官。星官立在山坡上，现出本相——一只双冠子大公鸡，昂头叫了两声，蝎子精浑身酥软，死在坡前',()=>{c.mr.show().to(8,4,9,0);},(c,u)=>{if(u>.4)once(P,'m',()=>{c.mr.fl=false;c.mr.look(c.xz).morph(1,0xffe890).set('crow');});if(u>.7)once(P,'d',()=>{c.xz.set('dead');c.wk.set('cheer');c.bj.set('cheer');c.ts.show().at(20,7,0).set('idle').to(6,12,5);});}]];
+};
+BUILD['火焰山']=P=>{const s=P.s,c=P.c;P.cam={d:46,p:1.12,a:0,y:5};
+ for(let i=0;i<7;i++)mount(s,-24+i*8,-18-R(4),R(6,9),R(12,22),[0xa03a1a,0xb8481a,0x8a2a12][i%3]);
+ P.fs=[];for(let i=0;i<26;i++)P.fs.push(P.prop(flame(null,-26+i*2.1,R(0,8),-13+R(-3,3),R(2.5,5))));
+ cave(s,-20,0,6,0x6a8a6a,1.1,'芭蕉洞');trees(s,5,22,27,'round',1.3,2.4,3.6);stele(s,16,8,'火焰山',3.4);
+ P.rain=mkRain(P,28,28);
+ team(P,2,10,{});P.A('ls','铁扇公主',LADY(0x3a8a5a,{wp:'bfan',wps:.75,hat:'phoenix',s:1.1,armor:0x8ac0a0}),-15,3,{});
+ P.A('nm','牛魔王',[DEM({hd:'ox',robe:0x5a2a1a,armor:GOLD,wp:'club',s:1.8,hat:0}),BJ({wp:0}),OXQ('wox',0xeeeae0,{s:4.2})],22,-4,{vis:false});P.A('ym','玉面公主',[LADY(0xf0e0e8,{hat:'flower'})],26,-2,{vis:false});
+ P.A('td','火焰山土地',TD(),10,4,{});P.A('ltw','托塔李天王',LTW(),28,12,{vis:false,fl:1,y:9});P.A('nz','哪吒',NZ(),26,14,{vis:false,fl:1,y:9});
+ P.A('js','辟水金睛兽',Q({hd:'glion',c:0x3a8a9a,c2:0xd8c060,s:1.3,hornx:'one',tailk:'long',tuft:0xd8a020,claw:1}),24,0,{vis:false,d:'牛魔王的坐骑辟水金睛兽，被悟空偷去骑到芭蕉洞。'});
+ for(let i=0;i<2;i++)P.A(null,'毛女童',H({fem:1,robe:0x6ab0a0,hat:'buns2',s:.75,wp:'sword'}),-17-i*2,5+i*2,{d:'芭蕉洞里铁扇公主的女童。'});for(let i=0;i<4;i++)P.A(null,['泼法金刚','胜至金刚','大力金刚','永住金刚'][i],SOLD(0x8a6a2a,{armor:GOLD,hatc:GOLD,s:1.4,wp:'jian'}),30+i*2,16,{vis:false,fl:1,y:9,d:'佛祖差来围困牛魔王的四大金刚之一。'});
+ const fs=k=>each(P.fs,f=>{f.userData.s=f.userData.s0*k;f.visible=k>.05;});each(P.fs,f=>f.userData.s0=f.userData.s);P.onreset=()=>fs(1);
+ P.story=[
+ [8,'八百里火焰山，四周寸草不生。一调芭蕉扇：铁扇公主恨悟空害了红孩儿，取扇一扇，把他扇得飘飘荡荡，直飞出五万余里',()=>{c.wk.to(-10,5,8).look(c.ls).set('bow');c.ls.look(c.wk).set('fan');},(c,u)=>{if(u>.5)once(P,'f',()=>{c.wk.look(null).fly().set('roll').to(30,24,22,16);c.wk.mact='roll';});}],
+ [8,'得了灵吉菩萨的定风丹再来，变小虫钻进她肚里，骗得一把假扇——越扇火越大',()=>{c.wk.mact=null;c.wk.fl=false;c.wk.at(-10,5,0).look(c.ls).set('laugh');c.ls.set('pain');},(c,u)=>{if(u>.5)once(P,'f',()=>{c.wk.look(null).to(0,-3,8).set('fan');fs(1.7);});}],
+ [9,'二调：悟空偷了辟水金睛兽，变作牛魔王的模样，从罗刹女手里骗得真扇',()=>{fs(1);c.js.show().to(-8,6,8);c.wk.to(-11,5,8).set('idle');},(c,u)=>{if(u>.3)once(P,'m',()=>{c.wk.arm(false).look(c.ls);c.wk.puff(0x5a2a1a,2.4).size(1.7);c.ls.set('bow');});}],
+ [9,'牛魔王从积雷山赶回，又变作八戒模样，把扇子骗了回去。两个现了本相，在半山中大战',()=>{c.wk.size(1).arm(true).look(null).to(4,2,8);c.nm.show().morph(1,0x333333).to(7,3,8);c.ym.show().to(22,2,4);},(c,u)=>{if(u>.5)once(P,'m',()=>{c.nm.morph(0,0x5a2a1a).look(c.wk).set('fight');c.wk.look(c.nm).set('fight');c.bj.to(2,5,6).set('fight');});}],
+ [10,'三调：李天王、哪吒与四大金刚四面围困。牛魔王现出原身——一只大白牛，头如峻岭，眼若闪光，两只角似两座铁塔。哪吒把火轮儿挂在牛角上',()=>{c.nm.morph(2,0xeeeae0).set('fight');c.wk.size(2.2);c.ltw.show().to(14,6,9,0);c.nz.show().to(10,0,9,3);},(c,u)=>{if(u>.7)once(P,'k',()=>{c.nm.set('kneel');c.wk.size(1).set('laugh');c.ltw.set('point');});}],
+ [10,'罗刹女献出芭蕉扇。悟空一扇熄火，二扇生风，三扇下雨；连扇四十九扇，断绝火根，师徒过山',()=>{c.ls.to(-4,6,5).set('kowtow');c.wk.to(-1,2,6).set('fan');},(c,u)=>{fs(Math.max(0,1-u*1.6));if(u>.45)P.rain.visible=true;}]];
+};
+BUILD['小雷音寺']=P=>{const s=P.s,c=P.c;
+ hall(s,0,-12,18,8,6,{wall:0xd8a020,roof:0xe8c040,col:0xb8301a,tier:1,basec:0xf0e8c8});sign(s,'小雷音寺',4.4,1.1,0,6.2,-7.9,0);pagoda(s,-16,-10,5,2.2,{wall:0xe8d090,roof:0xd8a020});trees(s,8,16,24,['pine','round'],1.4,.3,PI-.3);
+ for(let i=0;i<10;i++){sph(s,0x3a8a3a,.7,12+i%4*2.2,.5,6+(i/4|0)*2.2,.8);}
+ P.cy=[1,-1].map(q=>hid(gprop(P,-2,9,5,g=>{M(g,GEO.hemi,GOLD,2.6,2.6,2.6,0,0,0,q>0?0:PI);})));P.bag=hid(gprop(P,4,6,2,g=>{sph(g,0xf0ece0,1.6,0,0,0,1.2);cyl(g,0xf0ece0,.4,.8,.8,0,1.9,0);}));
+ team(P,-6,8,{});P.A('hm','黄眉大王',[RL({s:2,d:0}),DEM({hd:'demon',skin:0xd8b060,brow:0xffe020,hair:0xd8b020,hat:'wild',robe:0x8a6a1a,armor:0xd8a020,wp:'mace',s:1.65}),H({robe:0xd8a020,hat:'buns2',s:.75,brow:0xffe020,wp:'jian'})],0,-4,{y:1,act:'sit'});
+ const fk=[0,1,2,3].map(i=>P.A(null,'假罗汉',[LUOHAN(i),IMP(i)],[-5,5,-8,8][i],[-3,-3,-1,-1][i],{d:'小妖假扮的罗汉、揭谛。'}));
+ P.A('kj','亢金龙',H({hd:'dragon',fur:0xd8a020,robe:0x2a3a7a,armor:0xb8c0c8,hat:'star',wp:'spear',long:0,s:1.1}),26,10,{vis:false,fl:1,y:9,d:'二十八宿之亢金龙，把角尖钻进金铙缝里，救出悟空。'});P.A('zs','真武座下龟蛇二将',H({hd:'turtle',robe:0x2a2a3a,armor:0x4a5a4a,wp:'blade',long:0,s:1.2}),28,12,{vis:false,fl:1,y:9,d:'武当山荡魔天尊差来的龟蛇二将，也被人种袋装了去。'});P.A('xt','小张太子',SOLD(0xe8e8e8,{armor:0xd0d8e0,wp:'spear',hat:'buns2'}),30,9,{vis:false,fl:1,y:9,d:'盱眙山国师王菩萨的徒弟小张太子，带四大神将来助战。'});
+ P.A('ml','弥勒佛',H({bald:1,skin:0xf0c890,robe:0xd8a020,fat:1.6,belly:1,bellyc:0xf0c890,chest:1,sleeve:1,halo:1,s:1.5,neck:'beads',lip:0xd04040}),-26,-12,{vis:false,fl:1,y:9,act:'laugh'});
+ P.melon=hid(gprop(P,14,.6,10,g=>{sph(g,0x3a9a3a,.9,0,0,0,.85);}));
+ P.story=[
+ [8,'小西天一座寺院，祥光霭霭，山门上写着“小雷音寺”。唐僧见佛就拜，八戒沙僧也一步一拜',()=>{each([c.ts,c.bj,c.ss],a=>a.to(a.x+6,3,4).set('kowtow'));c.wk.to(3,6,4).set('point');}],
+ [8,'莲台上一声喝：“孙悟空，见如来怎么不拜！”空中抛下一副金铙，叮当一声，把悟空连头带足合在里面。那“佛祖”现了原形，是个黄眉怪',()=>{each(P.cy,m=>m.visible=true);},(c,u)=>{const k=Math.min(1,u*2.2);each(P.cy,(m,i)=>m.position.set(c.wk.x,(i?-1:1)*(1-k)*8+2.6,c.wk.z));if(k>=1)once(P,'c',()=>{c.wk.hide();c.hm.morph(1,0xd8b020).set('laugh');c.hm.y=0;each(fk,f=>f.morph(1,0x333333));each([c.ts,c.bj,c.ss],a=>a.set('tied'));});}],
+ [8,'二十八宿来救。亢金龙把角尖儿拱进铙缝，悟空在角尖上钻个孔藏身，被带了出来，一棒打碎金铙',()=>{c.kj.show().to(c.wk.x+2,c.wk.z+1,9,0);},(c,u)=>{if(u>.6)once(P,'b',()=>{each(P.cy,m=>m.visible=false);puff(P.x+c.wk.x,P.y+3,P.z+c.wk.z,0xffd040,4,12);c.wk.show().set('spin');c.kj.fl=false;});}],
+ [9,'妖王解下一条旧白布搭包儿，往上一抛，滑的一声，把悟空请来的天兵神将装了个干净——那是弥勒佛的“人种袋”',()=>{c.zs.show().to(8,6,9,0);c.xt.show().to(10,9,9,0);c.hm.set('point');P.bag.visible=true;c.wk.set('fight').look(c.hm);},(c,u)=>{P.bag.position.y=6+sin(u*PI)*3;if(u>.45)once(P,'s',()=>each([c.kj,c.zs,c.xt],a=>a.size(.05).to(4,2,10).up(7,8)));if(u>.75){each([c.kj,c.zs,c.xt],a=>a.hide());once(P,'f',()=>c.wk.look(null).to(-14,12,9));}}],
+ [10,'弥勒佛笑呵呵赶到，在山坡下变出一片瓜田，自己扮作瓜农；悟空变个熟瓜。妖王口渴，接过瓜张口便啃，悟空乘势滚入肚中',()=>{P.bag.visible=false;c.ml.show().to(11,9,9,0);c.wk.to(14,10,9);c.hm.to(11,12,5);},(c,u)=>{if(u>.45)once(P,'m',()=>{c.ml.fl=false;c.wk.puff(0x3a9a3a,1.5).hide();P.melon.visible=true;c.hm.set('eat');});if(u>.75)once(P,'r',()=>{P.melon.visible=false;c.hm.arm(false).set('roll');});}],
+ [9,'妖王疼得满地打滚。弥勒现了本相：那怪原是他面前司磬的黄眉童子，偷了金铙和人种袋。佛祖把他装进袋里，带回极乐世界',()=>{c.ml.look(c.hm).set('laugh');c.hm.morph(2,0xffe890).set('kowtow').look(c.ml);c.wk.show().at(13,8,0).arm(true).set('cheer');each(fk,f=>f.set('cower'));each([c.ts,c.bj,c.ss],a=>a.set('idle'));}]];
+};
+BUILD['盘丝洞']=P=>{const s=P.s,c=P.c;
+ cave(s,-12,-10,8,0x5a6258,.3,'盘丝洞');mount(s,10,-22,13,22,0x566a50);trees(s,9,15,24,['round','pine'],1.4,.2,PI-.2);
+ waterPlane(P,11,8,8,2,0x7ad0e0,.2);for(let i=0;i<12;i++){const a=i/12*PI*2;rock(s,8+cos(a)*6,.3,2+sin(a)*4.6,1,.6,1,0x8a8a80);}stele(s,15,6,'濯垢泉',3.4);hall(s,20,-8,6,5,3.6,{wall:0x8a8a5a,roof:0x3a3a44,ry:-.5});sign(s,'黄花观',2.2,.8,18.4,3.8,-5.4,-.5);
+ const wv=[];for(let i=0;i<14;i++){const a=i/14*PI*2;wv.push(8,7,2,8+cos(a)*8,0,2+sin(a)*6);const b=(i+1)/14*PI*2;for(let k=1;k<4;k++){const u=k/4;wv.push(8+cos(a)*8*u,7*(1-u),2+sin(a)*6*u,8+cos(b)*8*u,7*(1-u),2+sin(b)*6*u);}}const wg=new T3.BufferGeometry();wg.setAttribute('position',new T3.Float32BufferAttribute(wv,3));P.web=hid(P.prop(new T3.LineSegments(wg,new T3.LineBasicMaterial({color:0xffffff}))));
+ for(let i=0;i<8;i++){const m=new T3.LineSegments(wg,new T3.LineBasicMaterial({color:0xe8e8e8,transparent:true,opacity:.5}));m.scale.setScalar(.35);m.position.set(-17+i*1.4,2+i%3,-8+i%2*2);P.dyn.add(m);}
+ P.gold=hid(beam(P,0xffe040,7,12,18,0,0,.3));
+ team(P,-22,14,{tso:{vis:true}});
+ const col=[0xe8402a,0xe89a2a,0xe8d030,0x4aa850,0x3a8ad0,0x5a4ab0,0x9a4ab0],sp=col.map((k,i)=>P.A(null,'蜘蛛精·'+'大二三四五六七'[i]+(i?'妹':'姐'),[LADY(k,{ev:0xff40a0,hat:'bunhi'}),Spider({c2:k,s:1.25})],-16+i*2.2,-3+(i%2)*2,{act:'dance',d:'盘丝洞七个蜘蛛精之一，能从肚脐里冒出丝绳。原形是一只大花蜘蛛。'}));
+ P.A('by','百眼魔君',[DAO(0x2a2a3a,{ev:0xffe020,s:1.2,hat:'daoguan'}),Centi({s:1.6})],19,-3,{});P.A('pl','毗蓝婆菩萨',H({fem:1,robe:0xe8dca0,hair:0xe8e8e8,hat:'veil',halo:1,sleeve:1,wp:'needle',s:1.1}),26,-14,{vis:false,fl:1,y:10});
+ P.story=[
+ [8,'唐僧要自家去化斋，误入盘丝洞。七个女子笑吟吟迎进去，转眼翻了脸，肚脐里冒出丝绳，把他吊在梁上',()=>{c.ts.to(-13,-1,6);},(c,u)=>{if(u>.6)once(P,'h',()=>{c.ts.set('hang');c.ts.up(3,4);each(sp,m=>m.set('laugh'));});}],
+ [8,'七个女子到濯垢泉洗澡。悟空变作饿老鹰，把衣架上七套衣裳尽数叼走',()=>{each(sp,(m,i)=>m.to(8+cos(i*.9)*3.2,2+sin(i*.9)*2.4,6).set('swim'));c.wk.fly().to(8,2,10,9);}],
+ [8,'八戒抖擞精神跑到泉边，变作一条鲇鱼精，在水里东边一钻、西边一钻',()=>{c.wk.to(-14,10,10,0);c.bj.to(8,3,8).set('swim');each(sp,m=>m.set('cower'));}],
+ [8,'女妖恼了，跳出水来作法：肚脐里骨都都冒出丝绳，搭起大天篷，把八戒罩在当中，绊得他跌了几十个跟头',()=>{c.wk.fl=false;P.web.visible=true;c.bj.set('roll');each(sp,(m,i)=>m.to(8+cos(i*.9)*9,2+sin(i*.9)*7,7).set('point').look(c.bj));}],
+ [9,'悟空拔一把毫毛变出七十个小行者，用叉棒搅断丝绳，拖出七个妖精——现了原形，是七只巴斗大的蜘蛛',()=>{P.web.visible=false;c.wk.to(4,8,9).set('spin');c.bj.set('idle');each(sp,m=>m.morph(1,0x2a1a2a));c.ts.up(0,4);c.ts.set('idle');}],
+ [10,'她们的师兄、黄花观百眼魔君用毒茶药倒唐僧，脱了皂袍，两胁下一千只眼迸放金光，把悟空困住',()=>{each(sp,m=>m.set('dead'));c.by.to(14,2,5).look(c.wk).set('cheer');P.gold.visible=true;P.gold.position.x=10;P.gold.position.z=5;c.wk.set('pain');}],
+ [9,'紫云山毗蓝婆菩萨取出一根绣花针（在她儿子昴日星官眼里炼成），望空抛去，破了金光。魔君现出原形：一条七尺长的大蜈蚣',()=>{c.pl.show().to(8,0,9,0);},(c,u)=>{if(u>.5)once(P,'m',()=>{P.gold.visible=false;flashAt(P.x+14,P.y+3,P.z+2,0xffffff,4);c.by.morph(1,0x6a2a12);c.wk.set('cheer');c.pl.fl=false;});}]];
+};
+BUILD['狮驼岭']=P=>{const s=P.s,c=P.c;P.cam={d:46,p:1.12,a:0,y:5};
+ cave(s,10,-11,9,0x4a4648,-.2,'狮驼洞');mount(s,-12,-22,13,26,0x5a5658);mount(s,22,-20,9,20,0x4a4648);trees(s,8,16,25,'dead',1.6);
+ for(let i=0;i<7;i++){const x=R(-22,22),z=R(-6,18);for(let k=0;k<6;k++)sph(s,0xeeeadc,.45,x+R(-1,1),.3+(k>3?.6:0),z+R(-1,1));}for(let i=0;i<5;i++){cyl(s,0x5a3a22,.08,.08,3,-20+i*4,1.5,-3);sph(s,0xeeeadc,.4,-20+i*4,3.2,-3);}
+ P.steam=hid(gprop(P,-14,0,-2,g=>{for(let i=0;i<4;i++){cyl(g,0xb89858,2.4,2.4,1,0,1+i*1.1,0);tor(g,0x6a4a2a,2.4,0,1.5+i*1.1,0);}cyl(g,0x2a2a30,2.8,2,1,0,.5,0);}));
+ team(P,-14,10,{bm:0});
+ P.A('qs','青狮精',[DEM({hd:'lion',robe:0x2a4a4a,armor:0x5a7a7a,wp:'blade',s:1.8}),Q({hd:'lion',c:0x5d8a7a,s:2.4,tailk:'long',tuft:0x2f5a50,claw:1,ev:1,hs:1.5,neck:.15,r:.5})],6,-4,{});
+ P.A('bx','白象精',[DEM({hd:'eleph',robe:0x6a6a8a,armor:0xb8b8c8,wp:'spear',s:1.85,fat:1.2}),Q({hd:'eleph',c:0xe8e6e0,s:2.8,r:.6,L:1.8,leg:.7,lr:.2,hs:1.4,neck:.1})],10,-3,{});
+ P.A('dp','大鹏金翅雕',[DEM({hd:'bird',fur:0xd9a520,ev:0xff3010,robe:0x8a5a1a,armor:GOLD,wings:0xb8861a,wp:'halberd',s:1.7}),Bird({s:3.4,c:0xd9a520,c2:0x8a5a10,ev:1,span:2.2})],14,-4,{});
+ P.A('zf','小钻风',IMP(1,{s:.85,wp:'drum'}),-2,6,{act:'walk'});const im=[0,1,2,3,4,5,6,7].map(i=>P.A(null,'小妖',IMP(i),R(0,22),R(0,10),{act:i%2?'dance':'idle',d:'狮驼岭的小妖——洞里有四万七八千。'}));
+ P.A('tb','太白金星',[TB({robe:0x8a7a5a,wp:'cane',hat:'turban'})],-20,6,{d:'太白金星变作老者，来给师徒报信：狮驼岭三个魔头神通广大。'});
+ P.A('rl','如来佛祖',RL({s:2.4}),-26,-14,{vis:false,fl:1,y:10,act:'sit'});P.A('ws','文殊菩萨',H({robe:0x4a8ab0,robe2:GOLD,hat:'phoenix',halo:1,sleeve:1,wp:'sword',s:1.2,skin:0xf8e2d2}),-22,-14,{vis:false,fl:1,y:10});P.A('px','普贤菩萨',H({robe:0xe8e8f0,robe2:GOLD,hat:'phoenix',halo:1,sleeve:1,wp:'ruyi',s:1.2,skin:0xf8e2d2}),-30,-14,{vis:false,fl:1,y:10});
+ P.story=[
+ [8,'太白金星变老者报信。悟空打死巡山的小钻风，变作他的模样混进狮驼洞，被三魔识破',()=>{c.tb.set('point');c.wk.to(-1,7,9).look(c.zf).set('fight');},(c,u)=>{if(u>.5)once(P,'k',()=>{c.zf.set('dead');c.wk.look(null).to(4,0,6);});}],
+ [9,'大魔青狮张开大口，把悟空一口吞下。悟空在肚里竖蜻蜓、翻筋斗，又拴住他心肝，从鼻孔里钻出来扯着绳儿放风筝',()=>{c.qs.look(c.wk).set('eat');c.wk.size(.1).to(6,-3.4,5);},(c,u)=>{if(u>.3)once(P,'r',()=>{c.wk.hide();c.qs.arm(false).set('roll');});if(u>.8)once(P,'o',()=>{c.wk.size(1,1).at(2,2,0).show().set('laugh');c.qs.set('cower');});}],
+ [8,'二魔白象伸出长鼻，把八戒拦腰卷住，拿回洞里',()=>{c.qs.arm(true).set('idle');c.bx.to(-8,8,7);},(c,u)=>{if(u>.5)once(P,'g',()=>{c.bj.set('tied').to(12,-6,7);c.bx.to(10,-3,7);});}],
+ [9,'三魔大鹏现了本相——金翅鲲头，星睛豹眼，一翅九万里，两翅就赶过了筋斗云，一把抓住悟空',()=>{c.dp.morph(1,0xd9a520);c.wk.fly().to(-10,0,10,12);},(c,u)=>{if(u>.35)once(P,'c',()=>{c.dp.fl=true;c.dp.to(-10,0,16,13);});if(u>.7)once(P,'d',()=>{c.wk.set('tied').to(8,-2,9,3);c.dp.to(9,-3,9,5);});}],
+ [8,'师徒四人都被拿进狮驼国，抬出四层大蒸笼要蒸了吃',()=>{P.steam.visible=true;c.dp.fl=false;c.dp.up(0,6);c.wk.fl=false;c.wk.up(0,6);each([c.ts,c.wk,c.bj,c.ss],(a,i)=>a.set('tied').to(-12+i*2.2,3,6));each(im,m=>m.set('cheer'));}],
+ [11,'悟空上灵山哭诉。如来带文殊、普贤降临：青狮、白象现了原形，伏地让菩萨骑上；大鹏被佛祖一指，困在光焰顶上，做了护法',()=>{c.rl.show().to(-6,-4,9,3);c.ws.show().to(-1,-1,9,0);c.px.show().to(3,-1,9,0);},(c,u)=>{if(u>.4)once(P,'m',()=>{c.qs.morph(1,0x5d8a7a).set('kneel');c.bx.morph(1,0xe8e6e0).set('kneel');c.dp.fl=true;c.dp.to(-6,-4,6,11);each(im,m=>m.set('cower'));});if(u>.7)once(P,'f',()=>{each([c.ts,c.wk,c.bj,c.ss],a=>a.set('kowtow').look(c.rl));P.steam.visible=false;});}]];
+};
+BUILD['比丘国']=P=>{const s=P.s,c=P.c;
+ hall(s,0,-13,16,8,6,{wall:0xb8301a,roof:0x3a6a5a,tier:1});sign(s,'比丘国',3.4,1.1,0,6.2,-8.8,0);P.cages=[];for(let i=0;i<6;i++){const x=[-18,-12,-18,14,20,14][i],z=[4,8,12,4,8,12][i];house(s,x,z-3,5,3.6,2.6,0);P.cages.push(gprop(P,x,0,z,g=>{for(let k=0;k<8;k++){const a=k/8*PI*2;cyl(g,0xb89858,.05,.05,1.6,cos(a)*.9,.8,sin(a)*.9);}cyl(g,0xb89858,.95,.95,.08,0,1.6,0);cone(g,0xd8402a,1.1,.5,0,1.9,0);}));}
+ trees(s,6,20,26,'willow',1.3,PI,2*PI);cave(s,22,-10,5,0x5a6a5a,-.6,'清华洞');
+ team(P,-8,10,{wkf:[WK('xz'),TS({wp:0})]});const kids=P.cages.map((g,i)=>P.A(null,'笼中小儿',H({robe:[0xd8402a,0x4a8ad0,0xe8c030][i%3],hat:'tuft',s:.55,long:0}),g.position.x,g.position.z,{act:'cry',d:'被关在鹅笼里的小儿。国丈要用一千一百一十一个小儿的心肝做药引。'}));
+ P.A('kg','比丘国王',KING(0x8a7a5a,{skin:0xd8d0b8,sad:1}),0,-6,{y:1,act:'chair'});P.A('gz','比丘国国丈',[DAO(0x3a3a5a,{hair:0xf0f0f0,beard:0xf0f0f0,bl:.55,wp:'cane',hat:'daoguan',ev:0xffe020,s:1.15}),Q({hd:'deer',c:0xf0ece4,s:1.6,leg:.9,neck:.5})],-3,-5,{y:1});
+ P.A('mh','美后',[LADY(0xf06a9a,{hat:'phoenix',ev:0xff40a0}),Q({hd:'fox',c:0xf0e8e8,s:1.2,tailk:'bush',ev:0xff40a0})],3,-6,{y:1});P.A('sx','寿星',H({bald:1,hs:1.25,robe:0xd8a020,beard:0xf0f0f0,bl:.6,brow:0xf0f0f0,wp:'cane',sleeve:1,s:1.05}),26,-14,{vis:false,fl:1,y:10});
+ for(let i=0;i<3;i++)P.A(null,'朝臣',OFFI([0x8a2a1a,0x2a5a9a,0x2a6a4a][i]),-6+i*6,-1,{d:'比丘国的朝臣。'});for(let i=0;i<4;i++)P.A(null,'百姓',VILL(i),-10+i*6,16,{act:'cry',d:'比丘国的百姓，敢怒不敢言。'});
+ P.hearts=hid(gprop(P,1,1,2,g=>{for(let i=0;i<9;i++)sph(g,[0xd8201a,0xf5d040,0xf0f0f0,0x2a8a5a][i%4],.3,R(-1,1),.3,R(-1,1));}));
+ P.story=[
+ [8,'比丘国街坊人家，门口都摆着一个鹅笼，里面关着小儿。国丈进了美后迷住国王，又要用一千一百一十一个小儿的心肝做药引',()=>{c.ts.set('cry');c.gz.set('point');c.kg.set('chair');}],
+ [8,'悟空夜里念动真言，唤来城隍土地、六丁六甲，一阵阴风，把鹅笼连小儿摄出城外藏好',()=>{c.wk.set('point');},(c,u)=>{each(P.cages,(g,i)=>{g.position.y=u*u*30;kids[i].y=u*u*30;});if(u>.9)each(kids,k=>k.hide());}],
+ [8,'国丈又说：唐僧十世修行，他的一颗黑心更是好药引。悟空与师父对换了模样，变作唐僧上殿',()=>{each(P.cages,g=>g.visible=false);c.wk.arm(false).morph(1,0xffd040).to(0,2,5);c.ts.to(-16,14,5);}],
+ [9,'假唐僧接过刀，解开衣服，唿喇一声把腹皮剖开，骨都都滚出一堆心来：红心、白心、黄心、悭贪心、好胜心……唯独没有黑心',()=>{c.wk.set('pain');P.hearts.visible=true;puff(P.x+1,P.y+2,P.z+2,0xd8201a,2,8);c.kg.set('cower');}],
+ [9,'悟空现了本相：“国丈才是个黑心！”国丈化道寒光逃回清华洞。悟空、八戒打进洞去，一钯筑死美后——原是一只白面狐狸',()=>{P.hearts.visible=false;c.wk.morph(0,0xffd040).arm(true).set('fight');c.gz.to(18,-6,10,0);c.mh.to(16,-3,9,0);},(c,u)=>{if(u>.4)once(P,'c',()=>{c.wk.to(13,-3,9);c.bj.to(13,0,9).set('fight');});if(u>.8)once(P,'m',()=>c.mh.morph(1,0xf0e8e8).set('dead'));}],
+ [9,'寿星赶到：“大圣慢来！”那国丈是他的坐骑白鹿，偷了蟠龙拐下界。白鹿现了原形，驮着寿星回去；小儿都送还各家',()=>{c.sx.show().to(16,-8,9,0);},(c,u)=>{if(u>.4)once(P,'m',()=>{c.gz.morph(1,0xf0ece4).set('kneel');c.wk.set('laugh');});if(u>.7)once(P,'k',()=>{each(P.cages,g=>{g.visible=true;g.position.y=0;});each(kids,k=>{k.y=0;k.show().set('cheer');});});}]];
+};
+BUILD['无底洞']=P=>{const s=P.s,c=P.c;
+ mount(s,8,-20,14,24,0x4a5a44);M(s,GEO.oct,0x0a0a0c,5,.3,5,8,.1,-4);for(let i=0;i<12;i++){const a=i/12*PI*2;rock(s,8+cos(a)*5.6,.6,-4+sin(a)*5.6,1.4,1.2,1.4,0x5a5a52);}stele(s,15,0,'陷空山无底洞');
+ trees(s,14,14,24,'pine',1.6,PI*.6,PI*1.5);hall(s,-16,-10,8,6,4,{wall:0xc8a060,roof:0x4a4a52,ry:.4});sign(s,'镇海禅林寺',3.6,.8,-14.6,4.2,-6.6,.4);
+ table(s,14,6,3,1.6,0xb8301a);for(const q of[-1,1])lantern(s,14+q*2.4,3,6);
+ P.tab=hid(gprop(P,14,.9,6,g=>{box(g,GOLD,1,1.6,.2,0,.8,0);sign(g,'尊父李天王位',.8,1.5,0,.8,.12,0,'#a01a12','#f0c830',1);}));
+ team(P,-8,10,{});P.A('ds','地涌夫人',[LADY(0xf0f0f0,{hat:'flower',ev:0xff40a0,wp:'sword',s:1.05}),Q({hd:'rat',c:0xe8e8ea,s:1.8,L:1.5,r:.36,leg:.35,tailk:'long',ev:1,neck:.15,claw:1,hs:1.3})],-18,2,{act:'tied',wp:false});
+ const ms=[0,1,2].map(i=>P.A(null,'喇嘛僧',MONK({robe:0x8a2a2a,hat:'tall',hatc:0xe8c030}),-18+i*2.4,-5,{d:'镇海禅林寺的喇嘛僧。寺里三天被妖精吃了六个和尚。'}));
+ P.A('ltw','托塔李天王',LTW(),26,-14,{vis:false,fl:1,y:10});P.A('nz','哪吒',NZ(),28,-12,{vis:false,fl:1,y:10});for(let i=0;i<3;i++)P.A(null,'小妖',IMP(i*2+1,{fem:1,s:.9}),11+i*2.4,9,{d:'无底洞里的小妖。'});
+ P.story=[
+ [8,'黑松林里，一个女子上半截绑在树上，下半截埋在土里，哭叫救命。悟空认得是妖，唐僧心软，执意救下，带到镇海禅林寺',()=>{c.ts.to(-15,3,5).look(c.ds).set('point');},(c,u)=>{if(u>.6)once(P,'f',()=>{c.ds.set('bow');});}],
+ [8,'三天里寺里少了六个和尚。悟空变小和尚去拿她，妖精脱下一只绣花鞋化作替身，真身一阵风摄走了唐僧',()=>{each(ms,m=>m.set('cower'));c.wk.to(-13,3,8).look(c.ds).set('fight');c.ds.arm(true).set('fight').look(c.wk);},(c,u)=>{if(u>.5)once(P,'g',()=>{c.ds.look(null).to(11,5,10);c.ts.set('tied').to(13,4,10);});}],
+ [8,'陷空山无底洞，周围三百余里。妖精摆下素筵，逼唐僧与她成亲',()=>{c.ds.look(c.ts).set('drink');c.ts.set('tied');c.wk.to(4,8,8);c.bj.to(2,10,6);c.ss.to(0,12,6);}],
+ [9,'悟空在洞里搜出一座金字牌位：“尊父李天王之位”“尊兄哪吒三太子位”。他拿了牌位香炉，上天告御状',()=>{P.tab.visible=true;c.wk.to(12,7,8).set('point');},(c,u)=>{if(u>.5)once(P,'f',()=>c.wk.fly().to(28,-12,12,14));}],
+ [9,'原来三百年前她偷吃如来的香花宝烛，被天王父子拿住饶了性命，因此拜父认兄。天王、哪吒领天兵下界',()=>{c.wk.at(24,-10,10).to(6,4,9,0);c.ltw.show().to(8,1,9,0);c.nz.show().to(11,2,9,0);c.ds.look(c.nz).set('fight');}],
+ [9,'女妖走投无路，现了原形——一只金鼻白毛老鼠，被缚上天听候发落。唐僧得救',()=>{c.wk.fl=false;c.ltw.fl=false;c.nz.fl=false;c.ds.morph(1,0xf0f0f0).set('kneel');c.nz.set('point');c.ts.set('idle').to(-2,10,5);c.wk.set('cheer');}]];
+};
+BUILD['灵山']=P=>{const s=P.s,c=P.c;P.cam={d:56,p:1.1,a:0,y:6};
+ box(s,0xe8dcb8,40,2,22,0,1,-14);for(let i=0;i<5;i++)box(s,0xd8ccac,14,.4,1,0,.2+i*.4,-2.4+i*-.2+1.6-i*.5);
+ hall(s,0,-18,26,10,9,{wall:0xd8a020,roof:0xe8c040,col:0xb8301a,tier:1,y:2,base:1.2,basec:0xf4ecd0});sign(s,'大雄宝殿',6,1.5,0,13,-12.6,0,'#ffe890','#8a1a12');
+ pagoda(s,-22,-16,7,2.4,{wall:0xe8d090,roof:0xd8a020,y:2});pagoda(s,22,-16,7,2.4,{wall:0xe8d090,roof:0xd8a020,y:2});hall(s,-24,2,7,5,4,{wall:0xd8ccb0,roof:0x3a6a5a,ry:.6});sign(s,'玉真观',2.2,.8,-22.4,4.2,4.2,.6);
+ waterPlane(P,70,7,0,18,0x4aa0d0,.2);box(s,0x6a4a2a,.5,.3,7,-10,.5,18);stele(s,-14,14,'凌云渡',3.4);trees(s,10,24,32,['gui','pine'],1.5,PI*.1,PI*.9);
+ cyl(s,0xf4f0e0,.8,.9,16,20,8,6);cyl(s,GOLD,1.2,1.2,.5,20,16.2,6);box(s,0xf4f0e0,3,.4,3,20,.2,6);waterPlane(P,6,5,14,7,0x7ad0e0,.25);stele(s,12,10.4,'化龙池',3.4);
+ lotus(s,0,2.6,-9,3.4,0xf8c040);
+ P.boat=gprop(P,6,.3,18,g=>{box(g,0x8a6a3a,7,.5,2.4,0,.2,0);for(const q of[-1,1])box(g,0x8a6a3a,7,.8,.2,0,.6,q*1.2);});P.body=hid(gprop(P,-6,.4,19,g=>{box(g,0xf0e6c8,.8,.4,2.4,0,0,0);sph(g,0xf6dcc4,.4,0,.1,1.5);}));
+ P.sc=hid(gprop(P,-4,2.2,-3,g=>{for(let i=0;i<8;i++)cyl(g,i%2?0xf0e8c8:0xe8d8a0,.25,.25,1.2,(i%4)*.6-1,.3+(i>>2)*.5,0,PI/2);}));
+ team(P,-18,24,{bmf:1});
+ P.c.bm.forms.push(Dragon({c:0xe8c040,c2:0xfff0a0,s:1.2,fin:0xd85a1a}));P.c.bm.g.add(P.c.bm.forms[1].g);P.c.bm.forms[1].g.visible=false;P.c.bm.reset();
+ P.A('rl','如来佛祖',RL({s:3.4}),0,-9,{y:3.6,act:'preach'});P.A('an','阿难',LUOHAN(1,{halo:1,skin:0xf0c8a0,beard:0}),-4.6,-4,{y:2});P.A('jy','迦叶',LUOHAN(2,{halo:1,brow:0xf0f0f0,beard:0xf0f0f0}),4.6,-4,{y:2});
+ P.A('ws','文殊菩萨',H({robe:0x4a8ab0,robe2:GOLD,hat:'phoenix',halo:1,sleeve:1,wp:'sword',s:1.2,skin:0xf8e2d2}),-8,-7,{y:2,act:'pray'});P.A('px','普贤菩萨',H({robe:0xe8e8f0,robe2:GOLD,hat:'phoenix',halo:1,sleeve:1,wp:'ruyi',s:1.2,skin:0xf8e2d2}),8,-7,{y:2,act:'pray'});
+ P.A('gy','观音菩萨',GY(),-11.6,-5,{y:2});P.A('ml','弥勒佛',H({bald:1,skin:0xf0c890,robe:0xd8a020,fat:1.6,belly:1,bellyc:0xf0c890,chest:1,sleeve:1,halo:1,s:1.3,neck:'beads'}),11.6,-5,{y:2,act:'laugh'});P.A('rd','燃灯古佛',RL({s:1.5,robe:0x8a6a2a,skin:0xe8c890}),15,-7,{y:2,act:'pray'});
+ P.A('jd','金顶大仙',DAO(0xb8301a,{hat:'daoguan',s:1.1,beard:0}),-20,6,{});P.A('jy2','接引佛祖',H({bald:1,robe:0xd8a020,halo:1,wp:'club',sleeve:1,hat:'straw'}),8.6,18,{y:.6});
+ const jg=['泼法金刚','胜至金刚','大力金刚','永住金刚'].map((n,i)=>P.A(null,n,SOLD(0x8a6a2a,{armor:GOLD,hatc:GOLD,s:1.6,wp:['jian','sword','mace','halberd'][i],skin:[0x5a8ad0,0xd85a4a,0xf0c8a0,0x4aa060][i]}),[-9,9,-13,13][i],1.5,{d:'把守灵山山门的八大金刚之一，'+n+'。'}));
+ const ln=['降龙','伏虎','坐鹿','举钵','托塔','静坐','过江','骑象','笑狮','开心','探手','沉思','挖耳','布袋','芭蕉','长眉','看门','欢喜'];
+ const lh=ln.map((n,i)=>P.A(null,n+'罗汉',LUOHAN(i,{wp:[0,'bowl','pagoda',0,'zhang',0,'fan','ruyi',0][i%9]}),(i%2?1:-1)*(16.5-(i>>1)%3*2.2),-12+(i>>1)*1.9-((i>>1)%3)*.3,{y:2,act:['pray','sit','idle'][i%3],r:(i%2?-1:1)*1.2,d:'十八罗汉之一，'+n+'罗汉。'}));
+ P.onreset=()=>{};
+ P.story=[
+ [8,'十四年寒暑，十万八千里。金顶大仙在玉真观接着，引师徒上灵山。凌云渡上只有一根又细又滑的独木桥，唐僧不敢走',()=>{each([c.ts,c.wk,c.bj,c.ss],(a,i)=>a.to(-8+i*2,22+(i%2),5));c.bm.to(-2,24,5);c.jd.set('point');}],
+ [9,'接引佛祖撑来一只无底船。上了船，上流头漂下一个死尸——“是你，是你！”那是唐僧脱下的凡胎',()=>{P.boat.position.x=-2;c.jy2.at(.6,18,.6);each([c.ts,c.wk,c.bj,c.ss],(a,i)=>a.to(-4+i*1.3,18,4,.6));c.bm.to(-5,22,4);},(c,u)=>{if(u>.5){P.body.visible=true;P.body.position.x=-22+(u-.5)*60;}}],
+ [9,'师徒登上灵鹫高峰，在大雄宝殿前拜见如来。佛祖命阿难、迦叶引去珍楼用斋、宝阁取经',()=>{P.body.visible=false;each([c.ts,c.wk,c.bj,c.ss],(a,i)=>a.to(-3+i*2,2.6,6,.0).set('kowtow').look(c.rl));c.bm.to(8,8,6);c.rl.set('preach');}],
+ [9,'阿难、迦叶索要“人事”，唐僧没有，传的竟是无字白纸。燃灯古佛差白雄尊者点破；师徒回来，献上紫金钵盂，换得有字真经五千零四十八卷',()=>{c.an.to(-3,-1,3).set('hold');c.jy.to(1,-1,3).set('hold');P.sc.visible=true;puff(P.x-4,P.y+3,P.z-3,0xffe890,2,6);c.bj.set('point');}],
+ [10,'八大金刚驾云送经回长安，再返灵山受封：唐僧为旃檀功德佛，悟空为斗战胜佛，八戒为净坛使者，沙僧为金身罗汉',()=>{each([c.ts,c.wk,c.bj,c.ss],a=>a.set('pray'));each(lh,l=>l.set('pray'));},(c,u)=>{if(u>.3)once(P,'h',()=>each([c.ts,c.wk,c.bj,c.ss],(a,i)=>{flashAt(P.x+a.x,P.y+4,P.z+a.z,0xffe890,3);a.puff(0xffe890,2);}));}],
+ [11,'白龙马被推入化龙池，须臾间退了毛皮，换了头角，浑身长起金鳞，化作八部天龙，盘绕在山门里的擎天华表柱上。悟空头上的金箍，自然也没了',()=>{c.bm.to(14,7,6);},(c,u)=>{if(u>.3)once(P,'m',()=>c.bm.morph(1,0xffe890));if(u>.5){c.bm.fl=true;const k=(u-.5)*2;c.bm.x=20+cos(k*9)*2.6;c.bm.z=6+sin(k*9)*2.6;c.bm.y=1+k*12;c.bm.r=-k*9;c.bm.tx=null;c.bm.mv=true;}}]];
+};
+
+PL.forEach((d,i)=>{const P=mkPlace(i);if(sky(P.y))cloudPad(P,P.R);if(BUILD[P.name])BUILD[P.name](P);else{stele(P.s,0,0,P.name);}bake(P.s);});
+
+/* ---------- path of the pilgrimage ---------- */
+(function(){const pts=[];for(let i=9;i<PL.length;i++){if(sky(PL[i][3]))continue;pts.push(new T3.Vector3(PL[i][1],0,PL[i][2]));}
+ const cv=new T3.CatmullRomCurve3(pts,false,'catmullrom',.5),n=900,P=[],I=[],C=[];
+ for(let i=0;i<=n;i++){const p=cv.getPoint(i/n),t=cv.getTangent(i/n),nx=-t.z,nz=t.x,l=Math.hypot(nx,nz)||1;for(const s of[-1,1]){const x=p.x+nx/l*s*1.6,z=p.z+nz/l*s*1.6;P.push(x,TH(x,z)+.25,z);const k=.9+R(.1);C.push(.82*k,.72*k,.5*k);}if(i<n){const k=i*2;I.push(k,k+2,k+1,k+1,k+2,k+3);}}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
+ scene.add(new T3.Mesh(g,new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2})));
+ /* scattered world trees */
+ const tg=grp(scene);let n2=0;for(let i=0;i<2600&&n2<420;i++){const x=R(-640,320),z=R(-250,220),h=TH(x,z);if(h<3||h>30)continue;let ok=1;for(const p of PL)if(!sky(p[3])&&Math.hypot(x-p[1],z-p[2])<p[4]+6)ok=0;if(!ok)continue;tree(tg,x,z,R(1.6,3),['pine','round','pine','red'][i%4],h);n2++;}bake(tg);
+ /* rainbow-ish cloud bridges between heavens */
+ const hg=grp(scene),H=PL.filter(p=>sky(p[3])).sort((a,b)=>b[1]-a[1]);for(let i=0;i<H.length-1;i++){const a=H[i],b=H[i+1];for(let k=1;k<9;k++){const u=k/9;cloud(hg,lerp(a[1],b[1],u),lerp(a[3],b[3],u)-3+sin(u*PI)*4,lerp(a[2],b[2],u),5);}}
+ for(const p of H)for(let k=0;k<5;k++)cloud(hg,p[1]+R(-40,40),p[3]-12-R(14),p[2]+R(-40,40),R(8,14));bake(hg);
+})();
+/* ---------- camera controls ---------- */
+const C={tx:-60,ty:10,tz:10,d:980,p:.92,a:0},OV={tx:-60,ty:10,tz:10,d:980,p:.92,a:0};let TW=null;
+function camApply(){C.p=clamp(C.p,.08,1.52);C.d=clamp(C.d,6,1800);const sp=sin(C.p);camera.position.set(C.tx+C.d*sp*sin(C.a),C.ty+C.d*cos(C.p),C.tz+C.d*sp*cos(C.a));camera.lookAt(C.tx,C.ty,C.tz);}
+function flyTo(to,dur){TW={f:Object.assign({},C),t:to,u:0,dur:dur||1.8};let da=to.a-C.a;while(da>PI)da-=2*PI;while(da<-PI)da+=2*PI;TW.t=Object.assign({},to,{a:C.a+da});}
+let CUR=null;
+function goPlace(P,fast){CUR=P;const c=P.cam;flyTo({tx:P.x+(c.x||0),ty:P.y+c.y,tz:P.z+(c.z||0),d:c.d,p:c.p,a:c.a},fast?.01:1.8);P.restart();for(const b of document.querySelectorAll('#bar button'))b.classList.toggle('on',b.dataset.i==P.i);const b=document.querySelector('#bar button[data-i="'+P.i+'"]');if(b&&b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}
+function goOverview(){CUR=null;flyTo(OV);for(const b of document.querySelectorAll('#bar button'))b.classList.toggle('on',b.dataset.i=='-1');}
+const cv=renderer.domElement,PT=new Map();let drag=0,lastPinch=0,lastMid=null,downAt=null;
+function pan(dx,dy){const k=C.d*.0016,ca=cos(C.a),sa=sin(C.a);C.tx-=(dx*ca+dy*sa*cos(C.p))*k;C.tz-=(-dx*sa+dy*ca*cos(C.p))*k;C.ty+=dy*k*sin(C.p)*.6;C.ty=clamp(C.ty,-34,220);}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey});drag=0;downAt={x:e.clientX,y:e.clientY};lastPinch=0;lastMid=null;});
+cv.addEventListener('pointermove',e=>{const p=PT.get(e.pointerId);if(!p){hover(e.clientX,e.clientY);return;}const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;drag+=abs(dx)+abs(dy);if(drag>4)TW=null;
+ if(PT.size==1){if(p.b==2||p.sh)pan(dx,dy);else{C.a-=dx*.006;C.p-=dy*.005;}}
+ else if(PT.size==2){const a=[...PT.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2;if(lastPinch){C.d*=lastPinch/d;pan(mx-lastMid.x,my-lastMid.y);}lastPinch=d;lastMid={x:mx,y:my};}
+ if(drag>4)hideTip();});
+function pup(e){const p=PT.get(e.pointerId);PT.delete(e.pointerId);lastPinch=0;if(p&&drag<6&&e.type=='pointerup')click(e.clientX,e.clientY,e.pointerType);}
+cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
+cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;C.d*=Math.exp(e.deltaY*.0011);},{passive:false});
+/* ---------- picking / tooltips ---------- */
+const tip=document.getElementById('tip'),card=document.getElementById('card'),capEl=document.getElementById('cap');const _v=new T3.Vector3();
+function pick(mx,my){let best=null,bd=1e9;const W=innerWidth,Hh=innerHeight;
+ for(const P of PLACES){if(!P.act.visible)continue;for(const a of P.actors){if(!a.g.visible)continue;const f=a.f,h=f.h*a.sc*CS;_v.set(P.x+a.x,P.y+a.y+h*.55+(f.k=='h'?f.g.position.y:0),P.z+a.z);const dist=_v.distanceTo(camera.position);_v.project(camera);if(_v.z>1)continue;
+   const sx=(_v.x+1)/2*W,sy=(1-_v.y)/2*Hh,rad=Math.max(9,h*.55/dist*Hh/(2*Math.tan(camera.fov*PI/360)));const d=Math.hypot(sx-mx,sy-my);if(d<rad&&d/rad+dist*.002<bd){bd=d/rad+dist*.002;best={a,sx,sy:sy-rad};}}}
+ if(best)return best;
+ for(const P of PLACES){_v.set(P.x,P.y+6,P.z);const dist=_v.distanceTo(camera.position);_v.project(camera);if(_v.z>1)continue;const sx=(_v.x+1)/2*W,sy=(1-_v.y)/2*Hh,rad=Math.max(16,P.R*.8/dist*Hh/(2*Math.tan(camera.fov*PI/360)));const d=Math.hypot(sx-mx,sy-my);if(d<rad&&d<bd){bd=d;best={P,sx,sy};}}
+ return best;}
+function showTip(t,x,y,cls){tip.textContent=t;tip.className=cls||'';tip.style.display='block';tip.style.left=clamp(x,50,innerWidth-50)+'px';tip.style.top=Math.max(34,y-10)+'px';}
+function hideTip(){tip.style.display='none';}
+function hover(x,y){const h=pick(x,y);if(!h){hideTip();cv.style.cursor='grab';return;}cv.style.cursor='pointer';if(h.a)showTip(h.a.name,x,y-14);else showTip(h.P.name,x,y-14,'pl');}
+function descOf(a){return a.desc||DESC[a.name]||DESC[a.name.replace(/[·（(].*$/,'')]||('《西游记》“'+a.P.name+'”一节中登场的'+a.name+'。');}
+function click(x,y,type){const h=pick(x,y);if(!h){card.style.display='none';hideTip();return;}
+ if(h.a){card.querySelector('h3').textContent=h.a.name;card.querySelector('p').textContent=descOf(h.a);card.querySelector('small').textContent='出场：'+h.a.P.name;card.style.display='block';showTip(h.a.name,x,y-14);}
+ else if(type=='mouse'||tip.textContent==h.P.name&&tip.style.display=='block'){goPlace(h.P);hideTip();}else showTip(h.P.name,x,y-14,'pl');}
+card.querySelector('button').onclick=()=>card.style.display='none';
+/* ---------- bottom bar / intro ---------- */
+(function(){const bar=document.getElementById('bar');const mk=(t,i,fn)=>{const b=document.createElement('button');b.textContent=t;b.dataset.i=i;b.onclick=fn;bar.appendChild(b);return b;};
+ mk('全景',-1,goOverview).classList.add('on');PLACES.forEach((P,k)=>mk((k+1)+' '+P.name,P.i,()=>goPlace(P)));
+ bar.addEventListener('wheel',e=>{bar.scrollLeft+=e.deltaY+e.deltaX;e.preventDefault();},{passive:false});
+ const intro=document.getElementById('intro'),tg=document.getElementById('itog');let col=false;try{col=localStorage.getItem('xyj_intro')=='1';}catch(e){}
+ const ap=()=>{intro.classList.toggle('col',col);tg.textContent=col?'展开':'收起';};ap();tg.onclick=()=>{col=!col;try{localStorage.setItem('xyj_intro',col?'1':'0');}catch(e){}ap();};
+ document.getElementById('cnt').textContent='全图共 '+PLACES.length+' 处地方、'+ACTORS.length+' 个会动的人物与神兽。';})();
+/* ---------- main loop ---------- */
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}addEventListener('resize',resize);resize();camApply();
+let T=0,last=performance.now(),capT='';
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(window.__dt)dt=window.__dt;T+=dt;
+ if(TW){TW.u+=dt/TW.dur;const u=TW.u>=1?1:TW.u,e=u*u*(3-2*u);for(const k in TW.t)C[k]=lerp(TW.f[k],TW.t[k],e);if(k_arc(TW))C.ty+=0;if(u>=1)TW=null;}
+ camApply();
+ for(const P of PLACES){const d=Math.hypot(camera.position.x-P.x,camera.position.y-P.y,camera.position.z-P.z);const vis=d<330;P.act.visible=vis;if(!vis)continue;runStory(P,dt);for(const a of P.actors)if(a.g.visible)a.update(dt,T);P.tick&&P.tick(T,dt);}
+ for(const p of PUFFS){if(!p.m.visible)continue;p.t+=dt/p.l;if(p.t>=1){p.m.visible=false;continue;}const s=p.s*(1+p.t*2.2);p.m.scale.setScalar(s);p.m.material.opacity=.75*(1-p.t);p.m.position.x+=p.v[0]*dt;p.m.position.y+=p.v[1]*dt;p.m.position.z+=p.v[2]*dt;}
+ for(const f of FLAMES){const s=f.userData.s,k=T*9+f.userData.ph;f.scale.set(s*(1+sin(k*1.3)*.12),s*(1+sin(k)*.25),s*(1+cos(k*1.1)*.12));f.rotation.y=k*.3;}
+ for(const m of FOAM){const k=1+sin(T*3+m.userData.foam)*.35;m.scale.x=m.scale.z=k*1.1;}
+ for(const r of RAINS)if(r.visible){r.position.y-=dt*45;if(r.position.y<-r.userData.h*.5)r.position.y+=r.userData.h*.5;}
+ for(const s of SWIRLS)if(s.visible)s.rotation.y-=dt*4;
+ TEXFALL.offset.y=T*.9;TEXWALL.offset.y=T*.35;TEXCAU.offset.set(T*.03,sin(T*.4)*.05);
+ let cp='';if(CUR&&(TW||Math.hypot(C.tx-CUR.x,C.tz-CUR.z)<CUR.R*2.2)&&CUR.si>=0){cp='【'+CUR.name+'】'+CUR.story[CUR.si][1];}
+ else{let b=null,bd=70;for(const P of PLACES){const d=Math.hypot(C.tx-P.x,C.ty-P.y,C.tz-P.z);if(d<bd&&C.d<200){bd=d;b=P;}}if(b&&b.si>=0)cp='【'+b.name+'】'+b.story[b.si][1];}
+ if(cp!=capT){capT=cp;capEl.textContent=cp;capEl.style.display=cp?'block':'none';}
+ renderer.render(scene,camera);requestAnimationFrame(frame);}
+function k_arc(){return false;}
+window.XYJ={PLACES,ACTORS,C,goPlace,goOverview,seek(i,s,t){const P=PLACES[i];goPlace(P,1);let n=0;while(n++<30000){runStory(P,.04);for(const a of P.actors)a.update(.04,T+=.04);P.tick&&P.tick(T,.04);if(P.si==s&&P.st>=(t||0))break;}return P.story[P.si][1];},info(){return renderer.info.render;}};
+requestAnimationFrame(frame);
+
+</script></body></html>
