@@ -1,0 +1,62 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>西游记三维全景</title>
+<style>
+/*FONT*/
+:root{--paper:#efe4c8;--paper-hi:#f8f0dc;--ink:#2b2018;--ink-soft:#5f4d3a;--seal:#a8301f;--line:rgba(43,32,24,.4);--f:"LXGW WenKai","Kaiti SC","STKaiti","KaiTi",serif;color-scheme:light}
+html,body{height:100%;margin:0}
+body{background:#e9e2cf;color:var(--ink);font-family:var(--f);overflow:hidden;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c.drag{cursor:grabbing}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform,opacity;transition:opacity .35s}
+.tag.place{writing-mode:vertical-rl;font-size:17px;font-weight:700;letter-spacing:.14em;line-height:1;padding:8px 5px;background:rgba(248,240,220,.92);border:1.5px solid var(--seal);color:var(--seal);border-radius:2px;box-shadow:0 1px 6px rgba(60,40,15,.2)}
+.tag.place::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:16px;background:var(--seal)}
+.tag.mini{font-size:13px;padding:3px 7px;background:rgba(43,32,24,.72);color:#f8f0dc;border-radius:10px}
+.tag.name{font-size:13px;padding:2px 7px;background:rgba(248,240,220,.86);border:1px solid var(--line);border-radius:3px;color:var(--ink)}
+#title{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:row-reverse;gap:8px;align-items:flex-start;pointer-events:none}
+#title h1{margin:0;writing-mode:vertical-rl;font-size:clamp(30px,4.6vw,50px);font-weight:700;letter-spacing:.12em;line-height:1;color:var(--ink);text-shadow:0 0 14px var(--paper-hi),0 0 4px var(--paper-hi)}
+#seal{writing-mode:vertical-rl;background:var(--seal);color:var(--paper-hi);font-size:clamp(12px,1.5vw,15px);padding:7px 3px;border-radius:3px;letter-spacing:.1em;margin-top:4px}
+#cap{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));max-width:min(64vw,400px);background:rgba(248,240,220,.9);border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:3px;padding:9px 13px;pointer-events:none;box-shadow:0 2px 10px rgba(60,40,15,.15)}
+#cap b{display:block;font-size:clamp(19px,2.4vw,24px);padding-right:44px}
+#capB{position:absolute;right:6px;top:6px;pointer-events:auto;font-size:13px;padding:3px 8px;background:transparent;border-color:transparent;color:var(--seal)}
+#capB:hover{background:rgba(255,248,230,.9);border-color:var(--line)}
+#cap.min span,#cap.min #cnt{display:none}
+#sub{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);width:max-content;max-width:min(calc(100vw - 32px),680px);background:rgba(43,32,24,.82);color:#f8f0dc;border-radius:4px;padding:8px 16px 9px;font-size:clamp(15px,1.8vw,18px);line-height:1.55;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s,transform .4s;box-shadow:0 2px 10px rgba(30,20,10,.25)}
+#sub.on{opacity:1;transform:translate(-50%,0)}
+#subN{display:block;font-style:normal;font-size:12px;letter-spacing:.08em;color:#e8c070;margin-bottom:2px}
+#cap span{display:block;font-size:clamp(13px,1.5vw,15px);color:var(--ink-soft);margin-top:4px;line-height:1.6}
+#cnt{display:block;margin-top:6px;font-size:12px;color:var(--seal)}
+#info{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(calc(100vw - 32px),360px);background:rgba(248,240,220,.96);border:1px solid var(--line);border-top:4px solid var(--seal);border-radius:3px;padding:10px 14px 12px;box-shadow:0 4px 18px rgba(60,40,15,.25)}
+#info[hidden]{display:none}
+#infoT{font-size:22px;font-weight:700;margin:0 28px 2px 0}
+#infoP{font-size:13px;color:var(--seal)}
+#infoD{font-size:15px;line-height:1.65;margin:6px 0 0;color:var(--ink)}
+#infoX{position:absolute;right:6px;top:6px;border:0;background:none;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer;color:var(--ink-soft)}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(233,226,207,0),rgba(233,226,207,.94) 50%);pointer-events:none}
+#nav{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;pointer-events:auto;padding-bottom:4px}
+#tools{display:flex;gap:6px;pointer-events:auto;flex:none}
+button{font:inherit;color:var(--ink);background:rgba(248,240,220,.94);border:1px solid var(--line);border-radius:3px;padding:7px 12px;font-size:15px;cursor:pointer;white-space:nowrap;flex:none}
+button:hover{background:#fff8e6}
+button:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper-hi);border-color:var(--ink)}
+button.hi{border-color:var(--seal);color:var(--seal)}
+button.hi[aria-pressed="true"]{background:var(--seal);color:var(--paper-hi)}
+#hint{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:13px;background:rgba(248,240,220,.9);border:1px solid var(--line);border-radius:3px;padding:5px 12px;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+#hint.off{opacity:0}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#e9e2cf;font-size:22px;letter-spacing:.2em;color:var(--ink-soft);transition:opacity .8s}
+@media (max-width:640px){#hint{display:none}.tag.place{font-size:14px}#cap span{display:none}#cap{max-width:58vw}#title h1{font-size:28px}}
+</style>
+<canvas id="c" aria-label="三维西游记全景"></canvas>
+<div id="tags"></div>
+<div id="cap"><button id="capB" type="button" aria-expanded="true">收起</button><b id="capT">西游记全景</b><span id="capD"></span><i id="cnt"></i></div>
+<div id="title"><h1>西游记</h1><div id="seal">三维全景</div></div>
+<div id="info" hidden role="dialog" aria-live="polite"><button id="infoX" type="button" aria-label="关闭">×</button><div id="infoT"></div><div id="infoP"></div><p id="infoD"></p></div>
+<div id="bar"><div id="nav" role="toolbar" aria-label="地点"></div><div id="tools"><button id="tourB" type="button" aria-pressed="false">巡游</button></div></div>
+<div id="sub" aria-live="polite"><i id="subN"></i><span id="subT"></span></div>
+<div id="hint">鼠标移到地标、人物上显示名字；点地标飞过去，点人物看他的故事。左键拖动平移，右键拖动转视角，滚轮缩放，双击拉近</div>
+<div id="load">腾云驾雾中……</div>
+<!--THREE-->
+<script>
+/*MAIN*/
+</script>
+<script>setTimeout(function(){var l=document.getElementById('load');if(l){l.style.opacity=0;setTimeout(function(){l.remove();},900);}},50);window.addEventListener('pointerdown',function(){var h=document.getElementById('hint');h&&h.classList.add('off');},{once:true});setTimeout(function(){var h=document.getElementById('hint');h&&h.classList.add('off');},14000);</script>
