@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>西游记 · 水墨全景</title>
+<style>
+:root{--paper:#efe6d2;--ink:#1d1a17;--seal:#b3261e;--kai:"Kaiti SC","STKaiti","KaiTi","楷体","AR PL UKai CN","BiauKai","DFKai-SB","Songti SC","SimSun",serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);font-family:var(--kai);color:var(--ink);-webkit-tap-highlight-color:transparent}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#title{position:fixed;top:18px;right:20px;display:flex;flex-direction:row-reverse;align-items:flex-start;gap:6px;pointer-events:none;z-index:5}
+#title h1{width:1em;margin:0;font-size:46px;font-weight:900;text-shadow:0 0 1px #000,2px 2px 0 rgba(239,230,210,.7);line-height:1.12;word-break:break-all;text-align:center}
+#title .sub{width:1em;font-size:17px;line-height:1.25;margin-top:8px;opacity:.8;word-break:break-all;text-align:center}
+.seal{display:inline-grid;grid-template-columns:1fr 1fr;width:44px;height:44px;background:var(--seal);color:#f7ead2;font-size:17px;line-height:20px;padding:2px;border-radius:5px;text-align:center;font-weight:700;box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3px rgba(247,234,210,.8);transform:rotate(-3deg);margin-top:168px;opacity:.92}
+#intro{position:fixed;top:14px;left:14px;width:min(330px,calc(100vw - 110px));background:rgba(243,235,216,.9);border:1px solid rgba(29,26,23,.55);box-shadow:3px 4px 0 rgba(29,26,23,.12);padding:10px 14px 12px;z-index:6;font-size:15px;line-height:1.7;border-radius:2px}
+#intro h2{margin:0 0 4px;font-size:19px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+#intro h2 span.t{border-left:5px solid var(--seal);padding-left:8px}
+#intro .fold{font-size:14px;color:var(--seal);border:1px solid var(--seal);padding:0 6px;border-radius:2px}
+#intro.closed{width:auto}#intro.closed .body{display:none}#intro.closed h2{margin:0}
+#intro p{margin:4px 0}
+#sub{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);max-width:min(880px,92vw);text-align:center;font-size:23px;line-height:1.5;padding:6px 20px;color:#14110f;background:none;z-index:5;pointer-events:none;text-shadow:0 0 3px #efe6d2,0 0 6px #efe6d2,0 0 10px #efe6d2,0 0 16px rgba(239,230,210,.9);transition:opacity .4s}
+#sub b{color:var(--seal);font-weight:700;margin-right:.6em}
+#sub .prog{font-size:14px;opacity:.6;margin-left:.8em}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:8px 10px 10px;display:flex;gap:6px;overflow-x:auto;z-index:6;background:linear-gradient(0deg,rgba(239,230,210,.95),rgba(239,230,210,0));scrollbar-width:thin}
+#bar button{flex:0 0 auto;font-family:var(--kai);font-size:16px;color:var(--ink);background:rgba(246,239,222,.92);border:1px solid rgba(29,26,23,.6);border-radius:2px;padding:5px 9px 5px 7px;cursor:pointer;white-space:nowrap;box-shadow:2px 2px 0 rgba(29,26,23,.15)}
+#bar button i{font-style:normal;font-size:11px;color:var(--seal);margin-right:4px;vertical-align:2px}
+#bar button.on{background:var(--seal);color:#f7ead2;border-color:var(--seal)}#bar button.on i{color:#f7d9a8}
+#bar button:hover{background:#e3d5b4}#bar button.on:hover{background:var(--seal)}
+#tip{position:fixed;display:none;pointer-events:none;z-index:9;background:rgba(246,239,222,.96);border:1px solid var(--ink);padding:3px 10px;font-size:17px;box-shadow:2px 2px 0 rgba(29,26,23,.2);white-space:nowrap}
+#tip small{color:var(--seal);margin-left:6px;font-size:12px}
+#card{position:fixed;right:84px;top:90px;width:min(320px,calc(100vw - 110px));background:rgba(246,239,222,.96);border:1px solid var(--ink);box-shadow:4px 5px 0 rgba(29,26,23,.15);padding:14px 16px;z-index:8;display:none;font-size:16px;line-height:1.75}
+#card h3{margin:0 0 6px;font-size:24px;display:flex;align-items:center;gap:8px}
+#card h3 em{font-style:normal;font-size:13px;background:var(--seal);color:#f7ead2;padding:1px 6px;border-radius:2px}
+#card .x{position:absolute;right:8px;top:4px;cursor:pointer;font-size:20px;color:var(--seal);padding:4px}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--paper);z-index:20;font-size:26px;letter-spacing:.3em;transition:opacity .8s}
+@media(max-width:640px){#title h1{font-size:30px}#title .sub{font-size:13px}.seal{margin-top:150px;width:36px;height:36px;font-size:14px;line-height:16px}#sub{font-size:17px;bottom:60px}#bar button{font-size:14px;padding:5px 7px}#intro{font-size:13px}#card{right:10px;top:auto;bottom:130px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load">研墨铺纸，请稍候……</div>
+<div id="title"><h1>西游记</h1><div><div class="sub">水墨山海全景</div><div class="seal" style="margin-top:10px;margin-left:-12px"><span>西</span><span>取</span><span>游</span><span>经</span></div></div></div>
+<div id="intro"><h2><span class="t">卷首语</span><span class="fold" id="foldbtn">收起</span></h2><div class="body">
+<p>这是一幅会动的《西游记》水墨长卷：自东海花果山起笔，经龙宫、地府、天宫，沿取经路一路向西，直到灵山，三十二处名胜连成一片山海。</p>
+<p>每一处的人物都在按原著顺序循环演出本处的故事，下方有字幕。</p>
+<p>· 点底部地名：镜头飞去，并从头开演<br>· 鼠标移到人物、地方上：显示名字<br>· 点击人物：看他的来历<br>· 左键拖动平移，右键或按住 Shift 拖动旋转，滚轮缩放，右下角“视角”面板可调缩放、俯仰、旋转；手机单指平移、双指旋转缩放</p>
+</div></div>
+<div id="sub"></div>
+<div id="tip"></div>
+<div id="card"><span class="x" id="cardx">✕</span><h3 id="cardn"></h3><div id="cardt"></div></div>
+<div id="bar"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
