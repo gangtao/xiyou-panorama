@@ -1,6 +1,6 @@
 ---
 name: ink-scroll-3d
-description: 把任意故事、小说或名画做成一幅会动的三维国画水墨长卷网页（three.js 单文件：多处名场面同一山水、写意 Q 版人物演情节配字幕、水墨后期）。
+description: 把任意故事、小说或名画做成一幅会动的三维国画水墨长卷网页（three.js 单文件：多处名场面同一山水、写意 Q 版人物演情节配字幕、水墨后期，地图形状可选，默认圆形，动画全程不穿模）。
 ---
 
 # 三维水墨长卷
@@ -101,4 +101,4 @@ description: 把任意故事、小说或名画做成一幅会动的三维国画�
 做完后用无头浏览器截图自查：没有报错，穿模和遮挡清单为空（人物不进景物和别人身体、台阶上脚抬高、镜头和人物之间无遮挡），每处人物和情节看得清，远景像山水画，近景经得住细看。
 ```
 
-参考实现：/mnt/project-files/xiyouji-3d/（圆形地图版 compare/fable-5.2-inkq-round/（用户选定，布局见 src/35-layout.js）、水墨 Q 版全图 compare/fable-5.2-inkq/、Q 版样板 qban-test/ink-q.html、水墨写实样板 ink-test/index.html、最新提示词 compare/prompt.md）；GitHub gangtao/xiyou-panorama；/mnt/project-files/qingming-3d/。
+参考实现：/mnt/project-files/xiyouji-3d/（圆形地图版 compare/fable-5.2-inkq-round/（用户选定，布局见 src/35-layout.js，防穿模见 src/20-world.js 的 decorFn/floorAt、src/50-main.js 的 clearDecor/frameStage、自查 src/45-audit.js 和 audit.js）、水墨 Q 版全图 compare/fable-5.2-inkq/、Q 版样板 qban-test/ink-q.html、水墨写实样板 ink-test/index.html、最新提示词 compare/prompt.md）；GitHub gangtao/xiyou-panorama；/mnt/project-files/qingming-3d/。
