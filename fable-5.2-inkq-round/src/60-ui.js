@@ -91,6 +91,6 @@ function boot() {
   buildWorld(); buildBar(); resize(); addEventListener('resize', resize); setActiveBar(null, false);
   Object.assign(V, PANO); applyCam();
   $('load').classList.add('gone'); requestAnimationFrame(frame);
-  window.__xyj = { V, PLACES, PL, dbg, audit, floorAt, goPlace, renderer, cam, seek(id, bi, u = .6) { const P = PL[id]; resetStory(P); let g = 0; while ((P.bi < bi || P.bt < P.beats[P.bi][0] * u) && g++ < 4000) { simT += .05; updatePlace(P, .05, simT, cam.position); if (P.bi > bi) break; } }, jump(id) { const P = PL[id]; goPlace(P, false); if (fly) { fly.t = fly.dur; stepFly(0); } } };
+  window.__xyj = { V, PLACES, PL, dbg, audit, floorAt, goPlace, renderer, cam, PANO, flyTo, stopFly() { fly = null; }, seek(id, bi, u = .6) { const P = PL[id]; resetStory(P); let g = 0; while ((P.bi < bi || P.bt < P.beats[P.bi][0] * u) && g++ < 4000) { simT += .05; updatePlace(P, .05, simT, cam.position); if (P.bi > bi) break; } }, jump(id) { const P = PL[id]; goPlace(P, false); if (fly) { fly.t = fly.dur; stepFly(0); } } };
 }
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(boot, 30));

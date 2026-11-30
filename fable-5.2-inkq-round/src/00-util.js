@@ -65,7 +65,11 @@ const gradTex = (() => { const t = new THREE.DataTexture(new Uint8Array([96, 150
 function mask(mat, m) { mat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.a=' + m.toFixed(2) + ';'); }; mat.customProgramCacheKey = () => 'mask' + m; return mat; }
 function keepA(mat) { mat.transparent = true; mat.depthWrite = false; mat.blending = THREE.CustomBlending; mat.blendSrc = THREE.SrcAlphaFactor; mat.blendDst = THREE.OneMinusSrcAlphaFactor; mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneFactor; return mat; }
 const MAT = {};
-function toon(key, map, m, extra = {}) { MAT[key] = mask(new THREE.MeshToonMaterial(Object.assign({ vertexColors: true, map, gradientMap: gradTex }, extra)), m); }
+const STYLE = (location.search.match(/style=(\w+)/) || [])[1] || 'ink';
+function toon(key, map, m, extra = {}) {
+  if (STYLE === 'clay') { const keepMap = key === 'char' ? map : null; MAT[key] = mask(new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, map: keepMap, roughness: .58, metalness: 0 }, extra)), m); return; }
+  if (STYLE === 'paper') { const keepMap = key === 'char' ? map : null; MAT[key] = mask(new THREE.MeshToonMaterial(Object.assign({ vertexColors: true, map: keepMap, gradientMap: gradTex }, extra)), m); return; }
+  MAT[key] = mask(new THREE.MeshToonMaterial(Object.assign({ vertexColors: true, map, gradientMap: gradTex }, extra)), m); }
 toon('plain', null, 1); toon('plain2', null, 1, { side: THREE.DoubleSide });
 toon('wash', T.wash, 1, { side: THREE.DoubleSide }); toon('rock', T.rock, 1); toon('peak', T.rock, .75);
 toon('tile', T.tile, 1, { side: THREE.DoubleSide }); toon('stone', T.stone, 1); toon('bark', T.bark, 1); toon('ground', T.ground, 1);

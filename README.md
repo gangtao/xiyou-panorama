@@ -30,6 +30,18 @@
 
 左边是原来的长条地图，各处排成两行，比较横平竖直；右边是圆形地图：一整块圆形大陆，取经路从东岸长安出发盘旋一圈多走到中心的灵山，各处远近不一、朝向各异，山散落在各处之间。地图形状在提示词里是一个参数，默认圆形；布局错落有致和形状无关，任何形状都要做到。
 
+## 三种画风：水墨、剪纸、黏土定格
+
+![水墨、剪纸、黏土定格三种画风对比](fable-5.2-inkq-round/shots/styles-compare.jpg)
+
+圆形地图版可以在网址后面加参数切换画风，场景、人物和情节都不变，只换材质和最后一遍全屏后期：
+
+- 水墨（默认）：https://gangtao.github.io/xiyou-panorama/fable-5.2-inkq-round/
+- 剪纸：https://gangtao.github.io/xiyou-panorama/fable-5.2-inkq-round/?style=paper ——颜色压成几档深浅像一张张色纸，纸层之间有投影，边缘留白色剪口，山上刻流云纹。
+- 黏土定格：https://gangtao.github.io/xiyou-panorama/fable-5.2-inkq-round/?style=clay ——柔光材质、移轴景深、缝隙变暗、表面有指纹颗粒，像在桌上拍小模型。
+
+两种新画风的代码在 [src/55-style.js](fable-5.2-inkq-round/src/55-style.js)，材质开关在 src/00-util.js。目前还是试做：剪纸版山体条纹偏生硬，黏土版山石棱角太硬，[技能](skill/SKILL.md)里记下了下次怎么改。
+
 ## 水墨 Q 版
 
 ![水墨 Q 版 32 处总览](fable-5.2-inkq/shots/contact-sheet.jpg)
