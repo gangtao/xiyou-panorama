@@ -9,17 +9,26 @@
 | [opus-5.5/](opus-5.5/) | Opus 5.5 | 6 轮人工反馈迭代 | https://gangtao.github.io/xiyou-panorama/opus-5.5/ |
 | [fable-5.2/](fable-5.2/) | Fable 5.2 | 按 [prompt-v1.md](prompt-v1.md) 一次生成 | https://gangtao.github.io/xiyou-panorama/fable-5.2/ |
 | [opus-5.5-ink/](opus-5.5-ink/) | Opus 5.5 | 国画水墨风格样板（黑风山一处，精细人物、贴图和光照） | https://gangtao.github.io/xiyou-panorama/opus-5.5-ink/ |
+| [fable-5.2-inkq/](fable-5.2-inkq/) | Fable 5.2 | **推荐**：水墨山水加写意 Q 版人物，按第 4 版提示词一次生成 | https://gangtao.github.io/xiyou-panorama/fable-5.2-inkq/ |
+| [opus-5.5-ink-qban/](opus-5.5-ink-qban/) | Opus 5.5 | 水墨 Q 版样板（黑风山一处） | https://gangtao.github.io/xiyou-panorama/opus-5.5-ink-qban/ |
 | [fable-5.2-ink/](fable-5.2-ink/) | Fable 5.2 | 按水墨版提示词生成全图，再按 9 条反馈修改 | https://gangtao.github.io/xiyou-panorama/fable-5.2-ink/ |
 
 ## 提示词
 
-- [prompt.md](prompt.md)：最新的第 3 版，水墨风格，收进了水墨版所有反馈（全景、自由缩放旋转、三根滑杆的视角面板、可横滑的地名条、纸纹贴在景物上、人物细线、透明字幕）。
+- [prompt.md](prompt.md)：最新的第 4 版，水墨山水加写意 Q 版人物（大头短身、墨点五官、淡彩晕染，对打侧身亮相，默认镜头看得清脸）。
+- [prompt-v3.md](prompt-v3.md)：第 3 版，水墨风格加写实精细人物，收进了水墨版所有界面反馈。
 - [prompt-v2.md](prompt-v2.md)：第 2 版，第一次改成水墨风格。
 - [prompt-v1.md](prompt-v1.md)：第 1 版，把 Opus 版 6 轮迭代的要求合成的一次性提示词。
 
 ## 技能
 
 [skill/SKILL.md](skill/SKILL.md) 把整个制作过程写成了一个技能：给任意故事、小说或名画，照着做一幅三维水墨长卷（定范围、写提示词、先做样板、铺开全图、截图自查、发布）。
+
+## 水墨 Q 版
+
+![水墨 Q 版 32 处总览](fable-5.2-inkq/shots/contact-sheet.jpg)
+
+写实的精细人物用代码建模总是经不住细看，试过连环画白描和动画平涂也不理想；换成大头短身的 Q 版、五官只画几笔墨点后，人物和水墨山水融在一起，也一眼能认出谁是谁。重新构建：`FONT=霞鹜文楷.woff2 python3 fable-5.2-inkq/src/build.py`。
 
 ## 水墨版
 
