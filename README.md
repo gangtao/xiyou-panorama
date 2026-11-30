@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | [opus-5.5/](opus-5.5/) | Opus 5.5 | 6 轮人工反馈迭代 | https://gangtao.github.io/xiyou-panorama/opus-5.5/ |
 | [fable-5.2/](fable-5.2/) | Fable 5.2 | 按 [prompt-v1.md](prompt-v1.md) 一次生成 | https://gangtao.github.io/xiyou-panorama/fable-5.2/ |
-| [fable-5.2-inkq-round/](fable-5.2-inkq-round/) | Fable 5.2 + Opus 5.5 | **推荐**：水墨 Q 版的圆形地图版，取经路盘旋到中心灵山，各处错落朝向（Opus 在 Fable 代码上只改布局） | https://gangtao.github.io/xiyou-panorama/fable-5.2-inkq-round/ |
+| [fable-5.2-inkq-round/](fable-5.2-inkq-round/) | Fable 5.2 + Opus 5.5 | **推荐**：水墨 Q 版的圆形地图版，取经路盘旋到中心灵山，各处错落朝向（Opus 在 Fable 代码上改了布局，又加了防穿模：装饰自动让路、台阶抬脚、自动取景，`?audit` 自查） | https://gangtao.github.io/xiyou-panorama/fable-5.2-inkq-round/ |
 | [fable-5.2-inkq/](fable-5.2-inkq/) | Fable 5.2 | 水墨山水加写意 Q 版人物，按第 4 版提示词一次生成 | https://gangtao.github.io/xiyou-panorama/fable-5.2-inkq/ |
 | [fable-5.2-ink/](fable-5.2-ink/) | Fable 5.2 | 按水墨版提示词生成全图，再按 9 条反馈修改 | https://gangtao.github.io/xiyou-panorama/fable-5.2-ink/ |
 

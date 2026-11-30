@@ -5,7 +5,7 @@ const all = (ks, d) => Object.fromEntries(ks.map(k => [k, d]));
 const arc = (ks, cx, cz, r, d, a0 = -1.1, a1 = 1.1) => Object.fromEntries(ks.map((k, i) => { const a = lerp(a0, a1, ks.length > 1 ? i / (ks.length - 1) : .5); return [k, Object.assign({ to: [cx + Math.sin(a) * r, cz + Math.cos(a) * r] }, d)]; }));
 const fallMat = new THREE.ShaderMaterial({ uniforms: { time: uTime }, side: THREE.DoubleSide, vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `varying vec2 vUv;uniform float time;${GLSL_NOISE}void main(){float n=fb(vec2(vUv.x*16.,vUv.y*4.+time*1.7));float s=smoothstep(.3,.62,n);vec3 c=mix(vec3(.50,.70,.78),vec3(1.),s);gl_FragColor=vec4(c,.25);}` });
 function cave(B, x, z, s = 1, col = 0xbfc4bc, y = 0) { B.box(3.2 * s, 3.2 * s, .7, 0x1c1a1e, x, y, z); B.sph(1.6 * s, 0x1c1a1e, x, y + 3.2 * s, z, { s: [1, .7, .22] }); for (let k = 0; k <= 8; k++) { const a = k / 8 * PI; rock(B, x + Math.cos(a) * 2.4 * s, z + .25, (1.0 + (k % 3) * .25) * s, k + x * 3 | 0, col, y + Math.sin(a) * 3.6 * s - .2); } }
-function coral(B, x, z, s, col) { for (let k = 0; k < 4; k++) { const a = k * 1.7 + x, l = (1.2 + k * .35) * s; B.tube([[x, 0, z], [x + Math.sin(a) * .4 * s, l * .5, z + Math.cos(a) * .4 * s], [x + Math.sin(a) * 1.0 * s, l, z + Math.cos(a) * .9 * s]], .16 * s, col); B.tube([[x + Math.sin(a) * .4 * s, l * .5, z + Math.cos(a) * .4 * s], [x - Math.cos(a) * .7 * s, l * .95, z + Math.sin(a) * .5 * s]], .11 * s, col); } }
+let coral = decorFn('coral', function (B, x, z, s, col) { for (let k = 0; k < 4; k++) { const a = k * 1.7 + x, l = (1.2 + k * .35) * s; B.tube([[x, 0, z], [x + Math.sin(a) * .4 * s, l * .5, z + Math.cos(a) * .4 * s], [x + Math.sin(a) * 1.0 * s, l, z + Math.cos(a) * .9 * s]], .16 * s, col); B.tube([[x + Math.sin(a) * .4 * s, l * .5, z + Math.cos(a) * .4 * s], [x - Math.cos(a) * .7 * s, l * .95, z + Math.sin(a) * .5 * s]], .11 * s, col); } });
 function mkSmoke(col = 0x4a4a50) { return dyn(g => { for (let k = 0; k < 6; k++) g.s(.7 + k * .12, col, Math.sin(k * 2.1) * .8, k * .9, Math.cos(k * 1.7) * .6, { w: 7, h: 5 }); }, 'glow'); }
 const MK = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'];
 
@@ -28,11 +28,11 @@ place({
   cast: { sh: [SP.wkE({ n: '石猴' }), 8, 4, { vis: 0 }], lao: [SP.monkey(9, { prop: 'cane', acc: ['mEars', 'mTail', ['beardLong', 0xf2f0ea, .4]] }), -6, 5], ...Object.fromEntries(MK.map((k, i) => [k, [SP.monkey(i), -8 + i * 2.6, 6 + (i % 2) * 2.5, { wander: 2.2 }]])) },
   beats: [
     [5, '东胜神洲花果山顶有一块仙石，受天真地秀、日精月华，内育仙胞。'],
-    [5, '一日仙石迸裂，见风化出一个石猴，目运两道金光，拜了四方。', { sh: { vis: 1, pose: 'cheer', face: 0 } }],
+    [5, '一日仙石迸裂，见风化出一个石猴，目运两道金光，拜了四方。', { sh: { vis: 1, pose: 'cheer', face: 0, clip: 1 } }],
     [6, '群猴在瀑布前打赌：谁有本事钻进去寻个源头，又不伤身体，就拜他为王。', { sh: { to: [2.5, 5.5] }, lao: { to: [-2.5, 5], pose: 'point', face: 'sh' }, ...arc(MK, 0, 1.5, 6.5, { pose: 'talk', face: 3.14 }) }],
     [5, '石猴瞑目蹲身，纵身一跃，径直跳进了瀑布泉中。', { sh: { to: [0, -5.2], y: 1.6, mp: 'tumble', mv: 1 }, ...all(MK, { pose: 'cheer' }) }],
     [6, '水帘后面是一架铁板桥、一座石房，石碣上写着：“花果山福地，水帘洞洞天。”', { sh: { vis: 0 }, lao: { pose: 'talk' } }],
-    [5, '石猴跳出来报喜：“大造化！里面是个天造地设的家当！”', { sh: { vis: 1, to: [0, .2], y: 0, mp: 'tumble', pose: 'cheer' }, ...all(MK, { pose: 'cheer' }) }],
+    [5, '石猴跳出来报喜：“大造化！里面是个天造地设的家当！”', { sh: { vis: 1, to: [2.4, 2.8], y: 0, mp: 'tumble', pose: 'cheer' }, ...all(MK, { pose: 'cheer' }) }],
     [7, '群猴依约拜石猴为王。他高登王位，去了“石”字，从此称“美猴王”。', { sh: { to: [0, 2.3], y: .95, pose: 'sit', face: 0 }, lao: { to: [-4, 6], pose: 'bow', face: 'sh' }, ...arc(MK, 0, 2.3, 5.2, { pose: 'bow', face: 'sh' }) }],
   ],
   tick(P, bi, u, t) { const o = bi === 0 ? 0 : bi === 1 ? ease(clamp(u * 2)) : 1; P.o.st0.position.x = 8 - o * 1.6; P.o.st0.rotation.z = o * .7; P.o.st1.position.x = 8 + o * 1.6; P.o.st1.rotation.z = -o * .7; P.o.st0.position.y = P.o.st1.position.y = 1.7 - o * .6; P.o.glow.visible = bi === 0 || (bi === 1 && u < .4); P.o.glow.scale.setScalar(bi === 0 ? .4 + u * .9 + Math.sin(t * 9) * .08 : 1.6 + u * 3); },
@@ -56,14 +56,14 @@ place({
     caus.position.y = .12; caus.renderOrder = 2; P.group.add(caus);
   },
   cast: {
-    wk: [SP.wkE({ prop: 'jgb' }), -13, 12], wa: [SP.wkA(), 0, 0, { vis: 0 }], lw: [SP.lw(), 0, -1.5], gui: [SP.gui(), -3.2, -2.2], xia: [SP.xia(), 3.5, -3.5], xie: [SP.xie(), -6, -4],
+    wk: [SP.wkE({ prop: 'jgb' }), -13, 12], wa: [SP.wkA(), 0, 0, { vis: 0 }], lw: [SP.lw(), 0, -1.5], gui: [SP.gui(), -3.2, -2.2], xia: [SP.xia(), 3.5, -2.6], xie: [SP.xie(), -7.4, -3.4],
     ln: [SP.fairy(1, { n: '龙女', acc: ['phoenix', ['ribbon', 0xc0e8e8], 'antlers'], sc: .9 }), 3, -1.5],
     ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(i => ['f' + i, [SP.fish(i), -8 + i * 3, -3 + (i % 3) * 3, { y: 4 + (i % 4) * 1.6, swim: [5 + i, (i % 2 ? 1 : -1) * (.35 + i * .04), .6] }]])),
   },
   beats: [
     [6, '美猴王嫌寻常刀枪不称手，使个闭水法，分开水路，直入东海龙宫。', { wk: { to: [-3.5, 3], mp: 'run', face: 'lw' }, lw: { face: 'wk' } }],
     [6, '“老邻居，借件兵器使使。”龙王叫虾兵蟹将抬出大刀、九股叉，悟空都嫌太轻。', { wk: { pose: 'talk', face: 'lw' }, lw: { pose: 'talk', face: 'wk' }, xia: { to: [-1, 1.2], pose: 'give', face: 'wk' }, xie: { to: [-6.5, 1.5], pose: 'give', face: 'wk' } }],
-    [6, '龙王只好领他去海藏，看那块一万三千五百斤、镇海底的定海神针铁。', { lw: { to: [3.5, 1.5], pose: 'point', face: 1.3 }, wk: { to: [5.2, 3.2], face: 1.2 }, xia: { to: [3.5, -3.5] }, xie: { to: [-6, -4] } }],
+    [6, '龙王只好领他去海藏，看那块一万三千五百斤、镇海底的定海神针铁。', { lw: { to: [3.5, 1.5], pose: 'point', face: 1.3 }, wk: { to: [5.2, 3.2], face: 1.2 }, xia: { to: [3.5, -2.6] }, xie: { to: [-7.4, -3.4] } }],
     [6, '悟空抱住神针：“再短些，再细些！”神针金光万道，越缩越小。', { wk: { to: [7, 1.2], pose: 'cast', face: 1.57 }, lw: { pose: 'idle', face: 'wk' } }],
     [6, '定海神针化作一根如意金箍棒，被悟空掣在手里，舞得水晶宫摇摇晃晃。', { wk: { to: [2, 4], pose: 'spin', mv: .3, face: 0 }, ...all(['lw', 'gui', 'xia', 'xie', 'ln'], { pose: 'cower' }) }],
     [6, '他又讨了凤翅紫金冠、锁子黄金甲、藕丝步云履，披挂整齐。', { wk: { morph: 'wa', face: 0 }, wa: { pose: 'cheer' }, lw: { pose: 'bow', face: 'wk' } }],
@@ -95,7 +95,7 @@ place({
   },
   cast: {
     wk: [SP.wkA(), 10, 4, { pose: 'sleep' }], yan: [SP.yan(), 0, -1.6], pan: [SP.pan(), 3, -1.2], niu: [SP.niu(), -5.5, .5], ma: [SP.ma(), 5.5, .5], wb: [SP.wcB(), 13, 9], ww: [SP.wcW(), 14, 8],
-    g0: [SP.imp(0, { n: '小鬼', prop: 'trident' }), -8, 4, { wander: 2 }], g1: [SP.imp(2, { n: '小鬼', prop: 'chain' }), 9, -3, { wander: 2 }], g2: [SP.imp(1, { n: '小鬼', prop: 0 }), -11, -2, { wander: 2 }],
+    g0: [SP.imp(0, { n: '小鬼', prop: 'trident' }), -6.5, 6, { wander: 1.6 }], g1: [SP.imp(2, { n: '小鬼', prop: 'chain' }), 9, -3, { wander: 2 }], g2: [SP.imp(1, { n: '小鬼', prop: 0 }), -11, -2, { wander: 2 }],
   },
   beats: [
     [6, '美猴王宴罢醉卧松荫，被黑白无常拿着批文，套上绳索，把魂灵儿勾了去。', { wb: { to: [8.6, 4.6], face: 'wk' }, ww: { to: [11.4, 5], face: 'wk' } }],
@@ -116,17 +116,17 @@ place({
     for (const s of [-1, 1]) { B.cyl(.5, .6, 7, 0xe9e6e0, s * 12, 0, -7); B.sph(.8, GOLD, s * 12, 7.6, -7); wallRun(B, s * 6.5, -5, s * 11.5, -7, 2.2, 0xf2efe6, .8); }
     for (let k = 0; k < 4; k++) B.box(9 - k * .0, .3, 1, 0xf2efe6, 0, k * .3, -1.2 - k * 1, { k: 'stone' });
     hall(B, -11, -1, 6, 4, 3.4, { wall: 0xe2c9a0, roof: 0x8a9ab0, ry: .5 }); for (let k = 0; k < 5; k++) B.box(.2, 1.1, .2, 0x8a6a42, -13 + k * 1.5, 0, 4.5); B.box(6.4, .15, .15, 0x8a6a42, -10, .9, 4.5); B.box(2.2, .6, 1, 0x8a6a42, -9, 0, 2.4); B.box(2, .2, .8, 0xd9c489, -9, .6, 2.4);
-    cloudlet(B, -16, 3, 6, 1.4, 3); cloudlet(B, 15, 5, -2, 1.6, 4); cloudlet(B, 4, 11, -10, 1.8, 5);
+    cloudlet(B, -19, 3, 11, 1.4, 3); cloudlet(B, 15, 5, -2, 1.6, 4); cloudlet(B, 4, 11, -10, 1.8, 5);
   },
   cast: {
     wk: [SP.wkA(), 13, 9], tb: [SP.tbjx(), 11, 7], zz: [X(SP.tw(), { n: '增长天王', prop: 'sword', prop2: 0, robe: 0xb8423a }), 0, -1], t0: [SP.tb(0), -3.5, -1.5], t1: [SP.tb(1), 3.5, -1.5], t2: [SP.tb(0), -6, .5], t3: [SP.tb(1), 6, .5],
-    h0: [SP.horse({ n: '天马', saddle: 0, robe: 0xf2efe6 }), -12, 6, { ry: 1.2 }], h1: [SP.horse({ n: '天马', saddle: 0, robe: 0xc9a27a, acc: [['horseHead', 0xc9a27a, 0x6a4a36]] }), -7, 6.5, { ry: -1 }], h2: [SP.horse({ n: '天马', saddle: 0, robe: 0x8a8a90, acc: [['horseHead', 0x8a8a90, 0x3a3a40]], sc: .9 }), -14.5, 2.5, { ry: 1.2 }],
+    h0: [SP.horse({ n: '天马', saddle: 0, robe: 0xf2efe6 }), -12, 3.2, { ry: 1.2 }], h1: [SP.horse({ n: '天马', saddle: 0, robe: 0xc9a27a, acc: [['horseHead', 0xc9a27a, 0x6a4a36]] }), -7.4, 2.6, { ry: -1 }], h2: [SP.horse({ n: '天马', saddle: 0, robe: 0x8a8a90, acc: [['horseHead', 0x8a8a90, 0x3a3a40]], sc: .9 }), -13.6, 4.8, { ry: 1.2 }],
   },
   beats: [
     [6, '玉帝依太白金星之计，降旨招安，宣花果山美猴王上界听封。', { tb: { to: [4.5, 4] }, wk: { to: [6.5, 5.5] } }],
     [6, '南天门外，增长天王领着一班天丁刀枪剑戟拦住去路，不放他进去。', { zz: { to: [1.5, 2], pose: 'fight', face: 'wk' }, ...all(['t0', 't1', 't2', 't3'], { pose: 'fight', face: 'wk' }), wk: { pose: 'talk', face: 'zz' } }],
     [5, '太白金星喝退天兵：“这是奉旨上界的，日后与你们同朝为官。”', { tb: { pose: 'talk', face: 'zz' }, zz: { pose: 'bow', face: 'tb' }, ...all(['t0', 't1', 't2', 't3'], { pose: 'idle' }) }],
-    [7, '玉帝封他做御马监正堂“弼马温”。悟空昼夜不睡，把千匹天马养得肉膘肥满。', { wk: { to: [-9, 4.2], pose: 'give', face: 'h0' }, h0: { to: [-11, 3.6], pose: 'eat', face: 'wk' }, h1: { to: [-7.2, 3], pose: 'eat', face: 'wk' }, zz: { to: [0, -1], face: 0 }, tb: { to: [9, 2] } }],
+    [7, '玉帝封他做御马监正堂“弼马温”。悟空昼夜不睡，把千匹天马养得肉膘肥满。', { wk: { to: [-9.2, 5.4], pose: 'give', face: 'h0' }, h0: { to: [-11, 3.6], pose: 'eat', face: 'wk' }, h1: { to: [-7.2, 3], pose: 'eat', face: 'wk' }, zz: { to: [0, -1], face: 0 }, tb: { to: [9, 2] } }],
     [6, '半月后才知这官儿“未入流”，是最低最小的。悟空大怒，推倒公案，打出南天门。', { wk: { to: [12, 9], mp: 'run', pose: 'spin' }, zz: { pose: 'cower' }, ...all(['t0', 't1', 't2', 't3'], { pose: 'cower' }), h0: { pose: 'fight' }, h1: { pose: 'fight' } }],
   ],
 });
@@ -139,7 +139,7 @@ place({
     hall(B, 0, -8, 17, 7, 6.5, { wall: 0xc8402f, roof: 0xe2b44a, col: 0xb8322a, beam: 0x3a6a9a, tiers: 2, door: 0x7a2a22 });
     for (let k = 0; k < 3; k++) B.box(6 - k, .4, 3.4 - k * .6, k % 2 ? 0xe2b44a : 0xf2efe6, 0, k * .4, -1.8, { k: 'stone' });
     B.box(2.2, 2.6, .5, 0xe2b44a, 0, 1.2, -3, { k: 'wash' }); B.box(2.6, .3, .7, 0xb8322a, 0, 3.8, -3);
-    for (const s of [-1, 1]) { for (let k = 0; k < 3; k++) { B.cyl(.4, .45, 6, 0xb8322a, s * (5 + k * 2.6), 0, 1 - k * 1.5); B.tor(.47, .1, GOLD, s * (5 + k * 2.6), 3, 1 - k * 1.5, { r: [R90, 0, 0] }); } B.cyl(.6, .4, 1.1, 0x8a7a4a, s * 3.6, 0, 4); B.sph(.5, 0x8a7a4a, s * 3.6, 1.3, 4, { s: [1, .6, 1] }); P['sm' + s] = O(P, 'sm' + s, mkSmoke(0xdcdad4), s * 3.6, 1.8, 4); P['sm' + s].scale.setScalar(.35); }
+    for (const s of [-1, 1]) { for (let k = 0; k < 3; k++) { B.cyl(.4, .45, 6, 0xb8322a, s * (5 + k * 2.6), 0, 1 - k * 1.5); B.tor(.47, .1, GOLD, s * (5 + k * 2.6), 3, 1 - k * 1.5, { r: [R90, 0, 0] }); } B.cyl(.6, .4, 1.1, 0x8a7a4a, s * 9.5, 0, 7); B.sph(.5, 0x8a7a4a, s * 9.5, 1.3, 7, { s: [1, .6, 1] }); P['sm' + s] = O(P, 'sm' + s, mkSmoke(0xdcdad4), s * 9.5, 1.8, 7); P['sm' + s].scale.setScalar(.35); }
     cloudlet(B, -15, 2, 7, 1.5, 6); cloudlet(B, 16, 4, 3, 1.4, 7);
   },
   cast: {
@@ -190,7 +190,7 @@ place({
     cloudDeck(B, 18);
     for (const [x, z, h, rz] of [[-11, -6, 6, 0], [11, -7, 4, 0], [7, -9, 2.2, 0], [-6, -9, 5, .25]]) { B.cyl(.55, .6, h, 0xb8322a, x, 0, z, { r: [0, 0, rz] }); B.box(1.5, .4, 1.5, 0xe6e1d4, x, 0, z, { k: 'stone' }); }
     B.cyl(.55, .55, 5, 0xb8322a, 9.5, .5, -4, { r: [0, .4, R90] }); B.put(roofG(), 'tile', 0xe2b44a, 2, .2, -9, { s: [4, 2, 2.4], r: [.3, .2, .12] });
-    B.cyl(1.1, 1.1, 1.3, 0xb8322a, -13, .2, 2, { r: [R90, 0, .3] }); for (const s of [-1, 1]) B.cyl(1.12, 1.12, .08, 0xf2ecd8, -13, .85, 2 + s * .66, { r: [R90, 0, .3] });
+    B.cyl(1.1, 1.1, 1.3, 0xb8322a, -14, .2, -4.5, { r: [R90, 0, .3] }); for (const s of [-1, 1]) B.cyl(1.12, 1.12, .08, 0xf2ecd8, -14, .85, -4.5 + s * .66, { r: [R90, 0, .3] });
     for (const [x, z, c] of [[-14, -2, 0xb8322a], [14, -1, 0x3a6a9a], [-9, -10, 0xe2b44a]]) { B.cyl(.07, .07, 5, 0x6a4a36, x, 0, z); B.box(1.6, 1.1, .04, c, x + .85, 3.7, z, { k: 'wash' }); }
     O(P, 'temple', dyn(g => { g.b(2.6, 1.8, 2.2, 0xd8b890, 0, .9, 0); const r = roofG(); g.add(r, 0x76858e, 0, TR(0, 1.8, 0, 2, 1.2, 1.8)); g.b(.7, 1.1, .1, 0x4a3028, 0, .55, 1.12); for (const s of [-1, 1]) g.s(.22, 0xf7f5f0, s * .75, 1.2, 1.12, { s: [1, 1, .3] }); g.c(.06, .06, 4, 0xb3703a, 0, 2, -1.6); g.b(.9, .5, .03, 0xe8bc50, .5, 3.7, -1.6); }, 'plain'), 2.5, 0, 2);
     O(P, 'ring', dyn(g => g.t(.5, .1, 0xf7f7f2, 0, 0, 0), 'plain'), 0, 0, 0);
@@ -198,7 +198,7 @@ place({
     cloudlet(B, 16, 4, 4, 1.5, 11); cloudlet(B, -16, 6, -4, 1.6, 12); cloudlet(B, -7, -2.4, -4.6, 1.2, 13);
   },
   cast: {
-    wk: [SP.wkA(), 2.5, 2], nz: [SP.nz(), -9, 5], el: [SP.el(), -14, 7], dog: [SP.dog(), -15, 9], tw: [SP.tw(), -10, -2], lj: [SP.lj(), -7, -4.5, { y: 4.4 }],
+    wk: [SP.wkA(), 2.5, 2], nz: [SP.nz(), -9, 5], el: [SP.el(), -11.2, 3.6], dog: [SP.dog(), -9.8, 7.2], tw: [SP.tw(), -10, -2], lj: [SP.lj(), -7, -4.5, { y: 4.4 }],
     ...Object.fromEntries(TB6.map((k, i) => [k, [SP.tb(i), i < 3 ? -13 - i : 13 + (i - 3), 2 + (i % 3) * 3]])),
   },
   beats: [

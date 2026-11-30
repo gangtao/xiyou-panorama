@@ -59,7 +59,7 @@ place({
     [5, '悟空到解阳山破儿洞打败如意真仙，取来落胎泉水，才解了这场尴尬。', { wk: { pose: 'give', face: 'ts' }, ts: { pose: 'eat' }, bj: { pose: 'eat' } }],
     [6, '女王见唐僧相貌堂堂，愿以一国之富招他为夫，自己让位做王后。', { nw: { to: [2.6, 3.6], pose: 'talk', face: 'ts' }, n0: { to: [.4, 2.4], pose: 'bow', face: 'ts' }, n1: { to: [4.6, 1.6] }, ts: { to: [6.6, 4.6], pose: 'cower', face: 'nw' }, bj: { pose: 'laugh' } }],
     [6, '悟空定下“假亲脱网”之计：唐僧假意应允，哄女王在关文上用了印，亲自送三个徒弟出城。', { ts: { pose: 'bow', face: 'nw' }, nw: { pose: 'give', face: 'ts' }, wk: { to: [-3, 7], pose: 'idle' }, bj: { to: [-5.4, 8] }, ss: { to: [-4, 5.6] } }],
-    [5, '城外正要脱身，路旁闪出一个女子：“唐御弟，哪里走！”一阵旋风，把唐僧摄去了毒敌山琵琶洞。', { xz: { vis: 1, to: [-1, 5.6], mp: 'run', pose: 'cast', face: 'ts', mv: .5 }, ts: { to: [-12, 3], mp: 'tumble', pose: 'tied', mv: 1 }, nw: { pose: 'cower' } }],
+    [5, '城外正要脱身，路旁闪出一个女子：“唐御弟，哪里走！”一阵旋风，把唐僧摄去了毒敌山琵琶洞。', { xz: { vis: 1, to: [-1, 5.6], mp: 'run', pose: 'cast', face: 'ts', mv: .5 }, ts: { to: [-12, 3], mp: 'tumble', pose: 'tied', mv: 1 }, nw: { to: [2.6, 1.6], pose: 'cower', mv: .3 } }],
     [6, '那是个蝎子精，尾上“倒马毒桩”连如来也吃过亏。悟空头上挨了一下，八戒嘴唇也肿了。', { xz: { to: [-6, 4.6], pose: 'fight', face: 'wk' }, wk: { to: [-1.6, 5.6], pose: 'hurt', face: 'xz' }, bj: { to: [-2.6, 8], pose: 'hurt' }, mr: { vis: 1, to: [2.6, 3], y: 0, mp: 'fly', mv: .95, face: 'xz' } }],
     [5, '悟空请来昴日星官。星官立在山坡上，现出本相——一只双冠子大公鸡，昂头高叫一声。', { mr: { morph: 'ji', face: 'xz' }, ji: { pose: 'cast' }, xz: { pose: 'cower' } }],
     [5, '妖精即时现了原形，是个琵琶大小的蝎子，浑身酥软，死在坡前。', { xz: { morph: 'xb', face: 0 }, xb: { pose: 'lie' }, wk: { pose: 'cheer' }, ts: { to: [-9, 5], pose: 'idle' } }],
@@ -104,10 +104,10 @@ PL.hys.beats[5][1] = PL.hys.beats[4][1];
 
 // 27 小雷音寺
 place({
-  id: 'xlys', name: '小雷音寺', ...gp(16), cam: [29, 19, 0],
+  id: 'xlys', name: '小雷音寺', ...gp(16), cam: [29, 27, 0],
   build(B, P) {
     hall(B, 0, -9, 13, 5.4, 5, { wall: 0xe2b23a, roof: 0xb8862a, col: 0xb8423a, beam: 0x8a3a2a, tiers: 2 }); pagoda(B, -11, -6, 1.8, 4, { wall: 0xe6c46a, roof: 0xb8862a }); pagoda(B, 11, -6, 1.8, 4, { wall: 0xe6c46a, roof: 0xb8862a });
-    gate(B, 0, 10.5, 5, 4.6, { roof: 0xb8862a, col: 0xb8423a }); B.cyl(1.6, 1.8, 1, 0xe6c46a, 0, 0, -2.4, { seg: 10, k: 'stone' });
+    gate(B, 0, 16, 5, 4.6, { roof: 0xb8862a, col: 0xb8423a }); B.cyl(1.6, 1.8, 1, 0xe6c46a, 0, 0, -2.4, { seg: 10, k: 'stone' });
     peak(B, -15, -11, 15, 5, 191, { n: 1 }); peak(B, 15, -11, 16, 5, 192, { n: 1 }); pine(B, -8, 0, 3, 1.3, 81); pine(B, 9, 0, 6, 1.2, 82);
     for (const s of [0, 1]) O(P, 'cy' + s, dyn(g => g.l([[0, 1.6], [.6, 1.6], [.9, 1.3], [1.7, .1], [1.9, 0]], GOLD, 0, 0, 0, { seg: 16 }), 'wash'), 0, 0, 0);
     for (let k = 0; k < 6; k++) { B.sph(.4, 0x5a8a4a, 8 + (k % 3) * 1.4, .3, 6 + (k / 3 | 0) * 1.3, { s: [1, .8, 1] }); } O(P, 'melon', dyn(g => { g.s(.55, 0x4a8a4a, 0, .5, 0, { s: [1, .85, 1] }); for (let k = 0; k < 6; k++) g.t(.55, .03, 0x2a5a2a, 0, .5, 0, { r: [0, k * .52, 0], s: [1, .85, 1] }); }, 'plain'), 7.4, 0, 4.6);
@@ -122,10 +122,10 @@ place({
   },
   beats: [
     [6, '山坳里忽现一座宝刹，钟磬悠扬，山门上写着“小雷音寺”。唐僧见佛就拜，悟空拦也拦不住。', { ts: { to: [1, 3.6], pose: 'kneel', face: 'hm' }, bj: { to: [3.2, 4.6], pose: 'kneel', face: 'hm' }, ss: { to: [-1.2, 4.6], pose: 'kneel', face: 'hm' }, wk: { to: [5, 6], face: 'hm' } }],
-    [6, '莲台上的“佛祖”厉声一喝，半空丢下一副金铙，“当”的一声，把悟空连头带足合在里面。', { hm: { pose: 'cast' }, wk: { pose: 'cower' }, i0: { to: [-1.6, 2.6], mp: 'run', pose: 'fight', face: 'ts' }, i1: { to: [4.6, 3], mp: 'run', pose: 'fight', face: 'bj' } }],
+    [6, '莲台上的“佛祖”厉声一喝，半空丢下一副金铙，“当”的一声，把悟空连头带足合在里面。', { hm: { pose: 'cast' }, wk: { pose: 'cower' }, i0: { to: [-1.6, 2.6], mp: 'run', pose: 'fight', face: 'ts' }, i1: { to: [3.4, 2.2], mp: 'run', pose: 'fight', face: 'bj' } }],
     [6, '亢金龙把角尖钻进铙缝。悟空在龙角上钻个孔儿藏身，这才被带了出来，一棒打碎金铙。', { wk: { vis: 0 }, kj: { vis: 1, to: [7.6, 5.6], y: .4, pose: 'fight', mv: .6, ry: -1.57 }, ts: { pose: 'tied' }, bj: { pose: 'tied' }, ss: { pose: 'tied' } }],
     [6, '黄眉大王解下腰间的旧白布搭包——人种袋，往上一抛，把前来助战的天神一古脑儿装了去。', { wk: { vis: 1, at: [5, 6], pose: 'fight', face: 'hm' }, hm: { to: [0, 2.6], y: 0, pose: 'cast', face: 'kj' }, kj: { to: [1, 3], y: 3, sc: 0, mv: 1 } }],
-    [6, '弥勒佛笑呵呵赶来：那妖是他面前司磬的黄眉童儿。他在山坡变出一片瓜田，叫悟空变作熟瓜。', { ml: { vis: 1, to: [10.6, 5.6], y: 0, mp: 'fly', pose: 'laugh', face: 'wk' }, wk: { to: [7.4, 4.6], sc: 0, mv: 1 }, hm: { pose: 'laugh' } }],
+    [6, '弥勒佛笑呵呵赶来：那妖是他面前司磬的黄眉童儿。他在山坡变出一片瓜田，叫悟空变作熟瓜。', { ml: { vis: 1, to: [11.2, 3.8], y: 0, mp: 'fly', pose: 'laugh', face: 'wk' }, wk: { to: [7.4, 4.6], sc: 0, mv: 1 }, hm: { pose: 'laugh' } }],
     [6, '黄眉口渴讨瓜，张口便啃。悟空趁势滚进肚里，竖蜻蜓、翻筋斗，疼得他满地打滚。', { hm: { to: [5.6, 4.6], mp: 'run', pose: 'hurt', mv: .4, face: 'ml' }, ml: { pose: 'laugh', face: 'hm' } }],
     [5, '弥勒现了本相，收了人种袋。黄眉大王现出原形，仍是那个敲磬的童儿。', { hm: { morph: 'ht', face: 'ml' }, ht: { pose: 'kneel' }, wk: { vis: 1, sc0: 1, at: [3, 6], pose: 'cheer' }, ts: { pose: 'idle' }, bj: { pose: 'cheer' }, ss: { pose: 'idle' } }],
   ],
@@ -266,7 +266,7 @@ place({
     for (let k = 0; k < 5; k++) B.box(15 - k * 1.2, .6, 3.4, 0xf2ead4, 0, k * .6, -3 - k * 1.2, { k: 'stone', uv: [4, .4] });
     hall(B, 0, -12.5, 17, 6.5, 6, { y: 3, wall: 0xd8402f, roof: 0xe2b44a, col: 0xb8322a, beam: 0x3a6a9a, tiers: 2, base: 0 });
     pagoda(B, -12, -8, 2, 5, { wall: 0xf2e2b0, roof: 0xe2b44a }); pagoda(B, 12, -8, 2, 5, { wall: 0xf2e2b0, roof: 0xe2b44a });
-    for (const s of [-1, 1]) { B.cyl(.4, .46, 6, 0xf2ead4, s * 6, 0, 3, { k: 'stone' }); B.sph(.6, GOLD, s * 6, 6.4, 3); }
+    for (const s of [-1, 1]) { B.cyl(.4, .46, 6, 0xf2ead4, s * 16, 0, 8.5, { k: 'stone' }); B.sph(.6, GOLD, s * 16, 6.4, 8.5); }
     B.cyl(.3, .3, 7, 0x8a6a42, 22, .9, 5.6, { r: [0, 0, R90], k: 'bark' });
     O(P, 'boat', dyn(g => { g.l([[0, 0], [1.1, 0], [1.5, .5], [1.6, .9]], 0x9a7a52, 0, 0, 0, { seg: 10, s: [1, 1, 2.2] }); g.c(1.0, 1.0, .05, 0x141216, 0, .08, 0, { s: [1, 1, 2.1] }); }, 'wash'), 22, -.9, 9);
     O(P, 'body', dyn(g => { g.s(.5, 0xeadfae, 0, .2, 0, { s: [1, .5, 1.6] }); g.s(.4, 0xf6dcc4, 0, .25, 1); }, 'plain'), 22, -.6, 9);

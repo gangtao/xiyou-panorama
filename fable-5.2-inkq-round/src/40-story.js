@@ -1,11 +1,13 @@
 // ============ 情节引擎 ============
+let SIMQ = false; // 预演走位时不摆姿势，省时间
 const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 const FIGHTY = new Set(['fight', 'spin', 'fan', 'cast', 'chop']);
 function mkPuff() { const m = dyn(g => { for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; g.s(.55, k % 2 ? 0xf4f2ec : 0xdcdad4, Math.sin(a) * .7, .9 + (k % 3) * .5, Math.cos(a) * .7, { w: 8, h: 6 }); } g.s(.8, 0xf4f2ec, 0, 1.2, 0, { w: 8, h: 6 }); }, 'glow'); m.castShadow = false; m.visible = false; return m; }
 function initPlace(P, parent, batch) {
   P.group = new Group(); P.group.position.set(P.x, P.y, P.z); P.group.rotation.y = P.rot || 0; parent.add(P.group); P.group.updateMatrixWorld();
   P.o = {}; P.a = {}; P.list = [];
-  const B = Builder(batch, new M4().makeTranslation(P.x, P.y, P.z).multiply(new M4().makeRotationY(P.rot || 0)));
+  const PM = new M4().makeTranslation(P.x, P.y, P.z).multiply(new M4().makeRotationY(P.rot || 0)); P.invM = PM.clone().invert();
+  const B = Builder(batch, PM);
   if (P.build) P.build(B, P);
   let n = 0;
   for (const k in P.cast) {
@@ -48,7 +50,7 @@ function updatePlace(P, dt, t, cam) {
     }
     if (tyaw != null) a.yaw += angDiff(tyaw, a.yaw) * Math.min(1, dt * 9);
     const sc = a.bs * a.k, vis = a.vis && sc > .02; a.root.visible = vis;
-    if (vis) { a.root.position.set(a.x, a.y, a.z); a.root.rotation.y = a.yaw + a.spin; a.root.scale.setScalar(sc); poseActor(a, pose, t); }
+    if (vis) { const fl = a.opt.clip ? 0 : floorAt(P, a.x, a.z); a.fl = a.fl === undefined || dt > .5 ? fl : a.fl + (fl - a.fl) * Math.min(1, dt * 12); a.root.position.set(a.x, a.y + a.fl, a.z); a.root.rotation.y = a.yaw + a.spin; a.root.scale.setScalar(sc); if (!SIMQ) poseActor(a, pose, t); }
   }
   if (P.tick) P.tick(P, P.bi, u, t, P.bt);
 }

@@ -74,12 +74,27 @@ float a=.30+.3*smoothstep(.5,.75,n)+.25*smoothstep(-1.5,0.,wp.y);gl_FragColor=ve
   for (const s of [-1, 1]) { const pm = new Mesh(new THREE.PlaneGeometry(L, 19), wm2); pm.position.set((a[0] + b[0]) / 2 + Math.cos(ang) * s * SEAHOLE.w, -9.5, (a[1] + b[1]) / 2 - Math.sin(ang) * s * SEAHOLE.w); pm.rotation.y = ang - PI / 2; pm.renderOrder = 6; parent.add(pm); }
 }
 // ---- 景物搭建器 ----
+const AUDIT = /audit/.test(location.search); let REC = null, CUR_P = null, GRP = null;
+// 装饰物分组：一块石头、一棵树、一座散景山算一组；组被剔掉时组里所有零件都不画
+function grpCut(g) { for (; g; g = g.parent) if (g.cut) return true; return false; }
+function decorFn(kind, f) { return function (...a) { const g = { kind, parent: GRP, cut: false, P: CUR_P }; GRP = g; try { return f.apply(this, a); } finally { GRP = g.parent; } }; }
+// 能站上去的台基、台阶（矮的石块）：记成本处局部坐标里的矩形，人物走到上面脚就抬高
+function addFloor(P, base, w, h, d, x, y, z, o) {
+  const s = o && o.s || [1, 1, 1], r = o && o.r || [0, 0, 0]; if (Math.abs(r[0]) > .05 || Math.abs(r[2]) > .05) return;
+  const lm = P.invM.clone().multiply(base).multiply(TR(x, y + h / 2, z, s[0], s[1], s[2], 0, r[1], 0));
+  const top = new V3(0, h / 2, 0).applyMatrix4(lm).y; (P.floors || (P.floors = [])).push({ inv: lm.clone().invert(), hw: w / 2, hd: d ? d / 2 : -1, top });
+}
+function floorAt(P, x, z) {
+  let f = 0; if (P.floors) for (const F of P.floors) { _v.set(x, 0, z).applyMatrix4(F.inv); if ((F.hd < 0 ? Math.hypot(_v.x, _v.z) < F.hw + .22 : Math.abs(_v.x) < F.hw + .22 && Math.abs(_v.z) < F.hd + .22) && F.top > f) f = F.top; }
+  if (!P.sky && !P.sea && !P.deep && !P.noSnap) { const c = Math.cos(P.rot || 0), s = Math.sin(P.rot || 0), g = gh(P.x + x * c + z * s, P.z - x * s + z * c) - P.y; if (g > f) f = g; }
+  return f;
+}
 function Builder(batch, base) {
   const B = {
     batch, base,
-    put(g, key, col, x = 0, y = 0, z = 0, o) { const s = o && o.s || [1, 1, 1], r = o && o.r || [0, 0, 0]; if (o && o.uv) uvScale(g, o.uv[0], o.uv[1]); batch.get(key).add(g, col, 0, TR(x, y, z, s[0], s[1], s[2], r[0], r[1], r[2]).premultiply(base)); return B; },
-    box(w, h, d, col, x = 0, y = 0, z = 0, o) { return B.put(box(w, h, d), o && o.k || 'plain', col, x, y + h / 2, z, o); },
-    cyl(rt, rb, h, col, x = 0, y = 0, z = 0, o) { return B.put(cyl(rt, rb, h, o && o.seg || 10), o && o.k || 'plain', col, x, y + h / 2, z, o); },
+    put(g, key, col, x = 0, y = 0, z = 0, o) { const s = o && o.s || [1, 1, 1], r = o && o.r || [0, 0, 0]; if (o && o.uv) uvScale(g, o.uv[0], o.uv[1]); const m = TR(x, y, z, s[0], s[1], s[2], r[0], r[1], r[2]).premultiply(base); if (REC) REC.push({ g: g.clone(), m: m.clone(), key, grp: GRP }); batch.items.push({ g, key, col, m, grp: GRP, P: CUR_P }); return B; },
+    box(w, h, d, col, x = 0, y = 0, z = 0, o) { const k = o && o.k || 'plain'; if (CUR_P && (k === 'stone' || o && o.floor) && !(o && o.floor === 0) && h <= 1.05 && w >= 1.2 && d >= .5) addFloor(CUR_P, base, w, h, d, x, y, z, o); return B.put(box(w, h, d), k, col, x, y + h / 2, z, o); },
+    cyl(rt, rb, h, col, x = 0, y = 0, z = 0, o) { if (CUR_P && o && (o.k === 'stone' || o.floor) && !o.r && h <= 1.05 && Math.min(rt, rb) >= 1) addFloor(CUR_P, base, Math.min(rt, rb) * 2, h, 0, x, y, z, { round: 1 }); return B.put(cyl(rt, rb, h, o && o.seg || 10), o && o.k || 'plain', col, x, y + h / 2, z, o); },
     sph(r, col, x = 0, y = 0, z = 0, o) { return B.put(sph(r, o && o.w || 10, o && o.h || 7), o && o.k || 'plain', col, x, y, z, o); },
     cone(r, h, col, x = 0, y = 0, z = 0, o) { return B.put(con(r, h, o && o.seg || 8), o && o.k || 'plain', col, x, y + h / 2, z, o); },
     tor(R, r, col, x = 0, y = 0, z = 0, o) { return B.put(tor(R, r, o && o.arc || TAU), o && o.k || 'plain', col, x, y, z, o); },
@@ -139,7 +154,7 @@ function peakOne(B, x, y, z, h, r, seed, o = {}) {
   const np = o.pines ?? Math.round(2 + r * .3); for (let k = 0; k < np; k++) { const a = rr() * TAU, v = .3 + rr() * .62, p = surf(a, v); pine(B, x + p[0] * .92, y + p[1] - .3, z + p[2] * .92, clamp(h * .03 + .35, .6, 1.5) * (.7 + rr() * .6), seed * 17 + k, o.lo); }
   return surf;
 }
-function peak(B, x, z, h, r, seed, o = {}) { const y = o.y ?? (gh(B.base.elements[12] + x, B.base.elements[14] + z) - B.base.elements[13] - 1.2); peakOne(B, x, y, z, h, r, seed, o); const n = o.n ?? 3, rr = RNG(seed * 53 + 1); for (let k = 0; k < n; k++) { const a = rr() * TAU, d = r * (.55 + rr() * .5); peakOne(B, x + Math.sin(a) * d, y, z + Math.cos(a) * d, h * (.35 + rr() * .4), r * (.45 + rr() * .3), seed * 7 + k + 1, Object.assign({}, o, { pines: 1, moss: 5 })); } }
+function peak(B, x, z, h, r, seed, o = {}) { const y = o.y ?? (gh(B.base.elements[12] + x, B.base.elements[14] + z) - B.base.elements[13] - 1.2); peakOne(B, x, y, z, h, r, seed, o); const n = o.n ?? 3, rr = RNG(seed * 53 + 1); for (let k = 0; k < n; k++) { const a = rr() * TAU, d = r * (.55 + rr() * .5); SATPEAK(B, x + Math.sin(a) * d, y, z + Math.cos(a) * d, h * (.35 + rr() * .4), r * (.45 + rr() * .3), seed * 7 + k + 1, Object.assign({}, o, { pines: 1, moss: 5 })); } }
 function cloudDeck(B, r, o = {}) { B.cyl(r * .94, r * .8, 1.4, o.col ?? 0xfdfcf8, 0, -1.4, 0, { k: 'cloud', seg: 22 }); const n = Math.round(r * 1.5), rr = RNG(r * 91 | 0); for (let k = 0; k < n; k++) { const a = k / n * TAU, s = r * .17 + rr() * r * .1; B.sph(s, 0xffffff, Math.sin(a) * r * .95, -.7 - rr() * .5, Math.cos(a) * r * .95, { s: [1.25, .6, 1.25], k: 'cloud', w: 9, h: 6 }); } for (let k = 0; k < n * .6; k++) { const a = rr() * TAU, d = rr() * r * .75; B.sph(r * .28, 0xf4f3ee, Math.sin(a) * d, -2.2 - rr(), Math.cos(a) * d, { s: [1.3, .55, 1.3], k: 'cloud', w: 9, h: 6 }); } }
 // 祥云小朵
 function cloudlet(B, x, y, z, s = 1, seed = 1) { const rr = RNG(seed); for (let k = 0; k < 5; k++) B.sph(s * (.9 + rr() * .5), 0xffffff, x + (k - 2) * s * 1.1, y + rr() * s * .4, z + (rr() - .5) * s, { s: [1.3, .55, 1], k: 'cloud', w: 8, h: 5 }); }
@@ -149,3 +164,5 @@ function dyn(fn, key = 'plain') { const g = new GB(true); fn(g); return g.mesh(k
 const FLAMES = [];
 function flame(parent, x, y, z, s = 1, col = 0xe8662a) { const m = dyn(g => { g.k(.5, 1.6, col, 0, .8, 0, { seg: 6 }); g.k(.3, 1.0, 0xf2c04a, .12, .55, .1, { seg: 5 }); g.k(.28, .9, 0xd8402c, -.3, .5, -.1, { seg: 5 }); }, 'glow'); m.castShadow = false; m.position.set(x, y, z); m.userData.s = s; m.userData.ph = x * 3.1 + z * 1.7; m.scale.setScalar(s); parent.add(m); FLAMES.push(m); return m; }
 function tickFlames(t) { for (const m of FLAMES) { if (!m.visible) continue; const s = m.userData.s * (m.userData.k ?? 1), ph = m.userData.ph; m.scale.set(s * (1 + Math.sin(t * 9 + ph) * .12), s * (1 + Math.sin(t * 7 + ph * 1.3) * .28), s * (1 + Math.cos(t * 8 + ph) * .12)); m.rotation.y = t * 2 + ph; } }
+const SATPEAK = decorFn('sat', (...a) => peakOne(...a));
+{ rock = decorFn('rock', rock); cloudlet = decorFn('cloud', cloudlet); pine = decorFn('pine', pine); tree = decorFn('tree', tree); peak = decorFn('peak', peak); }

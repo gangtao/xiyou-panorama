@@ -1,0 +1,8773 @@
+[
+ {
+  "id": "hgs",
+  "name": "花果山",
+  "samples": 130,
+  "items": [
+   {
+    "type": "遮挡",
+    "actor": "sh",
+    "name": "石猴",
+    "beats": [
+     3,
+     5
+    ],
+    "n": 10,
+    "piece": {
+     "owner": "hgs",
+     "key": "peak",
+     "loc": [
+      -0.1,
+      17.7,
+      -13.1
+     ],
+     "r": 23.6
+    },
+    "ex": {
+     "at": [
+      0.4,
+      -3.6
+     ]
+    },
+    "frac": 0.08
+   },
+   {
+    "type": "遮挡",
+    "actor": "sh",
+    "name": "石猴",
+    "beats": [
+     1
+    ],
+    "n": 7,
+    "piece": {
+     "owner": "hgs",
+     "key": "dyn",
+     "name": "glow",
+     "loc": [
+      8,
+      1.7,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      8,
+      4
+     ]
+    },
+    "frac": 0.05
+   },
+   {
+    "type": "穿景",
+    "actor": "sh",
+    "name": "石猴",
+    "beats": [
+     3,
+     5
+    ],
+    "n": 3,
+    "piece": {
+     "owner": "hgs",
+     "key": "peak",
+     "loc": [
+      -0.1,
+      17.7,
+      -13.1
+     ],
+     "r": 23.6
+    },
+    "ex": {
+     "at": [
+      0.7,
+      -2
+     ],
+     "y": 1.1
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "穿景",
+    "actor": "sh",
+    "name": "石猴",
+    "beats": [
+     3,
+     5
+    ],
+    "n": 3,
+    "piece": {
+     "owner": "hgs",
+     "key": "dyn",
+     "name": "fall",
+     "loc": [
+      0,
+      8.6,
+      -4.6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.4,
+      -3.6
+     ],
+     "y": 1.4
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "穿景",
+    "actor": "sh",
+    "name": "石猴",
+    "beats": [
+     6
+    ],
+    "n": 3,
+    "piece": {
+     "owner": "hgs",
+     "key": "rock",
+     "loc": [
+      0,
+      0.5,
+      2.2
+     ],
+     "r": 1.5
+    },
+    "ex": {
+     "at": [
+      1.4,
+      2.6
+     ],
+     "y": 0.4
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "穿景",
+    "actor": "sh",
+    "name": "石猴",
+    "beats": [
+     2
+    ],
+    "n": 2,
+    "piece": {
+     "owner": "hgs",
+     "key": "dyn",
+     "name": "st0",
+     "loc": [
+      6.4,
+      1.1,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      7.9,
+      4
+     ],
+     "y": 0
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "穿景",
+    "actor": "sh",
+    "name": "石猴",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hgs",
+     "key": "dyn",
+     "name": "st1",
+     "loc": [
+      9.6,
+      1.1,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      8,
+      4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "dhlg",
+  "name": "东海龙宫",
+  "samples": 136,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "f3",
+    "name": "游鱼",
+    "beats": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "n": 113,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.25,
+      1.06
+     ]
+    },
+    "frac": 0.83
+   },
+   {
+    "type": "出画",
+    "actor": "f6",
+    "name": "游鱼",
+    "beats": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "n": 80,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.62,
+      0.88
+     ]
+    },
+    "frac": 0.59
+   },
+   {
+    "type": "出画",
+    "actor": "f5",
+    "name": "游鱼",
+    "beats": [
+     1,
+     3,
+     4,
+     5
+    ],
+    "n": 47,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.97,
+      0.03
+     ]
+    },
+    "frac": 0.35
+   },
+   {
+    "type": "出画",
+    "actor": "f4",
+    "name": "游鱼",
+    "beats": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "n": 26,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.01,
+      0.29
+     ]
+    },
+    "frac": 0.19
+   },
+   {
+    "type": "穿景",
+    "actor": "f3",
+    "name": "游鱼",
+    "beats": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "n": 24,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      11.2,
+      -8
+     ],
+     "r": 9.2
+    },
+    "ex": {
+     "at": [
+      -4.5,
+      -6.5
+     ],
+     "y": 8.3
+    },
+    "frac": 0.18
+   },
+   {
+    "type": "遮挡",
+    "actor": "f3",
+    "name": "游鱼",
+    "beats": [
+     0,
+     2,
+     3,
+     4,
+     6
+    ],
+    "n": 22,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      11.2,
+      -8
+     ],
+     "r": 9.2
+    },
+    "ex": {
+     "at": [
+      -3.6,
+      -6.9
+     ]
+    },
+    "frac": 0.16
+   },
+   {
+    "type": "遮挡",
+    "actor": "f0",
+    "name": "游鱼",
+    "beats": [
+     1,
+     4
+    ],
+    "n": 17,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      7.6,
+      -8
+     ],
+     "r": 13.7
+    },
+    "ex": {
+     "at": [
+      -7.2,
+      -6
+     ]
+    },
+    "frac": 0.13
+   },
+   {
+    "type": "穿景",
+    "actor": "f4",
+    "name": "游鱼",
+    "beats": [
+     1,
+     3,
+     5
+    ],
+    "n": 16,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      7.6,
+      -8
+     ],
+     "r": 13.7
+    },
+    "ex": {
+     "at": [
+      -3.6,
+      -2.9
+     ],
+     "y": 4.5
+    },
+    "frac": 0.12
+   },
+   {
+    "type": "穿景",
+    "actor": "f0",
+    "name": "游鱼",
+    "beats": [
+     1,
+     4
+    ],
+    "n": 14,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      7.6,
+      -8
+     ],
+     "r": 13.7
+    },
+    "ex": {
+     "at": [
+      -7.2,
+      -6
+     ],
+     "y": 4
+    },
+    "frac": 0.1
+   },
+   {
+    "type": "穿景",
+    "actor": "f3",
+    "name": "游鱼",
+    "beats": [
+     0,
+     4,
+     6
+    ],
+    "n": 12,
+    "piece": {
+     "owner": "dhlg",
+     "key": "wash",
+     "loc": [
+      0,
+      8.5,
+      -8
+     ],
+     "r": 4.5
+    },
+    "ex": {
+     "at": [
+      -3.6,
+      -6.9
+     ],
+     "y": 8.4
+    },
+    "frac": 0.09
+   },
+   {
+    "type": "穿景",
+    "actor": "f4",
+    "name": "游鱼",
+    "beats": [
+     1,
+     3,
+     5
+    ],
+    "n": 12,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      3.2,
+      -8
+     ],
+     "r": 7.2
+    },
+    "ex": {
+     "at": [
+      1.9,
+      -5.2
+     ],
+     "y": 4.5
+    },
+    "frac": 0.09
+   },
+   {
+    "type": "遮挡",
+    "actor": "f4",
+    "name": "游鱼",
+    "beats": [
+     3,
+     5
+    ],
+    "n": 10,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      7.6,
+      -8
+     ],
+     "r": 13.7
+    },
+    "ex": {
+     "at": [
+      0.5,
+      -5
+     ]
+    },
+    "frac": 0.07
+   },
+   {
+    "type": "出画",
+    "actor": "wk",
+    "name": "美猴王",
+    "beats": [
+     0
+    ],
+    "n": 8,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.66,
+      -1.61
+     ]
+    },
+    "frac": 0.06
+   },
+   {
+    "type": "穿景",
+    "actor": "f5",
+    "name": "游鱼",
+    "beats": [
+     0,
+     2,
+     4,
+     5
+    ],
+    "n": 8,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      7.6,
+      -8
+     ],
+     "r": 13.7
+    },
+    "ex": {
+     "at": [
+      6.2,
+      -3
+     ],
+     "y": 5.4
+    },
+    "frac": 0.06
+   },
+   {
+    "type": "穿景",
+    "actor": "f0",
+    "name": "游鱼",
+    "beats": [
+     1,
+     4
+    ],
+    "n": 8,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      3.2,
+      -8
+     ],
+     "r": 7.2
+    },
+    "ex": {
+     "at": [
+      -5.7,
+      -5.7
+     ],
+     "y": 4.4
+    },
+    "frac": 0.06
+   },
+   {
+    "type": "出画",
+    "actor": "wa",
+    "name": "孙悟空",
+    "beats": [
+     6
+    ],
+    "n": 8,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.64,
+      -0.99
+     ]
+    },
+    "frac": 0.06
+   },
+   {
+    "type": "遮挡",
+    "actor": "f6",
+    "name": "游鱼",
+    "beats": [
+     1,
+     3,
+     5
+    ],
+    "n": 7,
+    "piece": {
+     "owner": "dhlg",
+     "key": "wash",
+     "loc": [
+      0,
+      8.5,
+      -8
+     ],
+     "r": 4.5
+    },
+    "ex": {
+     "at": [
+      1.6,
+      -7.3
+     ]
+    },
+    "frac": 0.05
+   },
+   {
+    "type": "穿景",
+    "actor": "f1",
+    "name": "游鱼",
+    "beats": [
+     2,
+     4
+    ],
+    "n": 7,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      7.6,
+      -8
+     ],
+     "r": 13.7
+    },
+    "ex": {
+     "at": [
+      -7.7,
+      -3.2
+     ],
+     "y": 5.9
+    },
+    "frac": 0.05
+   },
+   {
+    "type": "穿景",
+    "actor": "f0",
+    "name": "游鱼",
+    "beats": [
+     0,
+     1,
+     3,
+     4
+    ],
+    "n": 6,
+    "piece": {
+     "owner": "dhlg",
+     "key": "wash",
+     "loc": [
+      -11,
+      5,
+      -6
+     ],
+     "r": 1.5
+    },
+    "ex": {
+     "at": [
+      -11.1,
+      -5.3
+     ],
+     "y": 3.4
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "出画",
+    "actor": "f0",
+    "name": "游鱼",
+    "beats": [
+     0
+    ],
+    "n": 4,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.9,
+      0.37
+     ]
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "穿景",
+    "actor": "f0",
+    "name": "游鱼",
+    "beats": [
+     0,
+     4,
+     6
+    ],
+    "n": 4,
+    "piece": {
+     "owner": "dhlg",
+     "key": "tile",
+     "loc": [
+      -11,
+      6.2,
+      -6
+     ],
+     "r": 2.4
+    },
+    "ex": {
+     "at": [
+      -12.5,
+      -4.4
+     ],
+     "y": 3.9
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "遮挡",
+    "actor": "f3",
+    "name": "游鱼",
+    "beats": [
+     1
+    ],
+    "n": 4,
+    "piece": {
+     "owner": "dhlg",
+     "key": "dyn",
+     "name": "needle",
+     "loc": [
+      8.5,
+      0.7,
+      -1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      8.7,
+      -1.6
+     ]
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "穿景",
+    "actor": "f6",
+    "name": "游鱼",
+    "beats": [
+     3,
+     4,
+     5
+    ],
+    "n": 4,
+    "piece": {
+     "owner": "dhlg",
+     "key": "wash",
+     "loc": [
+      0,
+      8.5,
+      -8
+     ],
+     "r": 4.5
+    },
+    "ex": {
+     "at": [
+      3.8,
+      -8.5
+     ],
+     "y": 7.5
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "穿景",
+    "actor": "f4",
+    "name": "游鱼",
+    "beats": [
+     1,
+     3,
+     5
+    ],
+    "n": 3,
+    "piece": {
+     "owner": "dhlg",
+     "key": "plain",
+     "loc": [
+      0,
+      5.5,
+      -4.8
+     ],
+     "r": 6.2
+    },
+    "ex": {
+     "at": [
+      0.6,
+      -5
+     ],
+     "y": 4.6
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "穿景",
+    "actor": "f0",
+    "name": "游鱼",
+    "beats": [
+     1,
+     4
+    ],
+    "n": 3,
+    "piece": {
+     "owner": "dhlg",
+     "key": "plain",
+     "loc": [
+      0,
+      5.5,
+      -4.8
+     ],
+     "r": 6.2
+    },
+    "ex": {
+     "at": [
+      -4.1,
+      -4.9
+     ],
+     "y": 4.6
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "穿景",
+    "actor": "f4",
+    "name": "游鱼",
+    "beats": [
+     1,
+     3,
+     5
+    ],
+    "n": 3,
+    "piece": {
+     "owner": "dhlg",
+     "key": "tile",
+     "loc": [
+      11,
+      6.2,
+      -6
+     ],
+     "r": 2.4
+    },
+    "ex": {
+     "at": [
+      9.7,
+      -4.2
+     ],
+     "y": 3.8
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "遮挡",
+    "actor": "f6",
+    "name": "游鱼",
+    "beats": [
+     0,
+     1
+    ],
+    "n": 2,
+    "piece": {
+     "owner": "dhlg",
+     "key": "dyn",
+     "name": "needle",
+     "loc": [
+      8.5,
+      0.7,
+      -1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      11.2,
+      -9.6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "f5",
+    "name": "游鱼",
+    "beats": [
+     0,
+     2
+    ],
+    "n": 2,
+    "piece": {
+     "owner": "dhlg",
+     "key": "dyn",
+     "name": "needle",
+     "loc": [
+      8.5,
+      0.7,
+      -1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      9.5,
+      -2.8
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "xia",
+    "name": "虾兵",
+    "beats": [
+     1,
+     2
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "with": "ln",
+     "d": 0.53
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "f3",
+    "name": "游鱼",
+    "beats": [
+     1
+    ],
+    "n": 2,
+    "piece": {
+     "owner": "dhlg",
+     "key": "dyn",
+     "name": "needle",
+     "loc": [
+      8.5,
+      0.7,
+      -1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      8.3,
+      -1
+     ],
+     "y": 8.4
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "f6",
+    "name": "游鱼",
+    "beats": [
+     3,
+     4
+    ],
+    "n": 2,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      11.2,
+      -8
+     ],
+     "r": 9.2
+    },
+    "ex": {
+     "at": [
+      5.5,
+      -9
+     ],
+     "y": 7.6
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "出画",
+    "actor": "f2",
+    "name": "游鱼",
+    "beats": [
+     4
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.91,
+      0.65
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "f6",
+    "name": "游鱼",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "dhlg",
+     "key": "crystal",
+     "loc": [
+      0,
+      7.6,
+      -8
+     ],
+     "r": 13.7
+    },
+    "ex": {
+     "at": [
+      1.6,
+      -7.3
+     ],
+     "y": 6.7
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "f4",
+    "name": "游鱼",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "dhlg",
+     "key": "dyn",
+     "name": "needle",
+     "loc": [
+      8.5,
+      0.7,
+      -1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      9.7,
+      -4.2
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "lw",
+    "name": "东海龙王",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "xia",
+     "d": 0.63
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "f0",
+    "name": "游鱼",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "dhlg",
+     "key": "plain",
+     "loc": [
+      -11,
+      4.7,
+      -6
+     ],
+     "r": 1.1
+    },
+    "ex": {
+     "at": [
+      -11.1,
+      -5.4
+     ],
+     "y": 3.9
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "f0",
+    "name": "游鱼",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "dhlg",
+     "key": "tile",
+     "loc": [
+      -11,
+      6.2,
+      -6
+     ],
+     "r": 2.4
+    },
+    "ex": {
+     "at": [
+      -10.6,
+      -5.5
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "wk",
+    "name": "美猴王",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "dhlg",
+     "key": "stone",
+     "loc": [
+      8.5,
+      0.3,
+      -1
+     ],
+     "r": 3
+    },
+    "ex": {
+     "at": [
+      6.8,
+      1.3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "df",
+  "name": "地府",
+  "samples": 100,
+  "items": [
+   {
+    "type": "穿景",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "df",
+     "key": "stone",
+     "loc": [
+      7,
+      0.4,
+      5.5
+     ],
+     "r": 0.9
+    },
+    "ex": {
+     "at": [
+      6.9,
+      5.8
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "df",
+     "key": "stone",
+     "loc": [
+      7,
+      0.5,
+      6.8
+     ],
+     "r": 0.9
+    },
+    "ex": {
+     "at": [
+      8,
+      6.4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "wb",
+    "name": "黑无常",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "df",
+     "key": "plain",
+     "loc": [
+      12,
+      0.8,
+      4
+     ],
+     "r": 0.8
+    },
+    "ex": {
+     "at": [
+      12.1,
+      3.6
+     ]
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "tg",
+  "name": "天宫",
+  "samples": 100,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     0,
+     4
+    ],
+    "n": 9,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1,
+      -0.41
+     ]
+    },
+    "frac": 0.09
+   }
+  ]
+ },
+ {
+  "id": "lxbd",
+  "name": "凌霄宝殿",
+  "samples": 93,
+  "items": []
+ },
+ {
+  "id": "pty",
+  "name": "蟠桃园",
+  "samples": 123,
+  "items": [
+   {
+    "type": "人叠人",
+    "actor": "f1",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 7,
+    "piece": null,
+    "ex": {
+     "with": "f2",
+     "d": 0.4
+    },
+    "frac": 0.06
+   },
+   {
+    "type": "人叠人",
+    "actor": "f3",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 7,
+    "piece": null,
+    "ex": {
+     "with": "f4",
+     "d": 0.4
+    },
+    "frac": 0.06
+   },
+   {
+    "type": "人叠人",
+    "actor": "f5",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 7,
+    "piece": null,
+    "ex": {
+     "with": "f6",
+     "d": 0.4
+    },
+    "frac": 0.06
+   },
+   {
+    "type": "遮挡",
+    "actor": "f0",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 5,
+    "piece": {
+     "owner": "pty",
+     "key": "cloud",
+     "loc": [
+      -13.4,
+      -0.9,
+      9.2
+     ],
+     "r": 5.1
+    },
+    "ex": {
+     "at": [
+      -14,
+      8
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "遮挡",
+    "actor": "f1",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 5,
+    "piece": {
+     "owner": "pty",
+     "key": "cloud",
+     "loc": [
+      -13.4,
+      -0.9,
+      9.2
+     ],
+     "r": 5.1
+    },
+    "ex": {
+     "at": [
+      -14,
+      8.4
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "遮挡",
+    "actor": "f2",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 5,
+    "piece": {
+     "owner": "pty",
+     "key": "cloud",
+     "loc": [
+      -13.4,
+      -0.9,
+      9.2
+     ],
+     "r": 5.1
+    },
+    "ex": {
+     "at": [
+      -14,
+      8.8
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "遮挡",
+    "actor": "f3",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 5,
+    "piece": {
+     "owner": "pty",
+     "key": "cloud",
+     "loc": [
+      -13.4,
+      -0.9,
+      9.2
+     ],
+     "r": 5.1
+    },
+    "ex": {
+     "at": [
+      -14,
+      9.2
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "人叠人",
+    "actor": "f0",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 5,
+    "piece": null,
+    "ex": {
+     "with": "f1",
+     "d": 0.4
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "人叠人",
+    "actor": "f2",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 5,
+    "piece": null,
+    "ex": {
+     "with": "f3",
+     "d": 0.4
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "人叠人",
+    "actor": "f4",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 5,
+    "piece": null,
+    "ex": {
+     "with": "f5",
+     "d": 0.4
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "遮挡",
+    "actor": "f4",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 4,
+    "piece": {
+     "owner": "pty",
+     "key": "cloud",
+     "loc": [
+      -13.4,
+      -0.9,
+      9.2
+     ],
+     "r": 5.1
+    },
+    "ex": {
+     "at": [
+      -14,
+      9.6
+     ]
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "遮挡",
+    "actor": "f5",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 4,
+    "piece": {
+     "owner": "pty",
+     "key": "cloud",
+     "loc": [
+      -13.4,
+      -0.9,
+      9.2
+     ],
+     "r": 5.1
+    },
+    "ex": {
+     "at": [
+      -14,
+      10
+     ]
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "出画",
+    "actor": "f1",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.93,
+      -0.38
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "f2",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.95,
+      -0.4
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "f3",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.96,
+      -0.43
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "f4",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.98,
+      -0.45
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "f5",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1,
+      -0.47
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "f6",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.01,
+      -0.5
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "f0",
+    "name": "仙女",
+    "beats": [
+     3
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.92,
+      -0.36
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "人叠人",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     0
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "td",
+     "d": 0.3
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "dntg",
+  "name": "大闹天宫",
+  "samples": 126,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "t5",
+    "name": "天兵",
+    "beats": [
+     0
+    ],
+    "n": 8,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.25,
+      -0.5
+     ]
+    },
+    "frac": 0.06
+   },
+   {
+    "type": "遮挡",
+    "actor": "t2",
+    "name": "天兵",
+    "beats": [
+     0
+    ],
+    "n": 6,
+    "piece": {
+     "owner": "dntg",
+     "key": "cloud",
+     "loc": [
+      -13.9,
+      -0.9,
+      10.2
+     ],
+     "r": 6.2
+    },
+    "ex": {
+     "at": [
+      -14.9,
+      8
+     ]
+    },
+    "frac": 0.05
+   },
+   {
+    "type": "出画",
+    "actor": "t4",
+    "name": "天兵",
+    "beats": [
+     0
+    ],
+    "n": 5,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.03,
+      -0.33
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "出画",
+    "actor": "t2",
+    "name": "天兵",
+    "beats": [
+     0
+    ],
+    "n": 4,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.04,
+      -0.5
+     ]
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "人叠人",
+    "actor": "el",
+    "name": "二郎神",
+    "beats": [
+     0
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "with": "t1",
+     "d": 0.44
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "人叠人",
+    "actor": "dog",
+    "name": "哮天犬",
+    "beats": [
+     2
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "with": "t2",
+     "d": 0.14
+    },
+    "frac": 0.02
+   }
+  ]
+ },
+ {
+  "id": "dsg",
+  "name": "兜率宫",
+  "samples": 103,
+  "items": [
+   {
+    "type": "遮挡",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     1,
+     3
+    ],
+    "n": 4,
+    "piece": {
+     "owner": "dsg",
+     "key": "dyn",
+     "name": "fur",
+     "loc": [
+      0,
+      0.3,
+      1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.3,
+      1.8
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "穿景",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "dsg",
+     "key": "dyn",
+     "name": "fur",
+     "loc": [
+      -0.1,
+      0.3,
+      1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.4,
+      1.9
+     ],
+     "y": 1.2
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "pts",
+  "name": "普陀山",
+  "samples": 116,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     2,
+     5
+    ],
+    "n": 14,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.61,
+      0.94
+     ]
+    },
+    "frac": 0.12
+   },
+   {
+    "type": "出画",
+    "actor": "g2",
+    "name": "观音菩萨",
+    "beats": [
+     5
+    ],
+    "n": 4,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.95,
+      0.9
+     ]
+    },
+    "frac": 0.03
+   }
+  ]
+ },
+ {
+  "id": "ca",
+  "name": "长安",
+  "samples": 120,
+  "items": [
+   {
+    "type": "人叠人",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     5
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "with": "p0",
+     "d": 0.55
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "人叠人",
+    "actor": "p0",
+    "name": "百姓",
+    "beats": [
+     2
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "with": "ls",
+     "d": 0.14
+    },
+    "frac": 0.02
+   }
+  ]
+ },
+ {
+  "id": "wxs",
+  "name": "五行山",
+  "samples": 133,
+  "items": [
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wxs",
+     "key": "dyn",
+     "name": "seal",
+     "loc": [
+      0,
+      6.9,
+      -2.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0,
+      -2.9
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wxs",
+     "key": "dyn",
+     "name": "seal",
+     "loc": [
+      0,
+      7.7,
+      -2.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0,
+      -3
+     ]
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "ycj",
+  "name": "鹰愁涧",
+  "samples": 113,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "gy",
+    "name": "观音菩萨",
+    "beats": [
+     3
+    ],
+    "n": 5,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.76,
+      1.08
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "人叠人",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     5
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "with": "bm",
+     "d": 0.51
+    },
+    "frac": 0.02
+   }
+  ]
+ },
+ {
+  "id": "hfs",
+  "name": "黑风山",
+  "samples": 153,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n": 71,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.9,
+      -0.59
+     ]
+    },
+    "frac": 0.46
+   },
+   {
+    "type": "出画",
+    "actor": "gy",
+    "name": "观音菩萨",
+    "beats": [
+     5
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.68,
+      0.95
+     ]
+    },
+    "frac": 0.02
+   }
+  ]
+ },
+ {
+  "id": "ghg",
+  "name": "广寒宫",
+  "samples": 100,
+  "items": [
+   {
+    "type": "遮挡",
+    "actor": "pig",
+    "name": "小猪",
+    "beats": [
+     4
+    ],
+    "n": 5,
+    "piece": {
+     "owner": "ghg",
+     "key": "cloud",
+     "loc": [
+      7.3,
+      -0.9,
+      12.2
+     ],
+     "r": 3.5
+    },
+    "ex": {
+     "at": [
+      7.1,
+      6.4
+     ]
+    },
+    "frac": 0.05
+   },
+   {
+    "type": "遮挡",
+    "actor": "pig",
+    "name": "小猪",
+    "beats": [
+     4
+    ],
+    "n": 4,
+    "piece": {
+     "owner": "ghg",
+     "key": "cloud",
+     "loc": [
+      0,
+      -0.7,
+      0
+     ],
+     "r": 14.1
+    },
+    "ex": {
+     "at": [
+      4.4,
+      4.5
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "出画",
+    "actor": "t1",
+    "name": "纠察灵官",
+    "beats": [
+     2
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.95,
+      -0.53
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "pig",
+    "name": "小猪",
+    "beats": [
+     4
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.42,
+      -0.96
+     ]
+    },
+    "frac": 0.02
+   }
+  ]
+ },
+ {
+  "id": "glz",
+  "name": "高老庄",
+  "samples": 146,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "hs",
+    "name": "白龙马",
+    "beats": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "n": 146,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.17,
+      -0.66
+     ]
+    },
+    "frac": 1
+   },
+   {
+    "type": "出画",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 8,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.31,
+      -0.5
+     ]
+    },
+    "frac": 0.05
+   },
+   {
+    "type": "出画",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     0
+    ],
+    "n": 6,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.16,
+      -0.51
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "穿景",
+    "actor": "hs",
+    "name": "白龙马",
+    "beats": [
+     0
+    ],
+    "n": 3,
+    "piece": {
+     "owner": "glz",
+     "key": "plain",
+     "loc": [
+      -9.2,
+      0.6,
+      10.5
+     ],
+     "r": 5
+    },
+    "ex": {
+     "at": [
+      -12.7,
+      10.7
+     ],
+     "y": 0
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     0
+    ],
+    "n": 3,
+    "piece": {
+     "owner": "glz",
+     "key": "leaf",
+     "loc": [
+      -11,
+      1,
+      6.5
+     ],
+     "r": 1.6
+    },
+    "ex": {
+     "at": [
+      -11.3,
+      7.2
+     ],
+     "y": 0
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     0
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.94,
+      -0.45
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     7
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "with": "bj",
+     "d": 0.28
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "zd",
+    "name": "庄丁",
+    "beats": [
+     0
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "wk",
+     "d": 0.08
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "glz",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      16,
+      0,
+      9.5
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      15,
+      9
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "glz",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      15.9,
+      0,
+      9.4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      14.9,
+      8.9
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "glz",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      15.3,
+      0,
+      8.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      14.3,
+      8.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "glz",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      14.9,
+      0,
+      8.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      13.9,
+      7.7
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "glz",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      13.9,
+      0,
+      7.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      12.9,
+      6.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "glz",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      13.4,
+      0,
+      6.4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      12.4,
+      5.9
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "glz",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      12.3,
+      0,
+      5.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      11.3,
+      4.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "glz",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      11.7,
+      0,
+      4.5
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      10.7,
+      4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "glz",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      10.8,
+      0,
+      3.4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      9.8,
+      2.9
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "glz",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      10.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      9.4,
+      2.5
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "glz",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      10,
+      0,
+      2.5
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      9,
+      2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "hfl",
+  "name": "黄风岭",
+  "samples": 130,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "hs",
+    "name": "白龙马",
+    "beats": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "n": 130,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1,
+      -0.66
+     ]
+    },
+    "frac": 1
+   },
+   {
+    "type": "出画",
+    "actor": "lj",
+    "name": "灵吉菩萨",
+    "beats": [
+     4
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.8,
+      0.95
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "穿景",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     3
+    ],
+    "n": 2,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      4.4,
+      3
+     ],
+     "y": 0
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "遮挡",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      12.4,
+      0,
+      9.4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      11.4,
+      7
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      11.7,
+      0,
+      8.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      11.3,
+      7.1
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      10.9,
+      0,
+      8.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      8.9,
+      6.1
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "hu",
+    "name": "虎先锋",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      9.9,
+      0,
+      7.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      5.5,
+      5.7
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      8.8,
+      0,
+      6.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      11,
+      7.3
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "ts",
+     "d": 0.14
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "hu",
+    "name": "虎先锋",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      7.5,
+      0,
+      4.9
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.1,
+      4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "hu",
+    "name": "虎先锋",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      6.1,
+      0,
+      3.6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      1.8,
+      3.1
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "i0",
+    "name": "小妖",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      6.1,
+      0,
+      3.6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      4.8,
+      -2.2
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "hu",
+    "name": "虎先锋",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      4.7,
+      0,
+      2.4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.5,
+      2.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "i0",
+    "name": "小妖",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      4.7,
+      0,
+      2.4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      4.8,
+      -2.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "i0",
+    "name": "小妖",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      4.7,
+      0,
+      2.4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      4.8,
+      -2.2
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      3.3,
+      0,
+      1.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.3,
+      1.1
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "hf",
+    "name": "黄风怪",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "ts",
+     "d": 0.55
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -5.6,
+      3
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      4.4,
+      3
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "hf",
+    "name": "黄风怪",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.6,
+      3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -1.6,
+      -3.4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "hu",
+    "name": "虎先锋",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -7.6,
+      2.4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "hf",
+    "name": "黄风怪",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.6,
+      3
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "i0",
+    "name": "小妖",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.8,
+      -4.4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "i0",
+    "name": "小妖",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.8,
+      -4.4
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -5.6,
+      3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -1.6,
+      -3.4
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "hu",
+    "name": "虎先锋",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hfl",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.4,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -7.6,
+      2.4
+     ]
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "lsh",
+  "name": "流沙河",
+  "samples": 150,
+  "items": [
+   {
+    "type": "人叠人",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     2,
+     3,
+     5,
+     7
+    ],
+    "n": 11,
+    "piece": null,
+    "ex": {
+     "with": "bj",
+     "d": 0.63
+    },
+    "frac": 0.07
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     5,
+     6
+    ],
+    "n": 7,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      3.4,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.7,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.05
+   },
+   {
+    "type": "出画",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     7
+    ],
+    "n": 6,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.92,
+      -0.29
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 3,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      -3.4,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3.4,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "mz",
+    "name": "惠岸行者",
+    "beats": [
+     3
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.72,
+      0.91
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      3.2,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.2,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      3,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      2.7,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      2.7,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      2.3,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      2.3,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      1.8,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      1.8,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      1.3,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      1.3,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      0.8,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.8,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      0.2,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.2,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      -0.4,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.4,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      -0.9,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.9,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      -1.5,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -1.5,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      -2,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -2,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      -2.4,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -2.4,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      -2.8,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -2.8,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      -3.1,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3.1,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙悟净",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "lsh",
+     "key": "dyn",
+     "name": "boat",
+     "loc": [
+      -3.3,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3.3,
+      2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "wzg",
+  "name": "五庄观",
+  "samples": 136,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "zy",
+    "name": "镇元大仙",
+    "beats": [
+     4
+    ],
+    "n": 5,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.16,
+      -0.58
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "人叠人",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     2
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "with": "ss",
+     "d": 0.31
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "gy",
+    "name": "观音菩萨",
+    "beats": [
+     5
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.73,
+      0.95
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "穿景",
+    "actor": "gy",
+    "name": "观音菩萨",
+    "beats": [
+     5
+    ],
+    "n": 3,
+    "piece": {
+     "owner": "wzg",
+     "key": "dyn",
+     "name": "tree",
+     "loc": [
+      6,
+      0.4,
+      -1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      10.6,
+      1
+     ],
+     "y": 3.7
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "穿景",
+    "actor": "qf",
+    "name": "清风",
+    "beats": [
+     1
+    ],
+    "n": 2,
+    "piece": {
+     "owner": "wzg",
+     "key": "rock",
+     "loc": [
+      -1,
+      0.4,
+      0
+     ],
+     "r": 1
+    },
+    "ex": {
+     "at": [
+      -1.2,
+      -0.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "hs",
+    "name": "白龙马",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "my",
+     "d": 0.52
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "ss",
+    "name": "沙僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "my",
+     "d": 0.26
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "gy",
+    "name": "观音菩萨",
+    "beats": [
+     5
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wzg",
+     "key": "dyn",
+     "name": "tree",
+     "loc": [
+      6,
+      0.4,
+      -1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      10.3,
+      1.6
+     ]
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "bhl",
+  "name": "白虎岭",
+  "samples": 153,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     0,
+     1,
+     2
+    ],
+    "n": 29,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.96,
+      -0.51
+     ]
+    },
+    "frac": 0.19
+   },
+   {
+    "type": "遮挡",
+    "actor": "c1",
+    "name": "村姑",
+    "beats": [
+     1,
+     2
+    ],
+    "n": 8,
+    "piece": {
+     "owner": "bhl",
+     "key": "rock",
+     "loc": [
+      -9.6,
+      0.8,
+      -2.6
+     ],
+     "r": 1.8
+    },
+    "ex": {
+     "at": [
+      -9.6,
+      -2.6
+     ]
+    },
+    "frac": 0.05
+   },
+   {
+    "type": "出画",
+    "actor": "c2",
+    "name": "老妇人",
+    "beats": [
+     3
+    ],
+    "n": 6,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.08,
+      -0.38
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "出画",
+    "actor": "c3",
+    "name": "老翁",
+    "beats": [
+     4
+    ],
+    "n": 4,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.95,
+      -0.22
+     ]
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "穿景",
+    "actor": "c1",
+    "name": "村姑",
+    "beats": [
+     2
+    ],
+    "n": 2,
+    "piece": {
+     "owner": "bhl",
+     "key": "rock",
+     "loc": [
+      -9.6,
+      0.8,
+      -2.6
+     ],
+     "r": 1.8
+    },
+    "ex": {
+     "at": [
+      -9.6,
+      -2.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     5
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "with": "c2",
+     "d": 0.51
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     7
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "bhl",
+     "key": "dyn",
+     "name": "bn1",
+     "loc": [
+      -3,
+      0,
+      4.6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3.3,
+      3.7
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "pds",
+  "name": "平顶山",
+  "samples": 150,
+  "items": [
+   {
+    "type": "遮挡",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     1
+    ],
+    "n": 7,
+    "piece": {
+     "owner": "pds",
+     "key": "dyn",
+     "name": "mt1",
+     "loc": [
+      8.4,
+      1.2,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      8.4,
+      4.4
+     ]
+    },
+    "frac": 0.05
+   },
+   {
+    "type": "人叠人",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     7
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "with": "ts",
+     "d": 0.68
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "lj",
+    "name": "太上老君",
+    "beats": [
+     6
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.86,
+      0.94
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "i1",
+    "name": "伶俐虫",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "pds",
+     "key": "dyn",
+     "name": "mt0",
+     "loc": [
+      6.9,
+      2.2,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      6.6,
+      -0.6
+     ]
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "hyd",
+  "name": "火云洞",
+  "samples": 143,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "gy",
+    "name": "观音菩萨",
+    "beats": [
+     5,
+     7
+    ],
+    "n": 12,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.14,
+      0.95
+     ]
+    },
+    "frac": 0.08
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      11.5,
+      0,
+      6.6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      11.5,
+      6.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      11.5,
+      0,
+      6.6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      11.5,
+      6.6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      11.2,
+      0,
+      6.4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      11.2,
+      6.4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      11.2,
+      0,
+      6.4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      11.2,
+      6.4
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      10.6,
+      0,
+      5.9
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      10.6,
+      5.9
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      9.8,
+      0,
+      5.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      9.8,
+      5.3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      9.8,
+      0,
+      5.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      9.8,
+      5.3
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      8.7,
+      0,
+      4.5
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      8.7,
+      4.5
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      8.7,
+      0,
+      4.5
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      8.7,
+      4.5
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      7.5,
+      0,
+      3.6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      7.5,
+      3.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      6.2,
+      0,
+      2.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      6.2,
+      2.7
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      6.2,
+      0,
+      2.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      6.2,
+      2.7
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      4.9,
+      0,
+      1.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      4.9,
+      1.7
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      4.9,
+      0,
+      1.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      4.9,
+      1.7
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "hh",
+    "name": "红孩儿",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      3.5,
+      0,
+      0.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      2.8,
+      -0.8
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "hh",
+    "name": "红孩儿",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      3.5,
+      0,
+      0.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      2.8,
+      -0.8
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      3.5,
+      0,
+      0.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.5,
+      0.7
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "hh",
+    "name": "红孩儿",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.2,
+      0,
+      -0.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      1.9,
+      -1.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "hh",
+    "name": "红孩儿",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.2,
+      0,
+      -0.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      1.9,
+      -1.2
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.2,
+      0,
+      -0.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      2.2,
+      -0.3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.2,
+      0,
+      -0.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      2.2,
+      -0.3
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "hh",
+    "name": "红孩儿",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      1,
+      0,
+      -1.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      1.2,
+      -1.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      1,
+      0,
+      -1.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      1,
+      -1.3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      1,
+      0,
+      -1.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      1,
+      -1.3
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "hh",
+    "name": "红孩儿",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "ts",
+     "d": 0.43
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "hh",
+    "name": "红孩儿",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.1,
+      0,
+      -2.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.5,
+      -1.9
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.1,
+      0,
+      -2.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.1,
+      -2.1
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -1.1,
+      0,
+      -2.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -1.1,
+      -2.7
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -1.1,
+      0,
+      -2.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -1.1,
+      -2.7
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -1.7,
+      0,
+      -3.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -1.7,
+      -3.3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -1.7,
+      0,
+      -3.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -1.7,
+      -3.3
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "hh",
+    "name": "红孩儿",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "rain",
+     "loc": [
+      3,
+      -1.5,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0,
+      0.6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "hh",
+    "name": "红孩儿",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "rain",
+     "loc": [
+      3,
+      -1.6,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0,
+      0.6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "hh",
+    "name": "红孩儿",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "hyd",
+     "key": "dyn",
+     "name": "rain",
+     "loc": [
+      3,
+      -1.7,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0,
+      0.6
+     ]
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "ccg",
+  "name": "车迟国",
+  "samples": 170,
+  "items": [
+   {
+    "type": "穿景",
+    "actor": "hl",
+    "name": "虎力大仙",
+    "beats": [
+     2,
+     3
+    ],
+    "n": 3,
+    "piece": {
+     "owner": "ccg",
+     "key": "wash",
+     "loc": [
+      1,
+      2.8,
+      -2.6
+     ],
+     "r": 1.1
+    },
+    "ex": {
+     "at": [
+      0.4,
+      -1.7
+     ],
+     "y": 2.4
+    },
+    "frac": 0.02
+   }
+  ]
+ },
+ {
+  "id": "tth",
+  "name": "通天河",
+  "samples": 153,
+  "items": [
+   {
+    "type": "遮挡",
+    "actor": "lg",
+    "name": "灵感大王",
+    "beats": [
+     4
+    ],
+    "n": 18,
+    "piece": {
+     "owner": "tth",
+     "key": "dyn",
+     "name": "ice",
+     "loc": [
+      0,
+      -1.5,
+      8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.2,
+      3.6
+     ]
+    },
+    "frac": 0.12
+   },
+   {
+    "type": "出画",
+    "actor": "gy",
+    "name": "观音菩萨",
+    "beats": [
+     5
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.84,
+      0.92
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "bj",
+     "d": 0.73
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "cl",
+    "name": "陈澄",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "bj",
+     "d": 0.4
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "tth",
+     "key": "wash",
+     "loc": [
+      7.2,
+      0.4,
+      2.2
+     ],
+     "r": 2.1
+    },
+    "ex": {
+     "at": [
+      8.9,
+      3.5
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "jds",
+  "name": "金兜山",
+  "samples": 140,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     0,
+     1,
+     2
+    ],
+    "n": 29,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.91,
+      0.23
+     ]
+    },
+    "frac": 0.21
+   },
+   {
+    "type": "出画",
+    "actor": "lj",
+    "name": "太上老君",
+    "beats": [
+     4,
+     6
+    ],
+    "n": 14,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.26,
+      0.94
+     ]
+    },
+    "frac": 0.1
+   },
+   {
+    "type": "出画",
+    "actor": "tw",
+    "name": "托塔李天王",
+    "beats": [
+     3
+    ],
+    "n": 4,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.06,
+      0.78
+     ]
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "穿景",
+    "actor": "sd",
+    "name": "兕大王",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "jds",
+     "key": "dyn",
+     "name": "stf",
+     "loc": [
+      0.4,
+      2.7,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.6,
+      3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "出画",
+    "actor": "qn",
+    "name": "青牛",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.9,
+      0.49
+     ]
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "neg",
+  "name": "女儿国",
+  "samples": 146,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n": 58,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.91,
+      -0.47
+     ]
+    },
+    "frac": 0.4
+   },
+   {
+    "type": "出画",
+    "actor": "xz",
+    "name": "蝎子精",
+    "beats": [
+     4
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.1,
+      -0.37
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "mr",
+    "name": "昴日星官",
+    "beats": [
+     5
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.94,
+      0.9
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "人叠人",
+    "actor": "ss",
+    "name": "沙僧",
+    "beats": [
+     4,
+     5
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "with": "xz",
+     "d": 0.42
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "ss",
+     "d": 0.63
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     3
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "bj",
+     "d": 0.66
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "nw",
+    "name": "女儿国国王",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.6,
+      0,
+      4.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      2.6,
+      1.6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "n1",
+    "name": "女官",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.6,
+      0,
+      4.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      4.6,
+      1.6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.6,
+      0,
+      4.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      2.6,
+      4.3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      2.6,
+      0,
+      4.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      2.6,
+      4.3
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "n0",
+    "name": "女官",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      1.1,
+      0,
+      4.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.4,
+      2.4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "n0",
+    "name": "女官",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      1.1,
+      0,
+      4.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.4,
+      2.4
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      1.1,
+      0,
+      4.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      1.1,
+      4.1
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.5,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.5,
+      4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.5,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.5,
+      4
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -2.1,
+      0,
+      3.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -2.1,
+      3.8
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -2.1,
+      0,
+      3.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -2.1,
+      3.8
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -3.8,
+      0,
+      3.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3.8,
+      3.7
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -5.5,
+      0,
+      3.6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -5.5,
+      3.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -5.5,
+      0,
+      3.6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -5.5,
+      3.6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -7,
+      0,
+      3.4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -7,
+      3.4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -7,
+      0,
+      3.4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -7,
+      3.4
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -8.4,
+      0,
+      3.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -8.4,
+      3.3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -9.7,
+      0,
+      3.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -9.7,
+      3.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -9.7,
+      0,
+      3.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -9.7,
+      3.2
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -10.7,
+      0,
+      3.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -10.7,
+      3.1
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -10.7,
+      0,
+      3.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -10.7,
+      3.1
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -11.5,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -11.5,
+      3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -11.9,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -11.9,
+      3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "neg",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -11.9,
+      0,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -11.9,
+      3
+     ]
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "hys",
+  "name": "火焰山",
+  "samples": 186,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "n": 186,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.96,
+      -0.46
+     ]
+    },
+    "frac": 1
+   },
+   {
+    "type": "出画",
+    "actor": "nm",
+    "name": "牛魔王",
+    "beats": [
+     4
+    ],
+    "n": 5,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.28,
+      -0.39
+     ]
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "出画",
+    "actor": "tw",
+    "name": "托塔李天王",
+    "beats": [
+     8
+    ],
+    "n": 4,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.06,
+      0.74
+     ]
+    },
+    "frac": 0.02
+   }
+  ]
+ },
+ {
+  "id": "xlys",
+  "name": "小雷音寺",
+  "samples": 136,
+  "items": [
+   {
+    "type": "遮挡",
+    "actor": "i1",
+    "name": "小妖",
+    "beats": [
+     1,
+     2
+    ],
+    "n": 21,
+    "piece": {
+     "owner": "xlys",
+     "key": "dyn",
+     "name": "cy1",
+     "loc": [
+      5,
+      3.3,
+      6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.4,
+      2
+     ]
+    },
+    "frac": 0.15
+   },
+   {
+    "type": "出画",
+    "actor": "ml",
+    "name": "弥勒佛",
+    "beats": [
+     4
+    ],
+    "n": 6,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.71,
+      0.66
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "人叠人",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     0
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "with": "ss",
+     "d": 0.5
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙僧",
+    "beats": [
+     0
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "xlys",
+     "key": "plain",
+     "loc": [
+      9.4,
+      0.3,
+      7.3
+     ],
+     "r": 0.4
+    },
+    "ex": {
+     "at": [
+      9.2,
+      7.1
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ss",
+    "name": "沙僧",
+    "beats": [
+     0
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "xlys",
+     "key": "plain",
+     "loc": [
+      8,
+      0.3,
+      7.3
+     ],
+     "r": 0.4
+    },
+    "ex": {
+     "at": [
+      8.3,
+      6.9
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "i1",
+    "name": "小妖",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "xlys",
+     "key": "dyn",
+     "name": "cy0",
+     "loc": [
+      5,
+      3.6,
+      6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.5,
+      1.6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "xlys",
+     "key": "dyn",
+     "name": "cy0",
+     "loc": [
+      5,
+      1.8,
+      6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      5,
+      6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "xlys",
+     "key": "dyn",
+     "name": "cy0",
+     "loc": [
+      5,
+      1.8,
+      6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.2,
+      4.6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "i1",
+    "name": "小妖",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "xlys",
+     "key": "dyn",
+     "name": "cy1",
+     "loc": [
+      5,
+      3.5,
+      6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.4,
+      2.2
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "xlys",
+     "key": "dyn",
+     "name": "cy0",
+     "loc": [
+      4.5,
+      0,
+      6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.2,
+      4.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "i1",
+    "name": "小妖",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "xlys",
+     "key": "dyn",
+     "name": "cy1",
+     "loc": [
+      5,
+      4.1,
+      6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.4,
+      2.2
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "xlys",
+     "key": "dyn",
+     "name": "cy0",
+     "loc": [
+      4.1,
+      0,
+      6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.2,
+      4.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "xlys",
+     "key": "dyn",
+     "name": "cy0",
+     "loc": [
+      3.7,
+      0,
+      6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.2,
+      4.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "xlys",
+     "key": "dyn",
+     "name": "cy0",
+     "loc": [
+      3.3,
+      0,
+      6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      3.2,
+      4.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "hm",
+    "name": "黄眉大王",
+    "beats": [
+     5
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "ts",
+     "d": 0.61
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "psd",
+  "name": "盘丝洞",
+  "samples": 136,
+  "items": [
+   {
+    "type": "遮挡",
+    "actor": "z3",
+    "name": "蜘蛛精",
+    "beats": [
+     1,
+     2,
+     3
+    ],
+    "n": 12,
+    "piece": {
+     "owner": "psd",
+     "key": "dyn",
+     "name": "steam",
+     "loc": [
+      7,
+      0.3,
+      3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      6.6,
+      1.7
+     ]
+    },
+    "frac": 0.09
+   },
+   {
+    "type": "人叠人",
+    "actor": "z2",
+    "name": "蜘蛛精",
+    "beats": [
+     1,
+     3
+    ],
+    "n": 4,
+    "piece": null,
+    "ex": {
+     "with": "z3",
+     "d": 0.28
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "人叠人",
+    "actor": "z1",
+    "name": "蜘蛛精",
+    "beats": [
+     2
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "bj",
+     "d": 0.5
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "psd",
+     "key": "dyn",
+     "name": "dome",
+     "loc": [
+      7,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      7.3,
+      4.7
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "bj",
+     "d": 0.21
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "psd",
+     "key": "dyn",
+     "name": "dome",
+     "loc": [
+      7,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      8.3,
+      6.1
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "z6",
+    "name": "蜘蛛精",
+    "beats": [
+     5
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "psd",
+     "key": "plain",
+     "loc": [
+      7,
+      0,
+      4
+     ],
+     "r": 3.9
+    },
+    "ex": {
+     "at": [
+      4,
+      2.4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "s6",
+    "name": "蜘蛛",
+    "beats": [
+     5
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "psd",
+     "key": "plain",
+     "loc": [
+      7,
+      0,
+      4
+     ],
+     "r": 3.9
+    },
+    "ex": {
+     "at": [
+      4,
+      2.4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "人叠人",
+    "actor": "s3",
+    "name": "蜘蛛",
+    "beats": [
+     6
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "ts",
+     "d": 0.45
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "stl",
+  "name": "狮驼岭",
+  "samples": 150,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "n": 71,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.92,
+      -0.54
+     ]
+    },
+    "frac": 0.47
+   },
+   {
+    "type": "出画",
+    "actor": "ws",
+    "name": "文殊菩萨",
+    "beats": [
+     6
+    ],
+    "n": 10,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.06,
+      0.84
+     ]
+    },
+    "frac": 0.07
+   },
+   {
+    "type": "人叠人",
+    "actor": "bx",
+    "name": "白象",
+    "beats": [
+     5
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "with": "dp",
+     "d": 0.58
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "fo",
+    "name": "如来佛祖",
+    "beats": [
+     6
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.77,
+      0.94
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "人叠人",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     4
+    ],
+    "n": 1,
+    "piece": null,
+    "ex": {
+     "with": "bj",
+     "d": 0.34
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "bqg",
+  "name": "比丘国",
+  "samples": 160,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "n": 106,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.94,
+      -0.51
+     ]
+    },
+    "frac": 0.66
+   },
+   {
+    "type": "出画",
+    "actor": "sx",
+    "name": "寿星",
+    "beats": [
+     6,
+     8
+    ],
+    "n": 10,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -1.08,
+      0.89
+     ]
+    },
+    "frac": 0.06
+   },
+   {
+    "type": "穿景",
+    "actor": "sx",
+    "name": "寿星",
+    "beats": [
+     6,
+     8
+    ],
+    "n": 7,
+    "piece": {
+     "owner": "bqg",
+     "key": "wash",
+     "loc": [
+      -14,
+      1,
+      3
+     ],
+     "r": 2.3
+    },
+    "ex": {
+     "at": [
+      -12.5,
+      3.2
+     ],
+     "y": 1.4
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "穿景",
+    "actor": "gz",
+    "name": "国丈",
+    "beats": [
+     5
+    ],
+    "n": 4,
+    "piece": {
+     "owner": "bqg",
+     "key": "dyn",
+     "name": "ray",
+     "loc": [
+      -9,
+      2,
+      5
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -9,
+      5
+     ],
+     "y": 0
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "穿景",
+    "actor": "sx",
+    "name": "寿星",
+    "beats": [
+     6,
+     8
+    ],
+    "n": 4,
+    "piece": {
+     "owner": "bqg",
+     "key": "leaf",
+     "loc": [
+      -14,
+      2.8,
+      3
+     ],
+     "r": 3
+    },
+    "ex": {
+     "at": [
+      -12.7,
+      3.2
+     ],
+     "y": 2.1
+    },
+    "frac": 0.03
+   },
+   {
+    "type": "穿景",
+    "actor": "gz",
+    "name": "国丈",
+    "beats": [
+     5
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "bqg",
+     "key": "dyn",
+     "name": "ray",
+     "loc": [
+      -7.5,
+      2,
+      3.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -7.5,
+      3.8
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "gz",
+    "name": "国丈",
+    "beats": [
+     5
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "bqg",
+     "key": "dyn",
+     "name": "ray",
+     "loc": [
+      -8,
+      2,
+      4.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -8,
+      4.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "gz",
+    "name": "国丈",
+    "beats": [
+     5
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "bqg",
+     "key": "dyn",
+     "name": "ray",
+     "loc": [
+      -8.5,
+      2,
+      4.6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -8.5,
+      4.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "gz",
+    "name": "国丈",
+    "beats": [
+     5
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "bqg",
+     "key": "dyn",
+     "name": "ray",
+     "loc": [
+      -8.8,
+      2,
+      4.9
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -8.8,
+      4.9
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "sx",
+    "name": "寿星",
+    "beats": [
+     8
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "bqg",
+     "key": "leaf",
+     "loc": [
+      -14,
+      2.8,
+      3
+     ],
+     "r": 3
+    },
+    "ex": {
+     "at": [
+      -12.3,
+      3.1
+     ]
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "wdd",
+  "name": "无底洞",
+  "samples": 133,
+  "items": [
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     2,
+     3
+    ],
+    "n": 15,
+    "piece": {
+     "owner": "wdd",
+     "key": "plain",
+     "loc": [
+      0,
+      0.1,
+      -1.6
+     ],
+     "r": 2.2
+    },
+    "ex": {
+     "at": [
+      0.8,
+      -1.8
+     ]
+    },
+    "frac": 0.11
+   },
+   {
+    "type": "遮挡",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     3
+    ],
+    "n": 5,
+    "piece": {
+     "owner": "wdd",
+     "key": "plain",
+     "loc": [
+      0,
+      0.1,
+      -1.6
+     ],
+     "r": 2.2
+    },
+    "ex": {
+     "at": [
+      -0.6,
+      -1.2
+     ]
+    },
+    "frac": 0.04
+   },
+   {
+    "type": "出画",
+    "actor": "nz",
+    "name": "哪吒",
+    "beats": [
+     5
+    ],
+    "n": 3,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.05,
+      0.84
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "人叠人",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "with": "ts",
+     "d": 0.51
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "出画",
+    "actor": "tw",
+    "name": "托塔李天王",
+    "beats": [
+     5
+    ],
+    "n": 2,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      0.87,
+      0.92
+     ]
+    },
+    "frac": 0.02
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -5.6,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -5.6,
+      4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -5.6,
+      0,
+      4
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -5.6,
+      4
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -5.4,
+      0,
+      3.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -5.4,
+      3.8
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -5.1,
+      0,
+      3.6
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -5.1,
+      3.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -4.7,
+      0,
+      3.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -4.7,
+      3.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -4.7,
+      0,
+      3.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -4.7,
+      3.2
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -4.3,
+      0,
+      2.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -5.9,
+      1.6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -4.3,
+      0,
+      2.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -4.3,
+      2.8
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -4.3,
+      0,
+      2.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -4.3,
+      2.8
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -3.8,
+      0,
+      2.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3.8,
+      2.3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -3.2,
+      0,
+      1.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3.9,
+      0.6
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -3.2,
+      0,
+      1.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3.9,
+      0.6
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -3.2,
+      0,
+      1.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3.2,
+      1.8
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -3.2,
+      0,
+      1.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3.2,
+      1.8
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -2.6,
+      0,
+      1.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3,
+      0
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -2.6,
+      0,
+      1.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -3,
+      0
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -2.6,
+      0,
+      1.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -2.6,
+      1.3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -2.6,
+      0,
+      1.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -2.6,
+      1.3
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -2,
+      0,
+      0.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -2.1,
+      -0.4
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -2,
+      0,
+      0.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -2.1,
+      -0.4
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -2,
+      0,
+      0.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -2,
+      0.7
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -1.4,
+      0,
+      0.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -1.4,
+      -0.8
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -1.4,
+      0,
+      0.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -1.4,
+      -0.8
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -1.4,
+      0,
+      0.2
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -1.4,
+      0.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.9,
+      0,
+      -0.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.9,
+      -1.1
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.9,
+      0,
+      -0.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.9,
+      -1.1
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.9,
+      0,
+      -0.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.9,
+      -0.3
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.9,
+      0,
+      -0.3
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.9,
+      -0.3
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.4,
+      0,
+      -0.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.6,
+      -1.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.4,
+      0,
+      -0.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.6,
+      -1.2
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.4,
+      0,
+      -0.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.4,
+      -0.8
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      -0.4,
+      0,
+      -0.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.4,
+      -0.8
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      0.1,
+      0,
+      -1.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.6,
+      -1.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      0.1,
+      0,
+      -1.1
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.1,
+      -1.1
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      0.4,
+      0,
+      -1.5
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.6,
+      -1.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      0.4,
+      0,
+      -1.5
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.6,
+      -1.2
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      0.4,
+      0,
+      -1.5
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.4,
+      -1.5
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      0.4,
+      0,
+      -1.5
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.4,
+      -1.5
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "dy",
+    "name": "地涌夫人",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      0.7,
+      0,
+      -1.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      -0.6,
+      -1.2
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      0.7,
+      0,
+      -1.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.7,
+      -1.7
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "遮挡",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      0.7,
+      0,
+      -1.7
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.7,
+      -1.7
+     ]
+    },
+    "frac": 0.01
+   },
+   {
+    "type": "穿景",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     1
+    ],
+    "n": 1,
+    "piece": {
+     "owner": "wdd",
+     "key": "dyn",
+     "name": "wind",
+     "loc": [
+      0.8,
+      0,
+      -1.8
+     ],
+     "r": 0
+    },
+    "ex": {
+     "at": [
+      0.8,
+      -1.8
+     ],
+     "y": 0
+    },
+    "frac": 0.01
+   }
+  ]
+ },
+ {
+  "id": "ls",
+  "name": "灵山",
+  "samples": 173,
+  "items": [
+   {
+    "type": "出画",
+    "actor": "l2",
+    "name": "罗汉",
+    "beats": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "n": 173,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      -0.96,
+      -0.22
+     ]
+    },
+    "frac": 1
+   },
+   {
+    "type": "出画",
+    "actor": "bj",
+    "name": "猪八戒",
+    "beats": [
+     0,
+     1,
+     2
+    ],
+    "n": 49,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.61,
+      -0.52
+     ]
+    },
+    "frac": 0.28
+   },
+   {
+    "type": "出画",
+    "actor": "hs",
+    "name": "白龙马",
+    "beats": [
+     0,
+     1,
+     2
+    ],
+    "n": 49,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.65,
+      -0.45
+     ]
+    },
+    "frac": 0.28
+   },
+   {
+    "type": "出画",
+    "actor": "ss",
+    "name": "沙僧",
+    "beats": [
+     0,
+     1,
+     2
+    ],
+    "n": 48,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.41,
+      -0.35
+     ]
+    },
+    "frac": 0.28
+   },
+   {
+    "type": "出画",
+    "actor": "wk",
+    "name": "孙悟空",
+    "beats": [
+     0,
+     1,
+     2
+    ],
+    "n": 47,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.36,
+      -0.52
+     ]
+    },
+    "frac": 0.27
+   },
+   {
+    "type": "出画",
+    "actor": "ts",
+    "name": "唐僧",
+    "beats": [
+     0,
+     1
+    ],
+    "n": 30,
+    "piece": null,
+    "ex": {
+     "ndc": [
+      1.38,
+      -0.42
+     ]
+    },
+    "frac": 0.17
+   },
+   {
+    "type": "人叠人",
+    "actor": "jy",
+    "name": "接引佛祖",
+    "beats": [
+     1,
+     2
+    ],
+    "n": 18,
+    "piece": null,
+    "ex": {
+     "with": "ts",
+     "d": 0.56
+    },
+    "frac": 0.1
+   }
+  ]
+ }
+]

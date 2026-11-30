@@ -153,7 +153,7 @@ place({
     for (const [x, z] of [[-4, 6], [5, 8], [9, -1]]) rock(B, x, z, .8, x + 60, 0xb8bcb4);
   },
   cast: {
-    hb: [SP.hxB(), 1, -3.4], hx: [SP.hx(), 0, 0, { vis: 0 }], wk: [SP.wk(), 13, 9], jc: [SP.monk('金池长老', 0x8a5a3a, { face: F.old, acc: [['beads'], ['monkCap', 0xb8862a], ['beardLong', 0xf2f0ea, .6]], prop: 'cane' }), -7, 5],
+    hb: [SP.hxB(), 1, -2.2], hx: [SP.hx(), 0, 0, { vis: 0 }], wk: [SP.wk(), 13, 9], jc: [SP.monk('金池长老', 0x8a5a3a, { face: F.old, acc: [['beads'], ['monkCap', 0xb8862a], ['beardLong', 0xf2f0ea, .6]], prop: 'cane' }), -7, 5],
     gy: [SP.gy(), 13, 0, { vis: 0, y: 9 }], i0: [SP.imp(0), 5, -2.4, { wander: 1.6 }], i1: [SP.imp(1), -3.4, -2, { wander: 1.6 }],
   },
   beats: [
@@ -212,7 +212,7 @@ place({
   },
   cast: {
     gt: [SP.old('高太公', 0x8a6a9a, { acc: [['oldBun'], ['beardLong', 0xf2f0ea, .6], ['monkCap', 0x5a4a6a]] }), -3, 4], cl: [SP.lady('高翠兰', 0xe89aa8), 8, -1.6, { pose: 'hurt' }], cf: [SP.lady('高翠兰', 0xe89aa8, { bio: '这是孙悟空变的假翠兰，专等猪刚鬣上钩。' }), 0, 0, { vis: 0 }],
-    zd: [SP.man('庄丁', 0x8fa8c8, { acc: ['strawHat'] }), -6, 6.4], wk: [SP.wk(), -12, 8], ts: [SP.ts(), -14, 9], hs: [SP.horse(), -15.5, 11, { ry: 1.3 }],
+    zd: [SP.man('庄丁', 0x8fa8c8, { acc: ['strawHat'] }), -6, 6.4], wk: [SP.wk(), -12, 8], ts: [SP.ts(), -14, 9], hs: [SP.horse(), -12.8, 10.8, { ry: 1.3 }],
     bj: [SP.bj(), 15, 9, { vis: 0 }],
   },
   beats: [
@@ -242,7 +242,7 @@ place({
     hf: [{ n: '黄风怪', robe: 0xb8862a, tile: TL.armor, face: F.fur('#d4ac50', '#f2e2b0'), furc: 0xd4ac50, acc: [['ratEars', 0xd4ac50], ['ironHelm', 0x8a6a2a], ['bushTail', 0xd4ac50, 0x6a4a2a]], prop: 'trident', sc: 1.3 }, 0, -2.6],
     hb: [{ n: '黄毛貂鼠', kind: 'q', robe: 0xd4ac50, face: F.pet({ mouth: 'fang' }), acc: [['ratEars', 0xd4ac50], ['bushTail', 0xd4ac50, 0x6a4a2a]], sc: .75, hs: .8 }, 0, 0, { vis: 0 }],
     hu: [{ n: '虎先锋', robe: 0xffffff, tile: TL.tiger, face: F.fur('#e6a63c', '#f6ecd0', { stripes: 1, wang: 1 }), furc: 0xe6a63c, acc: [['roundEars', 0xe6a63c], ['thinTail', 0xe6a63c]], prop: 'dao', prop2: 'dao', sc: 1.2 }, -3.6, -.6],
-    wk: [SP.wk(), 9, 6], bj: [SP.bj(), 11.4, 7], ts: [SP.ts(), 12.4, 9.4], hs: [SP.horse(), 14.5, 10.5, { ry: -1.3 }], lj: [SP.ljps(), 14, 2, { vis: 0, y: 9 }], i0: [SP.imp(2), 4, -3, { wander: 1.5 }],
+    wk: [SP.wk(), 9, 6], bj: [SP.bj(), 11.4, 7], ts: [SP.ts(), 12.4, 9.4], hs: [SP.horse(), 13.4, 10.6, { ry: -1.3 }], lj: [SP.ljps(), 14, 2, { vis: 0, y: 9 }], i0: [SP.imp(2), 4, -3, { wander: 1.5 }],
   },
   beats: [
     [5, '黄风岭上狂风骤起，乱石丛中跳出一只斑斓猛虎——黄风怪手下的虎先锋。', { hu: { to: [8, 7.4], mp: 'run', pose: 'fight', face: 'ts' }, ts: { pose: 'cower' } }],

@@ -115,7 +115,8 @@ class GB {
 }
 // 静态景物批：按材质分桶
 class Batch {
-  constructor() { this.b = {}; }
+  constructor() { this.b = {}; this.items = []; }
   get(key) { return this.b[key] || (this.b[key] = new GB(true)); }
-  build(parent) { for (const k in this.b) { if (this.b[k].empty) continue; const m = this.b[k].mesh(k); if (k === 'glow' || k === 'cloud') m.castShadow = false; parent.add(m); } this.b = {}; }
+  // 景物先记下来，等情节走位算过以后再合并：挡路、挡镜头的装饰（石头、树、散景山）在 build 前被剔掉
+  build(parent) { for (const it of this.items) if (!grpCut(it.grp)) this.get(it.key).add(it.g, it.col, 0, it.m); this.items = []; for (const k in this.b) { if (this.b[k].empty) continue; const m = this.b[k].mesh(k); if (k === 'glow' || k === 'cloud') m.castShadow = false; parent.add(m); } this.b = {}; }
 }

@@ -31,10 +31,53 @@ function scatter(batch) {
   let n = 0; for (let k = 0; k < 2600 && n < 380; k++) { const x = WORLD.x0 + 8 + r() * (WORLD.x1 - WORLD.x0 - 16), z = WORLD.z0 + 8 + r() * (WORLD.z1 - WORLD.z0 - 16), h = gh(x, z); if (h < 1 || nearPlace(x, z, 2) || pathDist(x, z) < 2.6) continue; if (Math.hypot(x - PL.df.x, z - PL.df.z) < 26) continue; const q = r(); n++; if (q < .4) pine(B, x, h, z, .7 + r() * .7, k, true); else if (q < .82) tree(B, x, z, .7 + r() * .7, [0x9ab890, 0xa8c49a, 0x8aae8a, 0xc0c890, 0xd8b890][k % 5], 'round', h); else rock(B, x, z, .6 + r() * 1.2, k, 0xcfd3cc, h); }
   for (let k = 0; k < 16; k++) { const S = PLACES.filter(P => P.sky)[k % 6]; cloudlet(B, S.x + (r() - .5) * 60, S.y - 18 - r() * 12, S.z + (r() - .5) * 60, 1.6 + r() * 2, k + 50); }
 }
+let SCAT_REC = [];
+// 装饰物让路：把每处情节从头到尾演一遍，记下人物占过的空间和默认镜头看人物的视线；
+// 石头、树、散景山只要碰到人或挡住视线就不画。大件布景（主峰、殿宇）不动，由 ?audit 自查后手改。
+// 取景：按情节里人物实际走过的范围，把镜头中心挪到人群中间，必要时拉远一点（最多 1.3 倍），让人物不出画、不贴边
+function frameStage(P, S) {
+  P.fx = 0; P.fz = 0; P.fd = 1; if (!S.length || P.noFrame) return;
+  const yaw = (P.cam ? P.cam[2] : 0) * PI / 180, c = Math.cos(yaw), s = Math.sin(yaw), xs = [], zs = [];
+  for (const q of S) { if (q.ly > 6) continue; xs.push(q.lx * c - q.lz * s); zs.push(q.lx * s + q.lz * c); }
+  if (xs.length < 8) return; xs.sort((a, b) => a - b); zs.sort((a, b) => a - b); const pc = (v, f) => v[Math.min(v.length - 1, Math.floor(v.length * f))];
+  const x0 = pc(xs, .03), x1 = pc(xs, .97), z0 = pc(zs, .03), z1 = pc(zs, .97), mx = clamp((x0 + x1) / 2, -6, 6), mz = clamp((z0 + z1) / 2 - 1, -3, 3);
+  P.fx = mx * c + mz * s; P.fz = -mx * s + mz * c;
+  const d0 = (P.cam ? P.cam[0] : 30) * (P.ck ?? .88), hw = (x1 - x0) / 2 + 2.2, need = hw / Math.tan(Math.atan(Math.tan(19 * PI / 180) * 16 / 9)) * .95;
+  P.fd = clamp(need / d0, 1, 1.4);
+}
+function camTarget(P) { const [x, z] = L(P, P.fx || 0, P.fz || 0); return new V3(x, P.y + (P.ty ?? 2.6), z); }
+function camOf(P, asp = 16 / 9) { const k = Math.max(1, 1.35 / asp), dist = (P.cam ? P.cam[0] : 30) * k * (P.ck ?? .88) * (P.fd || 1), pitch = (P.cam ? P.cam[1] : 18) * PI / 180, yaw = (P.cam ? P.cam[2] : 0) * PI / 180 + (P.rot || 0), tg = camTarget(P); return new V3(tg.x + dist * Math.sin(yaw) * Math.cos(pitch), tg.y + dist * Math.sin(pitch), tg.z + dist * Math.cos(yaw) * Math.cos(pitch)); }
+function clearDecor(batch) {
+  const cand = []; const bb = new THREE.Box3(), ray = new THREE.Ray(), hit = new V3(), wp = new V3();
+  for (const it of batch.items) { let g = it.grp, cut = null; for (; g; g = g.parent) if (g.kind !== 'peak' || !g.P) { cut = g; break; } if (!cut) continue; it.g.computeBoundingBox(); const b = it.g.boundingBox.clone().applyMatrix4(it.m); const c = b.getCenter(new V3()), sz = b.getSize(new V3()); if (sz.x + sz.y + sz.z < .3) continue; b.expandByVector(sz.clone().multiplyScalar(-.08)); cand.push({ b, c, g: cut, it }); }
+  // 大件（如散景山、陪峰）外框太松，碰到外框后再用真实三角面细查
+  const DSM = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), rc = new THREE.Raycaster(), UP = new V3(0, 1, 0), o2 = new V3();
+  const fine = (o, mode, a, b, c, d) => { const sz = o.b.getSize(o2); if (Math.max(sz.x, sz.y, sz.z) < 3) return true;
+    if (!o.mesh) { o.mesh = new Mesh(o.it.g, DSM); o.mesh.matrixAutoUpdate = false; o.mesh.matrix.copy(o.it.m); o.mesh.matrixWorld.copy(o.it.m); }
+    if (mode === 1) { rc.set(a, b); rc.near = 0; rc.far = c; return rc.intersectObject(o.mesh, false).length > 0; }
+    for (const [ox, oz] of [[0, 0], [d, 0], [-d, 0], [0, d], [0, -d]]) { rc.set(o2.set(a.x + ox, b, a.z + oz), UP); rc.near = 0; rc.far = c - b; if (rc.intersectObject(o.mesh, false).length) return true; } return false; };
+  let cut = 0; SIMQ = true;
+  for (const P of PLACES) {
+    // 先把情节演一遍，记下每个时刻人物的位置
+    const S = []; resetStory(P); const total = P.beats.reduce((s, b) => s + b[0], 0); let t = 0, n = 0; const cp0 = camOf(P);
+    while (t < total - .05) { updatePlace(P, .1, t, cp0); t += .1; if (n++ % 3) continue; P.group.updateMatrixWorld(true);
+      for (const a of P.list) { if (!a.root.visible) continue; const sc = a.root.scale.x; if (sc < .3) continue; a.root.getWorldPosition(wp); S.push({ a, sc, w: wp.clone(), lx: a.x, lz: a.z, ly: a.y }); } }
+    resetStory(P);
+    frameStage(P, S);
+    const cp = camOf(P), R = P.r + 34, near = cand.filter(o => !o.g.cut && Math.hypot(o.c.x - P.x, o.c.z - P.z) < R); if (!near.length) continue;
+    for (const q of S) { const a = q.a; if (a.opt.clip) continue; const sc = q.sc, w = q.w, rad = .3 * sc * (a.fat || 1) + .15, y0 = w.y + .15, y1 = w.y + 2 * sc;
+      const ch = new V3(w.x, w.y + 1.1 * sc, w.z), dir = ch.clone().sub(cp), L = dir.length(); ray.set(cp, dir.normalize());
+      for (const o of near) { if (o.g.cut) continue; const b = o.b;
+        if (w.x > b.min.x - rad && w.x < b.max.x + rad && w.z > b.min.z - rad && w.z < b.max.z + rad && y1 > b.min.y && y0 < b.max.y && fine(o, 0, w, y0, y1, rad)) { o.g.cut = true; cut++; continue; }
+        if (ray.intersectBox(b, hit) && hit.distanceTo(cp) < L - .8 * sc && fine(o, 1, cp, dir, L - .8 * sc)) { o.g.cut = true; cut++; } } }
+  }
+  SIMQ = false; for (const P of PLACES) resetStory(P);
+  console.log('clearDecor: removed', cut, 'cand', cand.length, 'items', batch.items.length);
+}
 function buildWorld() {
   const batch = new Batch();
-  for (const P of PLACES) initPlace(P, worldG, batch);
-  buildTerrain(worldG); buildWater(worldG); buildPath(batch); scatter(batch); batch.build(worldG);
+  for (const P of PLACES) { REC = AUDIT ? (P.rec = []) : null; CUR_P = P; initPlace(P, worldG, batch); }
+  CUR_P = null; REC = AUDIT ? (SCAT_REC = []) : null; buildTerrain(worldG); buildWater(worldG); buildPath(batch); scatter(batch); REC = null; clearDecor(batch); batch.build(worldG);
   atlasTex.needsUpdate = true;
 }
 
@@ -135,7 +178,7 @@ function goPlace(P, restart = true) {
   active = P; userMoved = false;
   if (!P) { flyTo(Object.assign({}, PANO)); return; }
   const k = Math.max(1, 1.35 / cam.aspect);
-  flyTo({ tx: P.x, ty: P.y + (P.ty ?? 2.6), tz: P.z, dist: (P.cam ? P.cam[0] : 30) * k * (P.ck ?? .88), pitch: (P.cam ? P.cam[1] : 18) * PI / 180, yaw: (P.cam ? P.cam[2] : 0) * PI / 180 + (P.rot || 0) });
+  const tg = camTarget(P); flyTo({ tx: tg.x, ty: tg.y, tz: tg.z, dist: (P.cam ? P.cam[0] : 30) * k * (P.ck ?? .88) * (P.fd || 1), pitch: (P.cam ? P.cam[1] : 18) * PI / 180, yaw: (P.cam ? P.cam[2] : 0) * PI / 180 + (P.rot || 0) });
   if (restart) resetStory(P);
 }
 function stepFly(dt) {

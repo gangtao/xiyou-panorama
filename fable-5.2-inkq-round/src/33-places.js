@@ -1,6 +1,6 @@
 // ============ 三十二处（中下）：流沙河 → 金兜山 ============
-const TEAM = (x, z, o = {}) => ({ ts: [SP.ts(), x, z, o.ts], wk: [SP.wk(), x - 2.4, z + 1.6, o.wk], bj: [SP.bj(), x + 2.2, z + 1.8, o.bj], ...(o.noss ? {} : { ss: [SP.ss(), x + 1.4, z - 1.6, o.ss] }), ...(o.nohs ? {} : { hs: [SP.horse(), x + 4, z + .2, Object.assign({ ry: -1.3 }, o.hs)] }) });
-const teamTo = (x, z, d = {}, ks = ['ts', 'wk', 'bj', 'ss', 'hs']) => { const off = { ts: [0, 0], wk: [-2.4, 1.6], bj: [2.2, 1.8], ss: [1.4, -1.6], hs: [4, .2] }; return Object.fromEntries(ks.map(k => [k, Object.assign({ to: [x + off[k][0], z + off[k][1]] }, d)])); };
+const TEAM = (x, z, o = {}) => ({ ts: [SP.ts(), x, z, o.ts], wk: [SP.wk(), x - 2.1, z + 1.4, o.wk], bj: [SP.bj(), x + 1.9, z + 1.5, o.bj], ...(o.noss ? {} : { ss: [SP.ss(), x + 1.3, z - 1.5, o.ss] }), ...(o.nohs ? {} : { hs: [SP.horse(), x + 3.3, z - .5, Object.assign({ ry: -1.3 }, o.hs)] }) });
+const teamTo = (x, z, d = {}, ks = ['ts', 'wk', 'bj', 'ss', 'hs']) => { const off = { ts: [0, 0], wk: [-2.1, 1.4], bj: [1.9, 1.5], ss: [1.3, -1.5], hs: [3.3, -.5] }; return Object.fromEntries(ks.map(k => [k, Object.assign({ to: [x + off[k][0], z + off[k][1]] }, d)])); };
 const rainMesh = () => { const m = dyn(g => { for (let k = 0; k < 90; k++) g.b(.03, 1.1, .03, 0x8aa0b0, (hash2(k, 1) - .5) * 22, hash2(k, 2) * 12, (hash2(k, 3) - .5) * 16, { r: [0, 0, .12] }); }, 'glow'); m.castShadow = false; return m; };
 const tickRain = (m, t, on) => { m.visible = on; m.position.y = -((t * 9) % 4); };
 Object.assign(BIO, {
@@ -101,7 +101,7 @@ place({
   },
   beats: [
     [6, '白虎岭上有个白骨夫人，听说吃唐僧一块肉便可长生。趁悟空去南山摘桃，她动了手。', { bg: { pose: 'laugh', face: .9 }, wk: { to: [15, 9], mp: 'run' }, ts: { pose: 'sit', face: 0 } }],
-    [4, '她摇身一变，变作一个花容月貌的村姑，提着一罐“斋饭”。', { bg: { morph: 'c1', face: .9, y: 0 } }],
+    [4, '她摇身一变，变作一个花容月貌的村姑，提着一罐“斋饭”。', { bg: { morph: 'c1', face: .9, y: 0 }, c1: { clip: 1 } }],
     [6, '八戒正要接饭，悟空摘桃回来，火眼金睛认得是妖精，举棒当头就打。', { c1: { to: [2, 3.4], pose: 'give', face: 'ts', mv: .5 }, bj: { to: [3.6, 5.2], pose: 'cheer', face: 'c1' }, wk: { to: [.4, 5.6], mp: 'run', pose: 'fight', face: 'c1', mv: .95 } }],
     [6, '妖精使个“解尸法”，留下一具假尸，真身化风逃了；转眼又变作个寻女儿的老妇人。', { c1: { pose: 'lie' }, c2: { vis: 1, to: [-3, 4.6], face: 'ts', mv: .9 }, wk: { pose: 'idle', face: 'c2' }, ts: { pose: 'talk', face: 'wk' } }],
     [6, '悟空认得还是她，又是一棒。妖精再次脱壳，第三回变作个念佛的白发老翁。', { wk: { to: [-1, 5.6], mp: 'run', pose: 'fight', face: 'c2', mv: .3 }, c2: { pose: 'lie' }, c3: { vis: 1, to: [-5.6, 2.4], face: 'ts', mv: .95 } }],
@@ -130,7 +130,7 @@ place({
   },
   beats: [
     [6, '平顶山莲花洞有金角、银角两个魔头，画影图形，专等着拿唐僧。巡山的八戒先被捉了去。', { jj: { pose: 'laugh' }, yj: { pose: 'talk', face: 'jj' } }],
-    [6, '银角变作跌伤腿的老道骗悟空背他，念动咒语，遣来须弥、峨眉、泰山三座大山，压住了悟空。', { yj: { to: [4.4, 3.6], pose: 'cast', face: 'wk' }, wk: { to: [8.4, 4.4], pose: 'hurt', mv: .3 } }],
+    [6, '银角变作跌伤腿的老道骗悟空背他，念动咒语，遣来须弥、峨眉、泰山三座大山，压住了悟空。', { yj: { to: [4.4, 3.6], pose: 'cast', face: 'wk' }, wk: { to: [8.4, 4.4], pose: 'hurt', mv: .3, clip: 1 } }],
     [6, '山神土地放出悟空。他变作老道，谎称有个“装天”的葫芦，把两个小妖的紫金红葫芦和玉净瓶骗到了手。', { yj: { to: [1.8, -1.4], face: 0 }, wk: { to: [9.4, 7], pose: 'talk', face: 'i0' }, i0: { to: [6.8, 7.4], pose: 'give', face: 'wk' }, i1: { to: [6, 9], pose: 'give', face: 'wk' } }],
     [5, '洞前，悟空把葫芦底儿朝天：“银角大王，我叫你一声，你敢答应么？”', { wk: { to: [5.8, 3], pose: 'cast', face: 'yj' }, yj: { to: [.6, 3], pose: 'talk', face: 'wk' }, i0: { pose: 'cower' }, i1: { pose: 'cower' } }],
     [5, '银角刚应一声，“嗖”地被吸进葫芦，贴上“太上老君急急如律令”的帖儿，一时三刻化为脓水。', { yj: { to: [5.4, 3.1], y: 2.9, sc: .04, mp: 'tumble', mv: .7 } }],
@@ -212,8 +212,8 @@ place({
   id: 'tth', name: '通天河', ...gp(12), cam: [30, 21, 0],
   build(B, P) {
     hut(B, 12, -5, 1.1, -.3); hut(B, 14.5, 1, 1, -.7); hall(B, 9, -9, 5, 3.4, 3, { wall: 0xd8c8a8, roof: 0x6a767a, ry: -.2 });
-    B.box(1.5, 2.8, .5, 0xcfd3cc, 9.6, 0, 8.6, { k: 'rock' });
-    B.box(3.6, .9, 2, 0xb8322a, 7.2, 0, 2.2, { k: 'wash' }); for (const s of [-1, 1]) { B.cyl(.3, .22, .5, 0x8a7a4a, 7.2 + s * 2.4, 0, 3.6); }
+    B.box(1.5, 2.8, .5, 0xcfd3cc, 16.5, 0, 2.5, { k: 'rock', r: [0, -.9, 0] });
+    B.box(3.6, .9, 2, 0xb8322a, 7.2, 0, 2.2, { k: 'wash', floor: 1 }); for (const s of [-1, 1]) { B.cyl(.3, .22, .5, 0x8a7a4a, 7.2 + s * 2.4, 0, 3.6); }
     for (let k = 0; k < 8; k++) { const s = k % 2 ? 1 : -1; tree(B, s * (8 + (k % 3) * 1.4), -7 + k * 2.4 + (s > 0 ? 6 : 0), .8, 0x9ab07a, 'bamboo'); } peak(B, -13, -12, 16, 5, 161, { n: 2 }); tree(B, -11, 2, 1.2, 0x9ac08a, 'willow'); for (const [x, z] of [[-9, 7], [-12, -3], [13, 9]]) rock(B, x, z, 1, x + 31);
     const ice = new Mesh(new THREE.PlaneGeometry(15, 44).rotateX(-R90), mask(new THREE.MeshToonMaterial({ color: 0xe8f4f8, gradientMap: gradTex, map: T.wash }), 1)); ice.position.set(0, -1.45, 8); ice.receiveShadow = true; P.group.add(ice); P.o.ice = ice;
     O(P, 'bk', dyn(g => { g.c(.5, .36, .5, 0xb9955a, 0, .25, 0); g.t(.42, .03, 0x8a6a42, 0, .5, 0, { arc: PI }); }, 'plain'), 0, 0, 0);
@@ -228,8 +228,8 @@ place({
   beats: [
     [6, '通天河“径过八百里，亘古少人行”。河边陈家庄年年要献一对童男童女，祭那灵感大王。', { cl: { pose: 'talk', face: 'ts' }, ts: { face: 'cl' } }],
     [5, '今年轮到陈澄家。悟空、八戒自告奋勇，走上祭台。', { wk: { to: [6.4, 2.2], mv: .7, face: 0 }, bj: { to: [8, 2.2], mv: .7, face: 0 } }],
-    [4, '悟空变作童男陈关保，八戒变作童女一秤金，端坐在祭盘上。', { wk: { morph: 'k0', y: .9, face: 0 }, bj: { morph: 'k1', y: .9, face: 0 }, k0: { pose: 'sit' }, k1: { pose: 'sit' } }],
-    [6, '妖怪乘风而来，刚要先吃童女，八戒现形一钯筑去，打落两片冰盘大的鱼鳞。', { lg: { vis: 1, to: [4.4, 3.6], y: 0, pose: 'fight', face: 'k1', mv: .5 }, k1: { morph: 'bj', y: 0, face: 'lg' }, k0: { morph: 'wk', y: 0, face: 'lg' }, bj: { pose: 'fight' }, wk: { pose: 'fight' } }],
+    [4, '悟空变作童男陈关保，八戒变作童女一秤金，端坐在祭盘上。', { wk: { morph: 'k0', face: 0 }, bj: { morph: 'k1', face: 0 }, k0: { pose: 'sit' }, k1: { pose: 'sit' } }],
+    [6, '妖怪乘风而来，刚要先吃童女，八戒现形一钯筑去，打落两片冰盘大的鱼鳞。', { lg: { vis: 1, to: [3.6, 3.9], y: 0, pose: 'fight', face: 'k1', mv: .5 }, k1: { morph: 'bj', y: 0, face: 'lg' }, k0: { morph: 'wk', y: 0, face: 'lg' }, bj: { pose: 'fight' }, wk: { pose: 'fight' } }],
     [7, '妖怪夜里作法降雪，把通天河冻成一条冰路。唐僧心急赶路，踏冰而行，一声响亮，落入水底。', { lg: { to: [0, 3.6], y: -4.5, mv: .3 }, bj: { to: [9, 7] }, wk: { to: [7.6, 7.4] }, ts: { to: [1, 5.6], y: -1.5, mv: .7 } }],
     [6, '悟空请来观音。菩萨未及梳妆，提着紫竹篮，念动真言：“死的去，活的住。”', { ts: { y: -4.5 }, gy: { vis: 1, to: [-4, 3], y: 1.2, mp: 'fly', pose: 'cast', face: 'lg' }, lg: { y: -1.2, to: [.4, 3.6], pose: 'hurt' } }],
     [5, '篮里亮灼灼一尾金鱼——它本是莲花池里听经成精的，那柄铜锤是一枝未开的菡萏。', { lg: { morph: 'fb', y: .6 }, ts: { y: 0, to: [9, 5], mv: 1 } }],
